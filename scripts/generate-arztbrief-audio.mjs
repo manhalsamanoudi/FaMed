@@ -23,8 +23,10 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { 
 
 /** Gilt für alle Zeilen: echtes Gespräch, kein Hörbuch. */
 const NATUERLICH =
-  "echtes, spontanes Gespräch in einer deutschen Zahnarztpraxis, NICHT vorgelesen und NICHT wie ein Sprecher im Hörbuch; " +
-  "Alltagstempo, verschliffene Endungen, natürliche Atmer und kleine Pausen, Füllwörter beiläufig";
+  "echtes, spontanes Gespräch unter deutschen Muttersprachlern in einer Zahnarztpraxis, NICHT vorgelesen und NICHT wie ein Sprecher im Hörbuch; " +
+  "schnelles Alltagstempo, Wörter verschliffen und zusammengezogen, Endungen verschluckt, kaum Pausen beim Sprecherwechsel, " +
+  "natürliche Atmer, Füllwörter beiläufig; Dialekt- und Umgangsformen (z. B. „dat“, „nich“, „isch“, „net“, „ick“, „'n“) GENAU so " +
+  "aussprechen, wie sie geschrieben sind, NICHT ins Hochdeutsche verbessern; regionaler Akzent deutlich hörbar wie beschrieben";
 
 const STANDARD = {
   Zahnarzt: "Zahnärztin/Zahnarzt, freundlich und routiniert, spricht zügig und nicht übertrieben deutlich",

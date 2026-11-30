@@ -1,10 +1,10 @@
 import type { CaseInput } from "@/lib/cases/schema";
 
 // ---------------------------------------------------------------------------
-// Arztbrief-Fälle nach bisherigen FaMed-Prüfungen (Aufbereitung „FaMed_Arztbrief_Pruefungsfaelle.pdf“).
-// Anamnese-Fakten aus der Aufbereitung; Namen, fehlende Altersangaben, ergänzende Befunde,
-// Therapie und Procedere sowie Dialoge und Musterbriefe sind eigenständig formuliert.
-// Hinweis: Fall 1 entspricht „Frau Kassis“ und Fall 9 „Frau Siebler (Unterkiefer)“ in arztbrief.ts.
+// Arztbrief-Fälle nach bisherigen FaMed-Prüfungen (Fakten aus „Arztbrief - Videos.docx“
+// und „FaMed_Arztbrief_Pruefungsfaelle.pdf“). Namen, fehlende Altersangaben und ergänzende
+// Befunde sowie Dialoge und Musterbriefe sind eigenständig formuliert.
+// Gespräche: ca. 2:00–2:30 Minuten, schnelles Alltagstempo, Patient:innen mit regionaler Färbung.
 // ---------------------------------------------------------------------------
 
 const KURZ =
@@ -34,6 +34,7 @@ const AUFGABE_TRAUMA = {
     { text: "Name, Alter" },
     { text: "Unfallhergang und aktuelle Beschwerden" },
     { text: "Ausschluss von Begleitverletzungen (Bewusstlosigkeit, Übelkeit, Erbrechen, Schwindel)" },
+    { text: "zahnärztliche Vorgeschichte" },
     { text: "Vorerkrankungen und Medikamente" },
     { text: "Allergien" },
     { text: "Nikotin- und Alkoholkonsum" },
@@ -49,74 +50,64 @@ const KONJUNKTIV = {
 };
 const FACHSPRACHE = {
   id: "fachsprache",
-  label: "Umgangssprache in Fachsprache übertragen (z. B. Schmerzcharakter, Lokalisation, Zahnschema)",
+  label: "Umgangssprache und Dialekt in Fachsprache übertragen (z. B. Schmerzcharakter, Lokalisation, Zahnschema)",
   weight: 1,
 };
 
-function patientenInfo(name: string, label = "Name des Patienten") {
-  return { titel: "Patienteninformationen", eintraege: [{ label, wert: name }] };
+type Massnahmen = {
+  extraoral: string;
+  intraoral: string;
+  roentgen?: { art: string; befund: string[] };
+  therapie: string[];
+  procedere: string;
+};
+
+/**
+ * Kurze Angaben neben dem Video – genau wie in der Prüfung (FaMed-Videos):
+ * Untersuchung (extraoral, intraoral, ggf. Röntgen), Therapie (max. 2 Punkte), Procedere (eine Zeile).
+ */
+function massnahmen(name: string, label: string, m: Massnahmen) {
+  return [
+    { titel: "Patienteninformationen", eintraege: [{ label, wert: name }] },
+    {
+      titel: "Untersuchung",
+      eintraege: [
+        { label: "Extraorale Untersuchung", wert: m.extraoral },
+        { label: "Intraorale Untersuchung", wert: m.intraoral },
+        ...(m.roentgen ? [{ label: `Röntgenaufnahme (${m.roentgen.art})`, wert: m.roentgen.befund }] : []),
+      ],
+    },
+    {
+      titel: "Therapie und Procedere",
+      eintraege: [
+        { label: "Therapie", wert: m.therapie },
+        { label: "Procedere", wert: m.procedere },
+      ],
+    },
+  ];
 }
 
 // ---------------------------------------------------------------------------
-// Fall 2 – Akute Schmerzen und Schwellung im Unterkiefer rechts
+// Akuter Abszess Unterkiefer rechts (46) – Ruhrgebiet
 // ---------------------------------------------------------------------------
 export const schwellungUkRechts: CaseInput = {
   id: "arztbrief-schwellung-46",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Dicke Wange und Schmerzen im rechten Unterkiefer",
-  untertitel: "Prüfungsfall: Abszess regio 46, Diabetes, Osteoporose, Z. n. Tumor (Herr Kowalski)",
+  title: "Akuter Abszess Unterkiefer rechts (46)",
+  untertitel: "Prüfungsfall · Herr Kowalski · Ruhrpott",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Kowalski",
-    abschnitte: [
-      patientenInfo("Herr Kowalski"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          {
-            label: "Extraorale Untersuchung",
-            wert: [
-              "druckdolente Schwellung der rechten Wange über dem Unterkiefer",
-              "submandibuläre Lymphknoten rechts vergrößert und druckdolent",
-              "Mundöffnung nicht eingeschränkt, Schlucken unauffällig",
-              "Körpertemperatur 37,8 °C",
-            ],
-          },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "vestibuläre, fluktuierende Schwellung regio 46",
-              "Zahn 46 mit insuffizienter, randundichter Füllung",
-              "Vitalitätsprobe 46: negativ",
-              "Perkussionstest 46: positiv",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: "periapikale Radioluzenz an beiden Wurzeln von Zahn 46" },
-          { label: "Diagnose", wert: "submuköser Abszess regio 46 bei apikaler Parodontitis an Zahn 46" },
-          {
-            label: "Therapie",
-            wert: [
-              "Inzision des Abszesses in Lokalanästhesie, Entleerung von Pus",
-              "Spülung mit Kochsalzlösung, Einlage einer Gummilasche",
-              "Trepanation von Zahn 46 zur Entlastung",
-              "Amoxicillin 1000 mg (1-1-1) für 7 Tage",
-              "Ibuprofen 600 mg bei Bedarf, max. 3× täglich",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: [
-              "Kontrolle und Entfernung der Lasche morgen",
-              "Wurzelkanalbehandlung 46 nach Abklingen der akuten Entzündung",
-              "Kontrolle des Blutzuckers beim Hausarzt empfohlen",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Kowalski", "Name des Patienten", {
+      extraoral: "Schwellung der rechten Wange, druckdolent; Temperatur 37,8 °C",
+      intraoral: "vestibuläre, fluktuierende Schwellung regio 46; 46: insuffiziente Füllung, Vitalität negativ, Perkussion positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["periapikale Aufhellung (Radioluzenz) an 46"] },
+      therapie: ["Inzision in Lokalanästhesie, Drainage", "Trepanation 46, Amoxicillin 1000 mg 1-1-1 (7 Tage)"],
+      procedere: "Kontrolle morgen, danach Wurzelkanalbehandlung 46",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
@@ -124,18 +115,19 @@ export const schwellungUkRechts: CaseInput = {
       FORM,
       { id: "daten", label: "Name und Alter (Herr Kowalski, 63 Jahre)", weight: 1 },
       { id: "anlass", label: "seit 5 Tagen Schmerzen im rechten Unterkiefer, zunächst leicht, dann zunehmend", weight: 1 },
-      { id: "charakter", label: "pochend, Verstärkung durch Kauen/Druck und Wärme, nachts am stärksten", weight: 2 },
-      { id: "schwellung", label: "starke Wangenschwellung, Sprechen erschwert; Schlucken und Mundöffnung unauffällig; leicht erhöhte Temperatur", weight: 2 },
-      { id: "vorgeschichte", label: "vor 6 Monaten Entzündung an der Wurzelspitze festgestellt, nicht behandelt", weight: 1 },
+      { id: "charakter", label: "pochend, Verstärkung beim Aufbeißen/Druck und durch Wärme, nachts am stärksten", weight: 2 },
+      { id: "schwellung", label: "Wangenschwellung seit 2 Tagen, Sprechen erschwert; Schlucken und Mundöffnung unauffällig; 37,8 °C", weight: 2 },
+      { id: "vorgeschichte", label: "vor einem halben Jahr Entzündung an der Wurzelspitze festgestellt, nicht behandelt", weight: 1 },
       { id: "diabetes", label: "Diabetes mellitus Typ 2 mit Metformin 500 mg (1-0-0)", weight: 2 },
       { id: "hypertonie", label: "arterielle Hypertonie mit Ramipril (1-0-1), Dosierung unbekannt", weight: 1 },
       { id: "osteoporose", label: "Osteoporose ohne antiresorptive Therapie (keine Bisphosphonate)", weight: 1 },
-      { id: "tumor", label: "Z. n. Kolonkarzinom vor 3 Jahren (Operation und Chemotherapie, keine Bestrahlung im Kopf-Hals-Bereich)", weight: 1 },
+      { id: "tumor", label: "Z. n. Kolonkarzinom vor 3 Jahren (Operation und Chemotherapie, keine Bestrahlung)", weight: 1 },
       { id: "allergie", label: "Allergien gegen Katzenhaare und Haselnüsse", weight: 2 },
-      { id: "noxen", label: "ca. 1 Zigarette täglich, gelegentlich Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde vollständig: extraoral (Schwellung, Lymphknoten, 37,8 °C), intraoral (Abszess, Vitalität, Perkussion), Röntgen", weight: 2 },
-      { id: "therapie", label: "Therapie vollständig: Inzision, Lasche, Trepanation, Amoxicillin 1000 mg 1-1-1, Ibuprofen 600 mg", weight: 2 },
-      { id: "procedere", label: "Procedere: Kontrolle morgen, WKB 46, Blutzuckerkontrolle", weight: 1 },
+      { id: "noxen", label: "1 Zigarette täglich, gelegentlich Bier am Wochenende", weight: 1 },
+      { id: "befunde", label: "Befunde: Wangenschwellung, 37,8 °C, Abszess regio 46, Vitalität negativ, Perkussion positiv, Röntgen", weight: 2 },
+      { id: "therapie", label: "Therapie: Inzision, Drainage, Trepanation 46, Amoxicillin 1000 mg 1-1-1", weight: 2 },
+      { id: "procedere", label: "Procedere: Kontrolle morgen, Wurzelkanalbehandlung 46", weight: 1 },
+      FACHSPRACHE,
       KONJUNKTIV,
     ],
     fachbegriffe: [],
@@ -146,143 +138,108 @@ export const schwellungUkRechts: CaseInput = {
     audioSrc: "/audio/arztbrief-schwellung-46.mp3",
     sprecher: { Zahnarzt: "Kore", Patient: "Charon" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin um die vierzig, freundlich und sachlich, zügiges Praxistempo, sagt ab und zu „mhm“ oder „okay“, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin um die vierzig aus dem Ruhrgebiet, freundlich und direkt, schnelles Praxistempo, sagt „mhm“ und „okay“, spricht locker und nicht übertrieben deutlich",
       Patient:
-        "Mann Anfang sechzig aus dem Ruhrgebiet, bodenständig und etwas wortkarg; die rechte Wange ist dick geschwollen, deshalb spricht er gedämpft, mit wenig Mundöffnung und ziemlich undeutlich; Alltagsdeutsch mit „nee“, „hab“, „is“",
+        "Mann Anfang sechzig aus dem Ruhrgebiet mit deutlichem Ruhrpott-Dialekt („dat“, „wat“, „nich“, „ne?“), bodenständig und trocken; die rechte Wange ist dick, deshalb spricht er gedämpft, mit wenig Mundöffnung und ziemlich undeutlich; redet zügig und verschluckt Endungen",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Guten Tag, Herr Kowalski. Setzen Sie sich. Oh, die Wange sieht ja ganz schön dick aus. Was ist passiert?" },
-      { sprecher: "Patient", text: "Tach. Ja … seit fünf Tagen hab ich hier unten rechts Schmerzen. Erst war's nur so 'n bisschen, aber dann … wurd's immer schlimmer.", stil: "hält die Hand an die rechte Wange, gedämpft" },
-      { sprecher: "Zahnarzt", text: "Mhm. Wie fühlen sich die Schmerzen an?" },
-      { sprecher: "Patient", text: "Pochend. Und wenn ich draufbeiße oder draufdrück, dann … [atmet scharf ein] boah. Nachts is es am schlimmsten." },
-      { sprecher: "Zahnarzt", text: "Hilft Kälte oder Wärme?" },
-      { sprecher: "Patient", text: "Wärme auf keinen Fall. Meine Frau hat mir 'n Kirschkernkissen draufgelegt, das war noch schlimmer." },
+      { sprecher: "Zahnarzt", text: "Guten Tag, Herr Kowalski, kommen Se rein, setzen Se sich. Oh, die Wange sieht ja richtig dick aus. Was is denn passiert?" },
+      { sprecher: "Patient", text: "Tach. Ja, wat soll ich sagen … seit fünf Tagen hab ich hier unten rechts Schmerzen. Erst war dat nur so 'n bisschen, aber dann is dat jeden Tag schlimmer geworden.", stil: "hält die Hand an die rechte Wange, gedämpft" },
+      { sprecher: "Zahnarzt", text: "Oje. Und wie fühlt sich das an, eher pochend oder eher stechend?" },
+      { sprecher: "Patient", text: "Pochend. Dat pocht richtig, wie so 'n Hammer. Und wenn ich draufbeiße oder da von außen draufdrück, boah, dann is aber Schluss." },
+      { sprecher: "Zahnarzt", text: "Mhm. Wann ist es denn am schlimmsten?" },
+      { sprecher: "Patient", text: "Nachts. Nachts is dat am allerschlimmsten." },
+      { sprecher: "Zahnarzt", text: "Haben Sie mal Kälte oder Wärme ausprobiert?" },
+      { sprecher: "Patient", text: "Wärme bloß nich! Meine Frau hat mir so 'n Kirschkernkissen warm gemacht, dat war noch schlimmer." },
       { sprecher: "Zahnarzt", text: "Und die Schwellung, seit wann haben Sie die?" },
-      { sprecher: "Patient", text: "Seit vorgestern, so richtig. Reden is auch schwierig, merken Sie ja.", stil: "undeutlich, leicht verlegen" },
-      { sprecher: "Zahnarzt", text: "Können Sie gut schlucken? Und den Mund normal aufmachen?" },
-      { sprecher: "Patient", text: "Schlucken geht. Aufmachen auch, ja." },
+      { sprecher: "Patient", text: "Seit vorgestern so richtig. Und reden is auch schwierig, dat hören Se ja selber." },
+      { sprecher: "Zahnarzt", text: "Ja. Können Sie normal schlucken? Und den Mund ganz aufmachen?" },
+      { sprecher: "Patient", text: "Schlucken geht. Aufmachen auch, dat is nich dat Problem." },
       { sprecher: "Zahnarzt", text: "Hatten Sie Fieber?" },
       { sprecher: "Patient", text: "Nee, Fieber nich. Bisschen erhöht vielleicht, so siebenunddreißig acht." },
-      { sprecher: "Zahnarzt", text: "Okay. Waren Sie wegen des Zahns schon mal beim Zahnarzt?" },
-      { sprecher: "Patient", text: "Vor 'nem halben Jahr. Da hat der gesagt, an der Wurzelspitze is 'ne Entzündung. Aber … [seufzt] gemacht hab ich dann nix. Tat ja nich weh.", stil: "schuldbewusst" },
+      { sprecher: "Zahnarzt", text: "Mhm. Waren Sie wegen dem Zahn schon mal beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor 'nem halben Jahr, ja. Da hat der gesagt, an der Wurzelspitze is 'ne Entzündung. Aber … ehrlich gesagt, ich hab dann nix machen lassen. Tat ja nich weh, ne?", stil: "schuldbewusst, leiser" },
       { sprecher: "Zahnarzt", text: "Verstehe. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Zucker hab ich. Typ zwei. Da nehm ich Metformin, fünfhundert, morgens." },
-      { sprecher: "Zahnarzt", text: "Mhm. Noch etwas?" },
-      { sprecher: "Patient", text: "Bluthochdruck. Ramipril, morgens und abends eine. Die Stärke … weiß ich grad nich. Und Osteoporose hab ich auch." },
-      { sprecher: "Zahnarzt", text: "Bekommen Sie gegen die Osteoporose Tabletten oder Spritzen, zum Beispiel Bisphosphonate?" },
-      { sprecher: "Patient", text: "Nee, so was hab ich nie gekriegt." },
-      { sprecher: "Zahnarzt", text: "Gab es sonst noch größere Erkrankungen oder Operationen?" },
-      { sprecher: "Patient", text: "Ja … vor drei Jahren Darmkrebs. Operiert, dann Chemo. Bestrahlt wurd nix. Is aber alles gut jetzt, sagen die.", stil: "ruhiger, ernster" },
-      { sprecher: "Zahnarzt", text: "Das freut mich. Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Zucker hab ich. Typ zwei. Da nehm ich Metformin, fünfhundert, einmal morgens." },
+      { sprecher: "Zahnarzt", text: "Okay. Noch was?" },
+      { sprecher: "Patient", text: "Ja, Bluthochdruck. Da nehm ich Ramipril, morgens und abends eine. Die Stärke … keine Ahnung, dat weiß meine Frau. Und Osteoporose hab ich auch noch." },
+      { sprecher: "Zahnarzt", text: "Bekommen Sie gegen die Osteoporose Tabletten oder Spritzen, so was wie Bisphosphonate?" },
+      { sprecher: "Patient", text: "Nee, so wat hab ich nie gekriegt." },
+      { sprecher: "Zahnarzt", text: "Gut. Gab es sonst größere Erkrankungen oder Operationen?" },
+      { sprecher: "Patient", text: "Ja … vor drei Jahren Darmkrebs. Operiert, dann Chemo. Bestrahlt wurd nix. Is aber alles gut jetz, sagen die Ärzte.", stil: "ruhiger, ernster" },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
       { sprecher: "Patient", text: "Katzenhaare. Und Haselnüsse." },
-      { sprecher: "Zahnarzt", text: "Rauchen Sie, oder trinken Sie Alkohol?" },
-      { sprecher: "Patient", text: "Eine am Tag noch. Eine Zigarette, mehr nich. Und Bier ab und zu, am Wochenende." },
+      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
+      { sprecher: "Patient", text: "Eine am Tag noch. Eine Zigarette nach'm Essen, mehr nich." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Bier, ab und zu, am Wochenende." },
       { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Kowalski?" },
       { sprecher: "Patient", text: "Dreiundsechzig." },
-      { sprecher: "Zahnarzt", text: "Gut, danke. Dann schau ich mir das jetzt an und mache eine Röntgenaufnahme." },
+      { sprecher: "Zahnarzt", text: "Gut, danke schön. Dann schau ich mir das jetzt mal genau an, und wir machen gleich noch ein Röntgenbild." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
 wir berichten über unseren gemeinsamen Patienten Herrn Kowalski, 63 Jahre alt, der sich aufgrund von Schmerzen und einer Schwellung im rechten Unterkiefer in unserer Praxis vorstellte.
 
-Der Patient berichtete, seit fünf Tagen unter zunächst leichten, dann zunehmend starken Schmerzen im rechten Unterkiefer zu leiden. Die Schmerzen seien pochend, verstärkten sich beim Kauen sowie bei Druck auf die betroffene Seite und seien nachts am stärksten. Wärme verschlimmere die Beschwerden. Seit zwei Tagen bestehe zudem eine ausgeprägte Wangenschwellung, wodurch das Sprechen erschwert sei. Schluckbeschwerden oder eine eingeschränkte Mundöffnung wurden verneint; es habe lediglich eine leicht erhöhte Temperatur von 37,8 °C bestanden. Vor einem halben Jahr sei bei einer zahnärztlichen Untersuchung eine Entzündung an der Wurzelspitze festgestellt worden, die jedoch nicht behandelt worden sei.
+Der Patient berichtete, seit fünf Tagen unter zunächst leichten, dann zunehmend starken Schmerzen im rechten Unterkiefer zu leiden. Die Schmerzen seien pochend, verstärkten sich beim Aufbeißen sowie bei Druck und seien nachts am stärksten. Wärme verschlimmere die Beschwerden. Seit zwei Tagen bestehe zudem eine ausgeprägte Wangenschwellung, wodurch das Sprechen erschwert sei. Schluckbeschwerden oder eine eingeschränkte Mundöffnung wurden verneint; es habe eine leicht erhöhte Temperatur von 37,8 °C bestanden. Vor einem halben Jahr sei eine Entzündung an der Wurzelspitze festgestellt, jedoch nicht behandelt worden.
 
 Vorerkrankungen:
-Es bestehe ein Diabetes mellitus Typ 2, der mit Metformin 500 mg (1-0-0) behandelt werde. Zudem leide der Patient an einer arteriellen Hypertonie, gegen die er Ramipril (1-0-1) einnehme; die Dosierung sei ihm nicht bekannt. Darüber hinaus bestehe eine Osteoporose, eine antiresorptive Therapie (z. B. mit Bisphosphonaten) sei bisher nicht erfolgt. Vor drei Jahren sei ein Kolonkarzinom operiert und mit einer Chemotherapie behandelt worden; eine Bestrahlung sei nicht erfolgt. Es bestünden Allergien gegen Katzenhaare und Haselnüsse. Der Patient rauche eine Zigarette täglich und konsumiere gelegentlich Alkohol.
+Es bestehe ein Diabetes mellitus Typ 2, der mit Metformin 500 mg (1-0-0) behandelt werde. Zudem leide der Patient an einer arteriellen Hypertonie, gegen die er Ramipril (1-0-1) einnehme; die Dosierung sei ihm nicht bekannt. Darüber hinaus bestehe eine Osteoporose; eine antiresorptive Therapie sei bisher nicht erfolgt. Vor drei Jahren sei ein Kolonkarzinom operiert und mit einer Chemotherapie behandelt worden. Es bestünden Allergien gegen Katzenhaare und Haselnüsse. Der Patient rauche eine Zigarette täglich und trinke gelegentlich am Wochenende Bier.
 
 Klinische Untersuchung:
-Extraoral zeigte sich eine druckdolente Schwellung der rechten Wange über dem Unterkiefer. Die submandibulären Lymphknoten rechts waren vergrößert und druckdolent. Die Mundöffnung war nicht eingeschränkt, das Schlucken unauffällig. Die Körpertemperatur betrug 37,8 °C. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 46. Der Zahn 46 wies eine insuffiziente, randundichte Füllung auf; die Vitalitätsprobe war negativ, der Perkussionstest positiv.
+Extraoral zeigte sich eine druckdolente Schwellung der rechten Wange; die Körpertemperatur betrug 37,8 °C. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 46. Der Zahn 46 wies eine insuffiziente Füllung auf; die Vitalitätsprobe war negativ, der Perkussionstest positiv.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich eine periapikale Radioluzenz an beiden Wurzeln des Zahns 46.
-
-Diagnose:
-Submuköser Abszess regio 46 bei apikaler Parodontitis an Zahn 46.
+Röntgenologisch zeigte sich eine periapikale Aufhellung an Zahn 46.
 
 Therapie:
-In Lokalanästhesie wurde der Abszess inzidiert und der Pus entleert. Anschließend wurde die Abszesshöhle mit Kochsalzlösung gespült und eine Gummilasche eingelegt. Zur Entlastung wurde der Zahn 46 trepaniert. Es wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet; zur Analgesie wurde Ibuprofen 600 mg bei Bedarf, maximal dreimal täglich, empfohlen.
+In Lokalanästhesie wurde der Abszess inzidiert und eine Drainage eingelegt. Zur Entlastung wurde der Zahn 46 trepaniert. Zudem wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet.
 
 Procedere:
-Eine Kontrolle mit Entfernung der Lasche ist für morgen geplant. Nach Abklingen der akuten Entzündung ist eine Wurzelkanalbehandlung des Zahns 46 vorgesehen. Zudem wurde dem Patienten eine Kontrolle des Blutzuckers beim Hausarzt empfohlen.
+Eine Kontrolle ist für morgen geplant. Anschließend ist eine Wurzelkanalbehandlung des Zahns 46 vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 3 – Schmerzen und Schwellung an Zahn 36
+// Akuter Abszess Unterkiefer links (36) – Sachsen
 // ---------------------------------------------------------------------------
 export const schwellung36: CaseInput = {
   id: "arztbrief-schwellung-36",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Schwellung an Zahn 36, Mund geht kaum auf",
-  untertitel: "Prüfungsfall: Abszess regio 36 mit Kieferklemme, Hypothyreose (Herr Brückner)",
+  title: "Akuter Abszess Unterkiefer links (36)",
+  untertitel: "Prüfungsfall · Herr Brückner · sächsisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Brückner",
-    abschnitte: [
-      patientenInfo("Herr Brückner"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          {
-            label: "Extraorale Untersuchung",
-            wert: [
-              "druckdolente Schwellung der linken Wange regio 36",
-              "Kieferklemme, Schneidekantendistanz 25 mm",
-              "submandibuläre Lymphknoten links druckdolent",
-            ],
-          },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Zahn 36 tief kariös zerstört",
-              "vestibuläre, fluktuierende Schwellung regio 36",
-              "Vitalitätsprobe 36: negativ",
-              "Perkussionstest 36: positiv",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: ["Zahn 36: Karies bis an die Pulpa", "apikale Radioluzenz an mesialer und distaler Wurzel"] },
-          { label: "Diagnose", wert: "submuköser Abszess regio 36 ausgehend von Zahn 36" },
-          {
-            label: "Therapie",
-            wert: [
-              "Leitungsanästhesie, Inzision des Abszesses, Entleerung von Pus",
-              "Spülung mit Kochsalzlösung, Einlage einer Gummilasche",
-              "Ibuprofen 600 mg bei Bedarf, max. 3× täglich",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: [
-              "Kontrolle und Laschenwechsel morgen",
-              "danach Entscheidung über Wurzelkanalbehandlung oder Extraktion 36",
-              "bei Fieber, Schluckbeschwerden oder zunehmender Schwellung sofortige Wiedervorstellung",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Brückner", "Name des Patienten", {
+      extraoral: "Schwellung linke Wange, druckdolent; Mundöffnung eingeschränkt (SKD 25 mm)",
+      intraoral: "36: tief kariös, Vitalität negativ, Perkussion positiv; vestibuläre, fluktuierende Schwellung regio 36",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["apikale Aufhellung an 36"] },
+      therapie: ["Inzision in Lokalanästhesie, Spülung mit NaCl-Lösung", "Einlage einer Gummilasche"],
+      procedere: "Kontrolle morgen, danach Wurzelkanalbehandlung oder Extraktion 36",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
     checklist: [
       FORM,
       { id: "daten", label: "Name und Alter (Herr Brückner, 46 Jahre)", weight: 1 },
-      { id: "anlass", label: "seit 2 Wochen Schmerzen an Zahn 36, seit 2 Tagen deutlich stärker", weight: 2 },
-      { id: "charakter", label: "Kauen kaum möglich, nachts stärker, kaum Schlaf", weight: 1 },
-      { id: "analgetika", label: "Ibuprofen 400 mg ohne relevante Besserung", weight: 1 },
-      { id: "schwellung", label: "Schwellung linke Wange, eingeschränkte Mundöffnung, Sprechen schmerzhaft; keine Schluckbeschwerden, kein Fieber", weight: 2 },
-      { id: "vorgeschichte", label: "Kontrolltermine vernachlässigt, letzter Zahnarztbesuch vor ca. 3 Jahren", weight: 1 },
+      { id: "anlass", label: "seit 2 Wochen Schmerzen an Zahn 36, anfangs leicht, seit 2 Tagen stark", weight: 2 },
+      { id: "charakter", label: "Kauen auf der linken Seite kaum möglich, nachts stärker", weight: 1 },
+      { id: "analgetika", label: "Ibuprofen ohne Wirkung", weight: 1 },
+      { id: "schwellung", label: "Schwellung linke Wange, Mund nicht richtig zu öffnen, Sprechen schmerzhaft; keine Schluckbeschwerden, kein Fieber", weight: 2 },
+      { id: "vorgeschichte", label: "keine regelmäßigen Zahnarztbesuche", weight: 1 },
       { id: "vorerkrankung", label: "Hypothyreose mit L-Thyroxin Henning 75 µg (1-0-0)", weight: 2 },
       { id: "allergie", label: "Pollenallergie", weight: 2 },
-      { id: "noxen", label: "Ex-Raucher (ca. 20 Jahre geraucht, seit 2 Jahren rauchfrei), gelegentlich Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde vollständig: Schwellung, Kieferklemme (SKD 25 mm), Lymphknoten, Abszess, Vitalität, Perkussion, Röntgen", weight: 2 },
-      { id: "therapie", label: "Therapie: Leitungsanästhesie, Inzision, Spülung, Gummilasche, Ibuprofen 600 mg", weight: 2 },
-      { id: "procedere", label: "Procedere: Kontrolle morgen, Entscheidung WKB/Extraktion, Warnzeichen", weight: 1 },
+      { id: "noxen", label: "regelmäßiger Alkoholkonsum seit dem 16. Lebensjahr; früher lange geraucht, inzwischen Nichtraucher", weight: 1 },
+      { id: "befunde", label: "Befunde: Wangenschwellung, Kieferklemme (SKD 25 mm), Abszess regio 36, Vitalität negativ, Perkussion positiv, Röntgen", weight: 2 },
+      { id: "therapie", label: "Therapie: Inzision, Spülung, Drainage", weight: 2 },
+      { id: "procedere", label: "Procedere: Kontrolle morgen, WKB oder Extraktion 36", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
     ],
@@ -294,146 +251,111 @@ export const schwellung36: CaseInput = {
     audioSrc: "/audio/arztbrief-schwellung-36.mp3",
     sprecher: { Zahnarzt: "Orus", Patient: "Algieba" },
     sprechweise: {
-      Zahnarzt: "Zahnarzt Ende vierzig, ruhig und freundlich, routiniert, normales Praxistempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnarzt Ende vierzig, ruhig und freundlich, routiniert, zügiges Praxistempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte vierzig, müde und gereizt nach schlaflosen Nächten; kann den Mund kaum öffnen, spricht deshalb durch die Zähne, gepresst, leise und schwer verständlich; Alltagsdeutsch",
+        "Mann Mitte vierzig aus Sachsen mit hörbarem sächsischem Dialekt (weiche Konsonanten, „nu“, „nee“, „e bissl“, „ooch“), müde und gereizt nach schlaflosen Nächten; kann den Mund kaum öffnen und spricht deshalb gepresst durch die Zähne, schnell und schwer verständlich",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Guten Morgen, Herr Brückner. Was kann ich für Sie tun?" },
-      { sprecher: "Patient", text: "Morgen. Der Zahn hier … unten links. Der macht mich fertig.", stil: "durch die Zähne, kaum Mundöffnung" },
-      { sprecher: "Zahnarzt", text: "Seit wann haben Sie die Beschwerden?" },
-      { sprecher: "Patient", text: "Zwei Wochen ungefähr. Am Anfang war's nicht so wild. Aber seit vorgestern … [seufzt] richtig heftig." },
-      { sprecher: "Zahnarzt", text: "Können Sie auf der Seite noch kauen?" },
-      { sprecher: "Patient", text: "Nee, eigentlich gar nicht mehr. Ich ess nur noch rechts. Und nachts wird's noch schlimmer, ich hab kaum geschlafen." },
+      { sprecher: "Zahnarzt", text: "Guten Morgen, Herr Brückner. Setzen Sie sich. Was führt Sie zu mir?" },
+      { sprecher: "Patient", text: "Morgen. Nu, der Zahn hier unten links … der macht mich ganz fertig. Und ich krieg den Mund nich richtig auf, sehn Se ja.", stil: "durch die Zähne, kaum Mundöffnung" },
+      { sprecher: "Zahnarzt", text: "Ja, das sehe ich. Seit wann haben Sie die Beschwerden?" },
+      { sprecher: "Patient", text: "Zwei Wochen ungefähr. Am Anfang war's e bissl, nich so wild. Aber seit zwei Tagen … [seufzt] richtig schlimm." },
+      { sprecher: "Zahnarzt", text: "Können Sie auf der linken Seite noch kauen?" },
+      { sprecher: "Patient", text: "Nee, kaum noch. Ich ess nur noch rechts, und ooch nur weiches Zeug." },
+      { sprecher: "Zahnarzt", text: "Und wann ist es am schlimmsten?" },
+      { sprecher: "Patient", text: "Nachts. Nachts is es am schlimmsten, da lieg ich wach und weeß nich, wie ich liegen soll." },
+      { sprecher: "Zahnarzt", text: "Konnten Sie überhaupt schlafen?" },
+      { sprecher: "Patient", text: "Kaum. Zwee, drei Stunden vielleicht. Meine Frau sagt schon die ganze Zeit, ich soll endlich zum Zahnarzt. Nu bin ich ja hier." },
       { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
-      { sprecher: "Patient", text: "Ibuprofen. Die Vierhunderter. Bringt aber … nix, ehrlich gesagt." },
-      { sprecher: "Zahnarzt", text: "Mhm. Ich sehe, die linke Wange ist geschwollen. Können Sie den Mund richtig öffnen?" },
-      { sprecher: "Patient", text: "Nee, geht nur so weit. Und reden tut auch weh.", stil: "deutet die geringe Öffnung an, gequält" },
+      { sprecher: "Patient", text: "Ibuprofen hab ich genommen. Aber das hat überhaupt nischt gebracht." },
+      { sprecher: "Zahnarzt", text: "Okay. Haben Sie sonst noch etwas ausprobiert, Kühlen zum Beispiel?" },
+      { sprecher: "Patient", text: "Nee, nischt weiter. Ich hab gedacht, das wird schon wieder. War wohl nischt." },
+      { sprecher: "Zahnarzt", text: "Mhm. Die linke Wange ist ja auch geschwollen. Tut das Sprechen weh?" },
+      { sprecher: "Patient", text: "Nu, das tut ooch weh. Deswegen red ich grad so komisch.", stil: "gequält, leise" },
       { sprecher: "Zahnarzt", text: "Haben Sie Probleme beim Schlucken? Oder Fieber?" },
-      { sprecher: "Patient", text: "Schlucken geht. Fieber hab ich nicht, hab gemessen." },
-      { sprecher: "Zahnarzt", text: "Gut. Wann waren Sie zuletzt beim Zahnarzt?" },
-      { sprecher: "Patient", text: "Puh … ist schon 'ne Weile her. Drei Jahre? Ich hab die Kontrollen echt schleifen lassen.", stil: "etwas verlegen" },
-      { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Schilddrüsenunterfunktion. Da nehm ich L-Thyroxin, von Henning. Fünfundsiebzig Mikrogramm, morgens." },
-      { sprecher: "Zahnarzt", text: "Sonst noch Medikamente?" },
+      { sprecher: "Patient", text: "Schlucken geht. Fieber hab ich nich, hab gemessen." },
+      { sprecher: "Zahnarzt", text: "Gut. Wie oft gehen Sie normalerweise zum Zahnarzt?" },
+      { sprecher: "Patient", text: "Ach … nich so regelmäßig, ehrlich gesagt. Nur wenn was is.", stil: "etwas verlegen" },
+      { sprecher: "Zahnarzt", text: "Okay. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Schilddrüsenunterfunktion. Da nehm ich L-Thyroxin, von Henning. Fünfundsiebzig Mikrogramm, früh." },
+      { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
       { sprecher: "Patient", text: "Nee, nur das." },
-      { sprecher: "Zahnarzt", text: "Allergien?" },
-      { sprecher: "Patient", text: "Pollen. Im Frühjahr, Heuschnupfen halt." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Pollen. Im Frühjahr, da tropft die Nase, das ganze Programm." },
+      { sprecher: "Zahnarzt", text: "Nehmen Sie dagegen etwas?" },
+      { sprecher: "Patient", text: "Nee, das halt ich so aus. Is ja nur im Frühjahr." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Nicht mehr. Hab zwanzig Jahre geraucht, aber seit zwei Jahren bin ich weg davon." },
+      { sprecher: "Patient", text: "Nich mehr. Früher hab ich lange geraucht, aber jetz hab ich aufgehört. Zum Glück." },
       { sprecher: "Zahnarzt", text: "Sehr gut. Und Alkohol?" },
-      { sprecher: "Patient", text: "Mal 'n Bier, gelegentlich." },
-      { sprecher: "Zahnarzt", text: "Wie alt sind Sie, Herr Brückner?" },
+      { sprecher: "Patient", text: "Na ja … schon regelmäßig, sag ich mal. So seit ich sechzehn bin. Abends halt mein Bierchen.", stil: "zögert, etwas ausweichend" },
+      { sprecher: "Zahnarzt", text: "Okay. Und wie alt sind Sie, Herr Brückner?" },
       { sprecher: "Patient", text: "Sechsundvierzig." },
-      { sprecher: "Zahnarzt", text: "Okay, danke. Dann schauen wir uns das jetzt an. Ich mache auch ein Röntgenbild." },
-      { sprecher: "Patient", text: "Hauptsache, es hört auf." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schauen wir uns das jetzt an, und ich mache auch ein Röntgenbild." },
+      { sprecher: "Patient", text: "Hauptsache, das hört uff. Ich kann nich mehr." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
 wir berichten über unseren gemeinsamen Patienten Herrn Brückner, 46 Jahre alt, der sich aufgrund von Schmerzen und einer Schwellung im Bereich des Zahns 36 in unserer Praxis vorstellte.
 
-Der Patient gab an, seit zwei Wochen unter Schmerzen an Zahn 36 zu leiden. Anfangs seien die Beschwerden leicht gewesen, seit zwei Tagen hätten sie jedoch deutlich zugenommen. Das Kauen auf der linken Seite sei kaum noch möglich; nachts verstärkten sich die Schmerzen, sodass er kaum schlafen könne. Die Einnahme von Ibuprofen 400 mg habe keine relevante Besserung gebracht. Zusätzlich bestehe eine Schwellung der linken Wange. Der Mund könne nicht richtig geöffnet werden und das Sprechen sei schmerzhaft. Schluckbeschwerden und Fieber wurden verneint. Der Patient gab an, die zahnärztlichen Kontrolltermine vernachlässigt zu haben; der letzte Zahnarztbesuch liege etwa drei Jahre zurück.
+Der Patient gab an, seit zwei Wochen unter Schmerzen im linken Unterkiefer zu leiden. Anfangs seien die Beschwerden leicht gewesen, seit zwei Tagen seien sie jedoch stark. Das Kauen auf der linken Seite sei kaum noch möglich; nachts verstärkten sich die Schmerzen. Die Einnahme von Ibuprofen habe keine Wirkung gezeigt. Zusätzlich bestehe eine Schwellung der linken Wange; der Mund könne nicht richtig geöffnet werden und das Sprechen sei schmerzhaft. Schluckbeschwerden und Fieber wurden verneint. Der Patient gehe nicht regelmäßig zum Zahnarzt.
 
 Vorerkrankungen:
-Es bestehe eine Hypothyreose, die mit L-Thyroxin Henning 75 µg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Es bestehe eine Pollenallergie. Der Patient habe etwa 20 Jahre geraucht, sei jedoch seit zwei Jahren Nichtraucher. Alkohol konsumiere er gelegentlich.
+Es bestehe eine Hypothyreose, die mit L-Thyroxin Henning 75 µg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Es bestehe eine Pollenallergie. Der Patient konsumiere seit seinem 16. Lebensjahr regelmäßig Alkohol. Er habe früher lange geraucht, sei inzwischen jedoch Nichtraucher.
 
 Klinische Untersuchung:
-Extraoral zeigte sich eine druckdolente Schwellung der linken Wange regio 36 sowie eine Kieferklemme mit einer Schneidekantendistanz von 25 mm. Die submandibulären Lymphknoten links waren druckdolent. Intraoral zeigte sich ein tief kariös zerstörter Zahn 36 mit einer vestibulären, fluktuierenden Schwellung regio 36. Die Vitalitätsprobe an Zahn 36 war negativ, der Perkussionstest positiv.
+Extraoral zeigte sich eine druckdolente Schwellung der linken Wange bei eingeschränkter Mundöffnung mit einer Schneidekantendistanz von 25 mm. Intraoral zeigte sich ein tief kariöser Zahn 36 mit einer vestibulären, fluktuierenden Schwellung regio 36. Die Vitalitätsprobe an Zahn 36 war negativ, der Perkussionstest positiv.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich an Zahn 36 eine Karies, die bis an die Pulpa reichte, sowie eine apikale Radioluzenz an der mesialen und distalen Wurzel.
-
-Diagnose:
-Submuköser Abszess regio 36 ausgehend von Zahn 36.
+Röntgenologisch zeigte sich eine apikale Aufhellung an Zahn 36.
 
 Therapie:
-Nach Leitungsanästhesie wurde der Abszess inzidiert und der Pus entleert. Anschließend wurde die Abszesshöhle mit Kochsalzlösung gespült und eine Gummilasche eingelegt. Zur Analgesie wurde Ibuprofen 600 mg bei Bedarf, maximal dreimal täglich, empfohlen.
+In Lokalanästhesie wurde der Abszess inzidiert und mit Kochsalzlösung gespült. Anschließend wurde eine Gummilasche als Drainage eingelegt.
 
 Procedere:
-Eine Kontrolle mit Laschenwechsel ist für morgen geplant. Danach wird über eine Wurzelkanalbehandlung oder die Extraktion des Zahns 36 entschieden. Der Patient wurde angewiesen, sich bei Fieber, Schluckbeschwerden oder einer Zunahme der Schwellung sofort wieder vorzustellen.
+Eine Kontrolle ist für morgen geplant. Danach wird über eine Wurzelkanalbehandlung oder die Extraktion des Zahns 36 entschieden.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 4 – Schmerzen und Schwellung im Oberkiefer rechts (Zahn 16)
+// Apikale Parodontitis mit Abszess Oberkiefer rechts (16) – Schwaben
 // ---------------------------------------------------------------------------
 export const schwellung16: CaseInput = {
   id: "arztbrief-schwellung-16",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Schwellung bis zum Auge: Zahn 16",
-  untertitel: "Prüfungsfall: Abszess regio 16 nach WKB und WSR, Hypertonie, Gicht (Frau Albrecht)",
+  title: "Apikale Parodontitis mit Abszess Oberkiefer rechts (16)",
+  untertitel: "Prüfungsfall · Frau Albrecht · schwäbisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("eine Patientin"),
     gespraechspartner: "Frau Albrecht",
-    abschnitte: [
-      patientenInfo("Frau Albrecht", "Name der Patientin"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          {
-            label: "Extraorale Untersuchung",
-            wert: [
-              "ausgeprägte, druckdolente Schwellung der rechten Wange bis zum Unterlid",
-              "Augenbeweglichkeit und Sehvermögen unauffällig",
-              "eingeschränkte Mundöffnung",
-              "Körpertemperatur 36,9 °C",
-            ],
-          },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "vestibuläre, fluktuierende Schwellung regio 15–17",
-              "Zahn 16 überkront",
-              "Vitalitätsprobe 16: negativ",
-              "Perkussionstest 16: positiv",
-            ],
-          },
-          {
-            label: "Röntgenbefund (Einzelzahnaufnahme)",
-            wert: ["Zahn 16: Z. n. Wurzelkanalbehandlung und Wurzelspitzenresektion", "periapikale Radioluzenz an der mesiobukkalen Wurzel"],
-          },
-          { label: "Diagnose", wert: "Abszess regio 16 bei persistierender apikaler Parodontitis" },
-          {
-            label: "Therapie",
-            wert: [
-              "Inzision in Lokalanästhesie, Entleerung von Pus",
-              "Spülung mit Kochsalzlösung, Einlage einer Drainage (Gummilasche)",
-              "Amoxicillin 1000 mg (1-1-1) für 7 Tage",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: [
-              "Kontrolle morgen",
-              "bei Zunahme der Schwellung, Fieber oder Sehstörungen sofortige Überweisung in die MKG-Chirurgie",
-              "nach Abklingen Extraktion von Zahn 16 empfohlen",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Frau Albrecht", "Name der Patientin", {
+      extraoral: "Schwellung rechte Wange bis zum Unterlid, druckdolent; Mundöffnung eingeschränkt",
+      intraoral: "vestibuläre, fluktuierende Schwellung regio 16; 16: Vitalität negativ, Perkussion positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["periapikale Aufhellung an 16"] },
+      therapie: ["Inzision in Lokalanästhesie, Drainage", "Amoxicillin 1000 mg 1-1-1 (7 Tage)"],
+      procedere: "Kontrolle morgen, nach Abklingen Wurzelkanalbehandlung 16",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
     checklist: [
       FORM,
       { id: "daten", label: "Name und Alter (Frau Albrecht, 51 Jahre)", weight: 1 },
-      { id: "anlass", label: "seit einigen Tagen plötzlich aufgetretene Schmerzen an Zahn 16", weight: 1 },
-      { id: "charakter", label: "Druckgefühl und teilweise pochend, Verstärkung beim Essen/Kauen", weight: 2 },
-      { id: "schwellung", label: "starke Wangenschwellung bis zum Auge, eingeschränkte Mundöffnung, kein Fieber", weight: 2 },
-      { id: "analgetika", label: "Ibuprofen 600 mg", weight: 1 },
-      { id: "vorgeschichte", label: "WKB 16 vor 15 Jahren, später WSR 16, danach einmalige Schwellung (spontan rückläufig); PZR vor 2 Monaten", weight: 2 },
-      { id: "vorerkrankung", label: "arterielle Hypertonie und Gicht; Antihypertensivum (Name unbekannt)", weight: 2 },
+      { id: "anlass", label: "seit mehreren Tagen Schmerzen im rechten Oberkiefer (Zahn 16)", weight: 1 },
+      { id: "charakter", label: "Dauerschmerz, pochend; Kauen kaum möglich", weight: 2 },
+      { id: "schwellung", label: "starke Schwellung unter dem rechten Auge, inzwischen etwas besser; Mundöffnung eingeschränkt, Schluckbeschwerden; kein Fieber, aber Abgeschlagenheit", weight: 2 },
+      { id: "vorgeschichte", label: "Kontrolle vor 2 Monaten: Entzündung an der Wurzelspitze, keine Behandlung, da beschwerdefrei", weight: 2 },
+      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 2,5 mg (1-0-0); Z. n. Kolonkarzinom vor 3 Jahren", weight: 2 },
       { id: "allergie", label: "keine Allergien", weight: 1 },
-      { id: "noxen", label: "früher über 10 Jahre geraucht, vor Kurzem aufgehört; kein Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde: Schwellung bis Unterlid, Auge unauffällig, Kieferklemme, Abszess, Vitalität negativ, Perkussion positiv, Röntgen", weight: 2 },
+      { id: "noxen", label: "gelegentlich eine Zigarre; seit der Tumorbehandlung kein Alkohol", weight: 1 },
+      { id: "befunde", label: "Befunde: Schwellung bis Unterlid, eingeschränkte Mundöffnung, Abszess regio 16, Vitalität negativ, Perkussion positiv, Röntgen", weight: 2 },
       { id: "therapie", label: "Therapie: Inzision, Drainage, Amoxicillin 1000 mg 1-1-1 für 7 Tage", weight: 2 },
-      { id: "procedere", label: "Procedere: Kontrolle morgen, Warnzeichen/Überweisung MKG, Extraktion 16 empfohlen", weight: 1 },
+      { id: "procedere", label: "Procedere: Kontrolle morgen, danach Wurzelkanalbehandlung 16", weight: 1 },
+      FACHSPRACHE,
       KONJUNKTIV,
     ],
     fachbegriffe: [],
@@ -444,120 +366,107 @@ export const schwellung16: CaseInput = {
     audioSrc: "/audio/arztbrief-schwellung-16.mp3",
     sprecher: { Zahnarzt: "Callirrhoe", Patient: "Vindemiatrix" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin Mitte dreißig, freundlich und aufmerksam, normales Praxistempo, sagt manchmal „mhm“, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Mitte dreißig, freundlich und aufmerksam, zügiges Praxistempo, sagt „mhm“ und „okay“, nicht übertrieben deutlich",
       Patient:
-        "Frau Anfang fünfzig, besorgt und etwas aufgeregt wegen der dicken Wange; spricht schnell, erzählt etwas durcheinander, wegen der Schwellung leicht undeutlich und mit wenig Mundöffnung; Alltagsdeutsch",
+        "Frau Anfang fünfzig aus Schwaben mit deutlichem schwäbischem Dialekt („gell“, „a bissle“, „net“, „isch“, „scho“), erschöpft und schlapp, aber gesprächig; wegen der Schwellung spricht sie mit wenig Mundöffnung, etwas verwaschen und schnell",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Guten Tag, Frau Albrecht. Oje, die Wange ist ja richtig dick. Erzählen Sie mal." },
-      { sprecher: "Patient", text: "Ja, gell? Hallo. Das ist oben rechts, der Backenzahn. Der Sechser, glaub ich. Seit ein paar Tagen tut der weh. Ganz plötzlich ging das los.", stil: "aufgeregt, schnell" },
-      { sprecher: "Zahnarzt", text: "Was für Schmerzen sind das?" },
-      { sprecher: "Patient", text: "So 'n Druck. Und manchmal pocht's auch. Vor allem beim Essen, wenn ich kaue, dann … oh." },
+      { sprecher: "Zahnarzt", text: "Grüß Gott, Frau Albrecht. Oje, die Backe ist ja richtig dick. Erzählen Sie mal, was ist los?" },
+      { sprecher: "Patient", text: "Grüß Gott. Ja, gell, des sieht schlimm aus. Ich hab seit mehrere Tag Schmerzen, oben rechts. Der Sechser, glaub ich.", stil: "müde, mit wenig Mundöffnung" },
+      { sprecher: "Zahnarzt", text: "Wie fühlen sich die Schmerzen an?" },
+      { sprecher: "Patient", text: "Des pocht. Und zwar die ganze Zeit, des hört gar net auf. Kauen kann ich auf der Seite kaum noch." },
       { sprecher: "Zahnarzt", text: "Und die Schwellung?" },
-      { sprecher: "Patient", text: "Die ist heute Morgen richtig schlimm geworden. Das geht hier hoch bis zum Auge, sehen Sie? Und ich krieg den Mund nicht mehr richtig auf.", stil: "besorgt, zeigt zum Auge" },
-      { sprecher: "Zahnarzt", text: "Sehen Sie normal? Und hatten Sie Fieber?" },
-      { sprecher: "Patient", text: "Sehen geht. Fieber nicht, nee." },
-      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
-      { sprecher: "Patient", text: "Ibuprofen, sechshundert." },
-      { sprecher: "Zahnarzt", text: "Mhm. Wurde an dem Zahn schon mal etwas gemacht?" },
-      { sprecher: "Patient", text: "Oh ja. Da wurde vor … fünfzehn Jahren? … der Nerv rausgemacht. Und später haben die an der Wurzelspitze operiert. Danach war schon mal so 'ne Schwellung, aber die ist von allein wieder weggegangen.", stil: "überlegt, zählt nach" },
-      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
-      { sprecher: "Patient", text: "Vor zwei Monaten, zur Zahnreinigung. Da war eigentlich alles okay." },
-      { sprecher: "Zahnarzt", text: "Gut. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Bluthochdruck. Und Gicht hab ich auch, leider." },
-      { sprecher: "Zahnarzt", text: "Welche Medikamente nehmen Sie?" },
-      { sprecher: "Patient", text: "Was für den Blutdruck. So 'ne kleine weiße Tablette … den Namen weiß ich jetzt echt nicht. [lacht kurz] Tut mir leid.", stil: "verlegen" },
-      { sprecher: "Zahnarzt", text: "Kein Problem. Allergien?" },
-      { sprecher: "Patient", text: "Nein, keine." },
+      { sprecher: "Patient", text: "Die isch unterm rechten Aug, da war des richtig arg geschwollen. Jetzt isch's a bissle besser, also die Schmerzen ooch, a bissle." },
+      { sprecher: "Zahnarzt", text: "Das sieht man noch gut. Wann war es am schlimmsten?" },
+      { sprecher: "Patient", text: "Vorgestern. Da war des richtig dick, mei Mann hat scho gsagt, ich seh aus wie a Hamster. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "Mhm. Können Sie den Mund gut öffnen?" },
+      { sprecher: "Patient", text: "Noi, net richtig. Und schlucken tut au weh, des isch so unangenehm." },
+      { sprecher: "Zahnarzt", text: "Hatten Sie Fieber?" },
+      { sprecher: "Patient", text: "Fieber net. Aber ich fühl mich so schlapp, so richtig kaputt, wissen Sie." },
+      { sprecher: "Zahnarzt", text: "Das kann bei so einer Entzündung vorkommen. Konnten Sie schlafen?" },
+      { sprecher: "Patient", text: "Schlecht. Des pocht ja dauernd, da kannsch net schlafe." },
+      { sprecher: "Zahnarzt", text: "Das verstehe ich. Waren Sie in letzter Zeit beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor zwei Monat, zur Kontrolle. Da hat der gsagt, an der Wurzelspitze isch a Entzündung. Aber ich hab ja nix gspürt, drum hat man nix gmacht.", stil: "nachdenklich" },
+      { sprecher: "Zahnarzt", text: "Ohne Beschwerden ist das auch verständlich. Jetzt kümmern wir uns darum." },
+      { sprecher: "Patient", text: "Ja, des hätt ich mal lieber glei mache lasse solle." },
+      { sprecher: "Zahnarzt", text: "Okay. Dann zu Ihrer allgemeinen Gesundheit. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Bluthochdruck. Und … vor drei Jahr hab ich Darmkrebs ghabt. Der isch behandelt worde.", stil: "leiser, ernster" },
+      { sprecher: "Zahnarzt", text: "Das tut mir leid. Nehmen Sie regelmäßig Medikamente?" },
+      { sprecher: "Patient", text: "Ramipril, zwei Komma fünf Milligramm, morgens. Sonst nix." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Noi, Allergien hab ich keine." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Nicht mehr! Ich hab über zehn Jahre geraucht, aber vor drei Monaten aufgehört.", stil: "stolz" },
-      { sprecher: "Zahnarzt", text: "Super. Und Alkohol?" },
-      { sprecher: "Patient", text: "Gar nicht." },
-      { sprecher: "Zahnarzt", text: "Darf ich noch fragen, wie alt Sie sind?" },
+      { sprecher: "Patient", text: "Ab und zu a Zigarre. Mit meinem Mann, auf der Terrass. [lacht kurz] Aber wirklich nur ab und zu." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Seit der Tumorbehandlung gar nimmer. Keinen Tropfen." },
+      { sprecher: "Zahnarzt", text: "Gut. Und darf ich fragen, wie alt Sie sind?" },
       { sprecher: "Patient", text: "Einundfünfzig." },
-      { sprecher: "Zahnarzt", text: "Danke. Dann untersuche ich Sie jetzt und wir machen ein Röntgenbild." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann untersuche ich Sie jetzt, und wir machen ein Röntgenbild vom Zahn." },
+      { sprecher: "Patient", text: "Ja, bitte. Ich will bloß, dass des wieder weggeht." },
+      { sprecher: "Zahnarzt", text: "Verstehe ich gut. Das kriegen wir zusammen hin." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
 wir berichten über unsere gemeinsame Patientin Frau Albrecht, 51 Jahre alt, die sich aufgrund von Schmerzen und einer Schwellung im rechten Oberkiefer in unserer Praxis vorstellte.
 
-Die Patientin berichtete über seit einigen Tagen bestehende, plötzlich aufgetretene Schmerzen an Zahn 16. Sie beschrieb ein Druckgefühl und teilweise pochende Schmerzen, die sich insbesondere beim Kauen verstärkten. Die rechte Wange sei stark angeschwollen, wobei die Schwellung bis zum Auge reiche; zudem sei die Mundöffnung eingeschränkt. Fieber und Sehstörungen wurden verneint. Zur Analgesie habe sie Ibuprofen 600 mg eingenommen. An Zahn 16 sei vor etwa 15 Jahren eine Wurzelkanalbehandlung durchgeführt worden; später sei eine Wurzelspitzenresektion erfolgt. Danach sei bereits einmal eine Schwellung aufgetreten, die spontan zurückgegangen sei. Der letzte Zahnarztbesuch sei vor zwei Monaten zur professionellen Zahnreinigung erfolgt.
+Die Patientin berichtete, seit mehreren Tagen unter Schmerzen im Bereich des Zahns 16 zu leiden. Die Schmerzen seien dauerhaft vorhanden und pochend; das Kauen sei auf dieser Seite kaum möglich. Unter dem rechten Auge sei eine starke Schwellung aufgetreten; Schmerzen und Schwellung hätten sich inzwischen etwas gebessert. Zudem könne sie den Mund nicht richtig öffnen und habe Schluckbeschwerden. Fieber habe sie nicht, sie fühle sich jedoch abgeschlagen; aufgrund der Schmerzen schlafe sie schlecht. Bei einer Kontrolluntersuchung vor zwei Monaten sei eine Entzündung an der Wurzelspitze festgestellt worden; da keine Beschwerden bestanden hätten, sei keine Behandlung erfolgt.
 
 Vorerkrankungen:
-Es bestünden eine arterielle Hypertonie sowie eine Gicht. Die Patientin nehme ein Antihypertensivum ein, dessen Namen sie nicht nennen konnte. Allergien seien nicht bekannt. Sie habe über zehn Jahre geraucht und vor drei Monaten damit aufgehört. Alkohol trinke sie nicht.
+Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Vor drei Jahren sei ein Kolonkarzinom behandelt worden. Allergien seien nicht bekannt. Die Patientin rauche gelegentlich eine Zigarre; seit der Tumorbehandlung trinke sie keinen Alkohol.
 
 Klinische Untersuchung:
-Extraoral zeigte sich eine ausgeprägte, druckdolente Schwellung der rechten Wange, die bis zum Unterlid reichte. Augenbeweglichkeit und Sehvermögen waren unauffällig. Die Mundöffnung war eingeschränkt, die Körpertemperatur betrug 36,9 °C. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 15 bis 17. Der überkronte Zahn 16 reagierte negativ auf die Vitalitätsprobe; der Perkussionstest war positiv.
+Extraoral zeigte sich eine druckdolente Schwellung der rechten Wange, die bis zum Unterlid reichte; die Mundöffnung war eingeschränkt. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 16. Die Vitalitätsprobe an Zahn 16 war negativ, der Perkussionstest positiv.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich an Zahn 16 ein Zustand nach Wurzelkanalbehandlung und Wurzelspitzenresektion mit einer periapikalen Radioluzenz an der mesiobukkalen Wurzel.
-
-Diagnose:
-Abszess regio 16 bei persistierender apikaler Parodontitis.
+Röntgenologisch zeigte sich eine periapikale Aufhellung an Zahn 16.
 
 Therapie:
-In Lokalanästhesie wurde der Abszess inzidiert und der Pus entleert. Die Abszesshöhle wurde mit Kochsalzlösung gespült und eine Gummilasche als Drainage eingelegt. Zudem wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet.
+In Lokalanästhesie wurde der Abszess inzidiert und eine Drainage eingelegt. Zudem wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet.
 
 Procedere:
-Eine Kontrolle ist für morgen geplant. Bei einer Zunahme der Schwellung, bei Fieber oder Sehstörungen ist eine sofortige Überweisung in die Mund-, Kiefer- und Gesichtschirurgie vorgesehen. Nach Abklingen der akuten Entzündung wird die Extraktion des Zahns 16 empfohlen.
+Eine Kontrolle ist für morgen geplant. Nach Abklingen der akuten Entzündung ist eine Wurzelkanalbehandlung des Zahns 16 vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 5 – Frontzahntrauma nach Sturz zu Hause (Asthma, Raucher)
+// Kronenfraktur 21 nach Sturz zu Hause – Berlin
 // ---------------------------------------------------------------------------
 export const frontzahntrauma21: CaseInput = {
   id: "arztbrief-frontzahntrauma-21",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Abgebrochener Schneidezahn nach Sturz",
-  untertitel: "Prüfungsfall: Frontzahntrauma 21, Asthma bronchiale, Katzenhaarallergie (Herr Krause)",
+  title: "Kronenfraktur 21 nach Sturz zu Hause",
+  untertitel: "Prüfungsfall · Herr Krause · berlinerisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Krause",
-    abschnitte: [
-      patientenInfo("Herr Krause"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: ["Oberlippe angeschwollen, keine Riss- oder Platzwunde", "Kiefergelenke und Mundöffnung unauffällig"] },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Zahn 21: Schmelz-Dentin-Fraktur der mesioinzisalen Ecke ohne Pulpaeröffnung",
-              "Zahn 21: Sensibilitätstest (Kälte) positiv, Perkussion leicht positiv, keine Lockerung",
-              "Zähne 11, 12, 22: unauffällig, Sensibilität positiv",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: ["keine Wurzelfraktur", "keine Alveolarfortsatzfraktur", "Parodontalspalt unauffällig"] },
-          { label: "Diagnose", wert: "unkomplizierte Kronenfraktur (Schmelz-Dentin-Fraktur) an Zahn 21" },
-          { label: "Therapie", wert: ["Dentinschutz", "Aufbaufüllung mit Komposit in Säure-Ätz-Technik"] },
-          {
-            label: "Procedere",
-            wert: ["Sensibilitätskontrolle 21 in 4 Wochen und nach 3 Monaten", "in den nächsten Tagen weiche Kost", "Rauchverzicht empfohlen"],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Krause", "Name des Patienten", {
+      extraoral: "Oberlippe leicht geschwollen, keine Wunden",
+      intraoral: "21: Schmelz-Dentin-Fraktur mesioinzisal ohne Pulpaeröffnung, Sensibilität positiv, Perkussion leicht positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["keine Wurzelfraktur, keine Alveolarfortsatzfraktur"] },
+      therapie: ["Dentinschutz, Aufbaufüllung 21 mit Komposit"],
+      procedere: "Sensibilitätskontrolle 21 in 4 Wochen",
+    }),
     aufgabentext: AUFGABE_TRAUMA,
   },
   rubric: {
     checklist: [
       FORM,
-      { id: "daten", label: "Name und Alter (Herr Krause, 34 Jahre)", weight: 1 },
-      { id: "hergang", label: "Unfallhergang: gestern Abend zu Hause gestürzt, mit den oberen Schneidezähnen aufgeschlagen; Stück von 21 abgebrochen, Fragment nicht gefunden", weight: 2 },
-      { id: "schmerz", label: "Schmerzen im Frontzahnbereich, stärker beim Kauen und Zubeißen, in Ruhe geringer; keine Schmerzmittel", weight: 2 },
-      { id: "neuro", label: "Bewusstlosigkeit, Erbrechen, Schwindel und Schwarzwerden vor Augen verneint", weight: 2 },
+      { id: "daten", label: "Name und Alter (Herr Krause, 44 Jahre)", weight: 1 },
+      { id: "hergang", label: "Unfallhergang: heute Morgen zu Hause gestolpert, mit den oberen Schneidezähnen aufgeschlagen; kleines Stück abgebrochen", weight: 2 },
+      { id: "schmerz", label: "anfangs starke Schmerzen, dann schmerzfrei; jetzt Schmerzen beim Beißen/Kauen, in Ruhe keine; keine Schmerzmittel", weight: 2 },
+      { id: "neuro", label: "Bewusstlosigkeit und Erbrechen verneint", weight: 2 },
+      { id: "vorgeschichte", label: "letzter Zahnarztbesuch vor einem Jahr, unauffällig", weight: 1 },
       { id: "vorerkrankung", label: "Asthma bronchiale seit der Kindheit, Salbutamol bei Bedarf", weight: 2 },
-      { id: "allergie", label: "Katzenhaarallergie", weight: 1 },
-      { id: "noxen", label: "5–10 Zigaretten täglich, gelegentlich Alkohol", weight: 1 },
+      { id: "allergie", label: "keine Allergien bekannt", weight: 1 },
+      { id: "noxen", label: "5–6 Zigaretten täglich, gelegentlich Alkohol", weight: 1 },
       { id: "befunde", label: "Befunde: Oberlippe geschwollen, Schmelz-Dentin-Fraktur 21 ohne Pulpaeröffnung, Sensibilität positiv, Röntgen ohne Fraktur", weight: 2 },
       { id: "therapie", label: "Therapie: Dentinschutz und Kompositaufbau 21", weight: 2 },
-      { id: "procedere", label: "Procedere: Sensibilitätskontrollen (4 Wochen, 3 Monate), weiche Kost, Rauchverzicht", weight: 1 },
+      { id: "procedere", label: "Procedere: Sensibilitätskontrolle in 4 Wochen", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
     ],
@@ -569,120 +478,113 @@ export const frontzahntrauma21: CaseInput = {
     audioSrc: "/audio/arztbrief-frontzahntrauma-21.mp3",
     sprecher: { Zahnarzt: "Sulafat", Patient: "Puck" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin Anfang vierzig, freundlich, ruhig und routiniert, normales Tempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Anfang vierzig, freundlich, ruhig und routiniert, zügiges Tempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte dreißig, locker und etwas peinlich berührt über den Unfall; die Oberlippe ist geschwollen, deshalb klingen „f“, „w“ und „s“ etwas verwaschen; spricht zügig, umgangssprachlich",
+        "Mann Mitte vierzig aus Berlin mit deutlicher Berliner Schnauze („ick“, „wat“, „nee“, „nüscht“, „jut“, g als j), locker, schlagfertig und etwas peinlich berührt; die Oberlippe ist geschwollen, deshalb klingen „f“, „w“ und „s“ verwaschen; redet schnell",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Hallo, Herr Krause. Was ist denn passiert?" },
-      { sprecher: "Patient", text: "Hallo. Ja … [lacht kurz] blöde Geschichte. Ich bin gestern Abend zu Hause hingefallen. Auf der Treppe ausgerutscht. Und dann voll mit den Zähnen aufs Geländer.", stil: "verlegen, geschwollene Lippe" },
-      { sprecher: "Zahnarzt", text: "Oh je. Welche Zähne haben was abgekriegt?" },
-      { sprecher: "Patient", text: "Oben, vorne. Hier links, da ist ein Stück abgebrochen. Sehen Sie?" },
+      { sprecher: "Zahnarzt", text: "Hallo, Herr Krause. Kommen Sie rein. Was ist denn passiert?" },
+      { sprecher: "Patient", text: "Morjen. Ja … [lacht kurz] blöde Jeschichte. Ick bin heute Morjen zu Hause jestolpert. Über die Schuhe von meim Sohn im Flur. Und dann voll mit die Zähne vorne druff.", stil: "verlegen, schnell" },
+      { sprecher: "Zahnarzt", text: "Oh je. Mit welchen Zähnen sind Sie aufgeschlagen?" },
+      { sprecher: "Patient", text: "Die oberen Schneidezähne. Und hier links, da is 'n kleenet Stück abjebrochen. Sehn Se?" },
       { sprecher: "Zahnarzt", text: "Ja, ich sehe es. Haben Sie das abgebrochene Stück noch?" },
-      { sprecher: "Patient", text: "Nee, das hab ich nicht gefunden. Keine Ahnung, wo das hin ist." },
-      { sprecher: "Zahnarzt", text: "Haben Sie Schmerzen?" },
-      { sprecher: "Patient", text: "Ja, vorne halt. Vor allem beim Kauen, wenn ich zubeiße. Wenn ich nix mache, geht's eigentlich." },
-      { sprecher: "Zahnarzt", text: "Haben Sie dagegen etwas genommen?" },
-      { sprecher: "Patient", text: "Nö. Hab nix genommen." },
-      { sprecher: "Zahnarzt", text: "Ich muss noch ein paar Dinge zum Sturz fragen. Waren Sie bewusstlos, auch nur kurz?" },
-      { sprecher: "Patient", text: "Nee. Ich war die ganze Zeit da." },
-      { sprecher: "Zahnarzt", text: "Mussten Sie sich übergeben? Oder war Ihnen schwindelig, schwarz vor Augen?" },
-      { sprecher: "Patient", text: "Nee, nichts davon. Nur der Schreck halt." },
-      { sprecher: "Zahnarzt", text: "Gut. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Asthma. Schon seit ich klein bin." },
+      { sprecher: "Patient", text: "Nee, keene Ahnung, wo det hin is. Wahrscheinlich hat's der Staubsauger." },
+      { sprecher: "Zahnarzt", text: "Hatten Sie direkt nach dem Sturz Schmerzen?" },
+      { sprecher: "Patient", text: "Am Anfang, ja, ziemlich heftig. Dann war's 'ne Weile weg, da hab ick jedacht, na jut, hat sich erledigt." },
+      { sprecher: "Zahnarzt", text: "Wie lange waren die Schmerzen weg?" },
+      { sprecher: "Patient", text: "Na, so 'ne Stunde vielleicht. Und beim ersten Bissen Brötchen, zack, war's wieder da." },
+      { sprecher: "Zahnarzt", text: "Und jetzt?" },
+      { sprecher: "Patient", text: "Jetzt tut's weh, wenn ick beiße oder kaue. Wenn ick nüscht mache, merk ick eigentlich nix." },
+      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
+      { sprecher: "Patient", text: "Nee, nüscht. War ja nich nötig bis jetzt." },
+      { sprecher: "Zahnarzt", text: "Ich muss noch ein paar Fragen zum Sturz stellen. Waren Sie bewusstlos, auch nur ganz kurz?" },
+      { sprecher: "Patient", text: "Nee. Ick war die janze Zeit da. Leider, sonst hätt ick's nich so jenau mitjekriegt. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "Mussten Sie sich übergeben?" },
+      { sprecher: "Patient", text: "Nee, jar nich. Nur der Schreck, wa." },
+      { sprecher: "Zahnarzt", text: "Gut. Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor 'nem Jahr ungefähr. Da war allet in Ordnung." },
+      { sprecher: "Zahnarzt", text: "Auch die Frontzähne?" },
+      { sprecher: "Patient", text: "Jo, allet tipptopp. Deswegen ärger ick mir ja so. [seufzt]" },
+      { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Asthma. Schon seit ick 'n kleener Junge bin." },
       { sprecher: "Zahnarzt", text: "Nehmen Sie dafür Medikamente?" },
-      { sprecher: "Patient", text: "Nur so 'n Spray, wenn ich's brauch. Salbutamol." },
+      { sprecher: "Patient", text: "Nur so 'n Spray, wenn ick's brauche. Salbutamol." },
+      { sprecher: "Zahnarzt", text: "Wie oft brauchen Sie das Spray?" },
+      { sprecher: "Patient", text: "Selten. Wenn ick mir beim Sport übernehme oder wenn's draußen eisig kalt is." },
       { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
-      { sprecher: "Patient", text: "Katzenhaare. Da krieg ich sofort keine Luft mehr." },
+      { sprecher: "Patient", text: "Nee, nich dass ick wüsste." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "[seufzt] Ja … so fünf bis zehn am Tag. Ich weiß, mit Asthma …", stil: "schuldbewusst, leiser" },
+      { sprecher: "Patient", text: "[seufzt] Ja … so fünf, sechs am Tach. Ick weeß, mit Asthma is det nich so schlau.", stil: "schuldbewusst, leiser" },
       { sprecher: "Zahnarzt", text: "Und Alkohol?" },
-      { sprecher: "Patient", text: "Gelegentlich. Am Wochenende mal 'n Bier." },
-      { sprecher: "Zahnarzt", text: "Und Sie sind wie alt?" },
-      { sprecher: "Patient", text: "Vierunddreißig." },
-      { sprecher: "Zahnarzt", text: "Okay, danke. Dann schau ich mir den Zahn jetzt genau an und wir machen ein Röntgenbild." },
+      { sprecher: "Patient", text: "Jelegentlich. Mal 'n Bierchen am Wochenende." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie?" },
+      { sprecher: "Patient", text: "Vierundvierzig." },
+      { sprecher: "Zahnarzt", text: "Okay, danke. Dann schau ich mir den Zahn jetzt genau an, und wir machen ein Röntgenbild." },
+      { sprecher: "Patient", text: "Allet klar. Hauptsache, ick kann wieder lächeln." },
+      { sprecher: "Zahnarzt", text: "[lacht kurz] Das bekommen wir hin." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
-wir berichten über unseren gemeinsamen Patienten Herrn Krause, 34 Jahre alt, der sich nach einem häuslichen Sturz mit einer Fraktur des Zahns 21 in unserer Praxis vorstellte.
+wir berichten über unseren gemeinsamen Patienten Herrn Krause, 44 Jahre alt, der sich nach einem häuslichen Sturz mit einer Fraktur des Zahns 21 in unserer Praxis vorstellte.
 
-Der Patient berichtete, gestern Abend zu Hause auf der Treppe ausgerutscht und mit den oberen Schneidezähnen auf das Geländer aufgeschlagen zu sein. Dabei sei an einem oberen linken Frontzahn ein Stück abgebrochen; das Fragment habe er nicht gefunden. Seit dem Unfall bestünden Schmerzen im Frontzahnbereich, die sich insbesondere beim Kauen und Zubeißen verstärkten und in Ruhe geringer seien. Schmerzmittel habe er nicht eingenommen. Bewusstlosigkeit, Erbrechen, Schwindel und Schwarzwerden vor Augen wurden verneint.
+Der Patient berichtete, heute Morgen zu Hause gestolpert und mit den oberen Schneidezähnen aufgeschlagen zu sein. Dabei sei an einem oberen linken Schneidezahn ein kleines Stück abgebrochen. Unmittelbar nach dem Unfall habe er starke Schmerzen gehabt, die zwischenzeitlich abgeklungen seien. Aktuell bestünden Schmerzen beim Beißen und Kauen, in Ruhe sei er beschwerdefrei. Schmerzmittel habe er nicht eingenommen. Bewusstlosigkeit und Erbrechen wurden verneint. Der letzte Zahnarztbesuch vor einem Jahr sei unauffällig gewesen.
 
 Vorerkrankungen:
-Der Patient leide seit der Kindheit an Asthma bronchiale, das bei Bedarf mit Salbutamol behandelt werde. Es bestehe eine Katzenhaarallergie. Er rauche fünf bis zehn Zigaretten täglich und trinke gelegentlich Alkohol.
+Der Patient leide seit der Kindheit an Asthma bronchiale, das bei Bedarf mit Salbutamol behandelt werde. Allergien seien nicht bekannt. Er rauche fünf bis sechs Zigaretten täglich und trinke gelegentlich Alkohol.
 
 Klinische Untersuchung:
-Extraoral zeigte sich eine Schwellung der Oberlippe ohne Riss- oder Platzwunde; Kiefergelenke und Mundöffnung waren unauffällig. Intraoral zeigte sich an Zahn 21 eine Schmelz-Dentin-Fraktur der mesioinzisalen Ecke ohne Pulpaeröffnung. Der Sensibilitätstest an Zahn 21 war positiv, die Perkussion leicht positiv; eine Lockerung bestand nicht. Die Zähne 11, 12 und 22 waren unauffällig und sensibel.
+Extraoral zeigte sich eine leichte Schwellung der Oberlippe ohne Wunden. Intraoral zeigte sich an Zahn 21 eine mesioinzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung. Der Sensibilitätstest war positiv, die Perkussion leicht positiv.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich weder eine Wurzelfraktur noch eine Alveolarfortsatzfraktur; der Parodontalspalt war unauffällig.
-
-Diagnose:
-Unkomplizierte Kronenfraktur (Schmelz-Dentin-Fraktur) an Zahn 21.
+Röntgenologisch zeigten sich weder eine Wurzelfraktur noch eine Alveolarfortsatzfraktur.
 
 Therapie:
-Nach Dentinschutz wurde der Zahn 21 in Säure-Ätz-Technik mit einer Kompositfüllung aufgebaut.
+Nach Dentinschutz wurde der Zahn 21 mit einer Kompositfüllung aufgebaut.
 
 Procedere:
-Sensibilitätskontrollen des Zahns 21 sind in vier Wochen sowie nach drei Monaten geplant. Dem Patienten wurde empfohlen, in den nächsten Tagen weiche Kost zu sich zu nehmen und auf das Rauchen zu verzichten.
+Eine Sensibilitätskontrolle des Zahns 21 ist in vier Wochen geplant.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 6 – Frontzahntrauma beim Spielen mit dem Sohn (Hypertonie, Nichtraucher)
+// Kronenfraktur 11 beim Spielen mit dem Sohn – Bayern
 // ---------------------------------------------------------------------------
 export const frontzahntrauma11: CaseInput = {
   id: "arztbrief-frontzahntrauma-11",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Frontzahnunfall beim Fußballspielen",
-  untertitel: "Prüfungsfall: Fraktur 11 und Konkussion 21, Hypertonie, Katzenhaarallergie (Herr Weiß)",
+  title: "Kronenfraktur 11 beim Spielen mit dem Sohn",
+  untertitel: "Prüfungsfall · Herr Weiß · bayerisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Weiß",
-    abschnitte: [
-      patientenInfo("Herr Weiß"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: ["Oberlippe angeschwollen", "keine Wunden, Kiefergelenke unauffällig"] },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Zahn 11: Schmelz-Dentin-Fraktur inzisal ohne Pulpaeröffnung, Sensibilität positiv",
-              "Zahn 21: perkussionsempfindlich, nicht gelockert, keine Fraktur, Sensibilität positiv",
-              "übrige Frontzähne unauffällig",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahmen 11 und 21)", wert: ["keine Wurzelfrakturen", "keine Alveolarfortsatzfraktur"] },
-          { label: "Diagnose", wert: ["Schmelz-Dentin-Fraktur an Zahn 11", "Konkussion an Zahn 21"] },
-          { label: "Therapie", wert: ["Aufbaufüllung 11 mit Komposit in Säure-Ätz-Technik", "Einschleifen der Okklusion zur Entlastung von 21"] },
-          {
-            label: "Procedere",
-            wert: ["Sensibilitätskontrollen 11 und 21 in 4 Wochen und nach 3 Monaten", "weiche Kost für eine Woche"],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Weiß", "Name des Patienten", {
+      extraoral: "Oberlippe angeschwollen",
+      intraoral: "11: Schmelz-Dentin-Fraktur inzisal ohne Pulpaeröffnung, Sensibilität positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["keine Wurzelfraktur, Parodontalspalt unauffällig"] },
+      therapie: ["Aufbaufüllung 11 mit Komposit (Säure-Ätz-Technik)"],
+      procedere: "Sensibilitätskontrolle 11 in 4 Wochen, bis dahin weiche Kost",
+    }),
     aufgabentext: AUFGABE_TRAUMA,
   },
   rubric: {
     checklist: [
       FORM,
-      { id: "daten", label: "Name und Alter (Herr Weiß, 39 Jahre)", weight: 1 },
-      { id: "hergang", label: "Unfallhergang: heute Vormittag beim Fußballspielen mit dem Sohn gestürzt, mit oberen Schneidezähnen aufgeschlagen; Stück von 11 abgebrochen", weight: 2 },
-      { id: "schmerz", label: "Schmerzen im Frontzahnbereich, stärker beim Kauen/Zubeißen, in Ruhe geringer; keine Schmerzmittel", weight: 2 },
-      { id: "neuro", label: "Bewusstlosigkeit, Erbrechen, Schwindel und Schwarzwerden vor Augen verneint", weight: 2 },
-      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 5 mg (1-0-0)", weight: 2 },
+      { id: "daten", label: "Name und Alter (Herr Weiß, 38 Jahre)", weight: 1 },
+      { id: "hergang", label: "Unfallhergang: beim Spielen mit dem Sohn ausgerutscht, mit den oberen Schneidezähnen aufgeschlagen, ein Stück abgebrochen", weight: 2 },
+      { id: "schmerz", label: "seitdem starke Schmerzen vorne oben, deutlich stärker beim Kauen/Beißen, in Ruhe leicht; keine Schmerzmittel", weight: 2 },
+      { id: "neuro", label: "Bewusstlosigkeit, Erbrechen und Schwindel verneint", weight: 2 },
+      { id: "vorgeschichte", label: "Kontrolle vor ca. 2 Monaten, unauffällig", weight: 1 },
+      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril morgens (Dosierung unbekannt)", weight: 2 },
       { id: "allergie", label: "Katzenhaarallergie", weight: 1 },
-      { id: "noxen", label: "Nichtraucher, gelegentlich Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde: Oberlippe geschwollen, Fraktur 11 ohne Pulpaeröffnung, Konkussion 21, Röntgen ohne Fraktur", weight: 2 },
-      { id: "therapie", label: "Therapie: Kompositaufbau 11, Einschleifen zur Entlastung von 21", weight: 2 },
-      { id: "procedere", label: "Procedere: Sensibilitätskontrollen 11/21, weiche Kost", weight: 1 },
+      { id: "noxen", label: "Nichtraucher, selten Alkohol", weight: 1 },
+      { id: "befunde", label: "Befunde: Oberlippe geschwollen, Schmelz-Dentin-Fraktur 11 ohne Pulpaeröffnung, Sensibilität positiv, Röntgen ohne Fraktur", weight: 2 },
+      { id: "therapie", label: "Therapie: Kompositaufbau 11", weight: 2 },
+      { id: "procedere", label: "Procedere: Sensibilitätskontrolle in 4 Wochen, weiche Kost", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
     ],
@@ -694,121 +596,110 @@ export const frontzahntrauma11: CaseInput = {
     audioSrc: "/audio/arztbrief-frontzahntrauma-11.mp3",
     sprecher: { Zahnarzt: "Iapetus", Patient: "Achird" },
     sprechweise: {
-      Zahnarzt: "Zahnarzt Mitte fünfzig, gelassen und freundlich, leicht väterlich, normales Tempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnarzt Mitte fünfzig aus München, gelassen und freundlich, leicht bairisch gefärbt, zügiges Tempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Ende dreißig, Familienvater, noch etwas aufgewühlt und genervt über sich selbst; Lippe geschwollen, dadurch leicht verwaschene Aussprache; erzählt lebhaft, umgangssprachlich",
+        "Mann Ende dreißig aus Bayern mit deutlichem bairischem Dialekt („Grüß Gott“, „a bissl“, „fei“, „gell“, „net“, „mei“), Familienvater, noch aufgewühlt und ärgerlich über sich selbst; die Oberlippe ist geschwollen, dadurch leicht verwaschen; erzählt lebhaft und schnell",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Guten Tag, Herr Weiß. Sie haben am Telefon gesagt, es war ein Unfall?" },
-      { sprecher: "Patient", text: "Ja, genau. Heute Vormittag. Ich hab mit meinem Sohn im Garten Fußball gespielt, und dann … bin ich übers Tor gestolpert. Voll aufs Gesicht.", stil: "lebhaft, ärgerlich über sich selbst" },
-      { sprecher: "Zahnarzt", text: "Autsch. Und dabei sind Sie mit den Zähnen aufgeschlagen?" },
-      { sprecher: "Patient", text: "Mit den oberen Schneidezähnen, ja. Und rechts, da ist ein Stück abgebrochen. Mein Sohn hat sich totgelacht. [lacht kurz] Ich nicht so." },
-      { sprecher: "Zahnarzt", text: "Haben Sie Schmerzen?" },
-      { sprecher: "Patient", text: "Vorne, ja. Beim Zubeißen ist es richtig unangenehm. In Ruhe geht's." },
+      { sprecher: "Zahnarzt", text: "Grüß Gott, Herr Weiß. Setzen Sie sich. Am Telefon hieß es, Sie hatten einen Unfall?" },
+      { sprecher: "Patient", text: "Grüß Gott. Ja, mei … ich hab mit meim Buam gspielt, im Garten, Fangen. Und dann bin i ausgrutscht, aufm nassen Gras. Und zack, mit de oberen Schneidezähne voll auf die Treppenkante.", stil: "lebhaft, ärgerlich über sich selbst" },
+      { sprecher: "Zahnarzt", text: "Autsch. Ist dabei etwas abgebrochen?" },
+      { sprecher: "Patient", text: "Ja, a Stück vom Zahn. Hier vorne rechts. Mei Bua hat's dann im Gras gfunden, aber des hab i daheim liegen lassen." },
+      { sprecher: "Zahnarzt", text: "Okay. Haben Sie Schmerzen?" },
+      { sprecher: "Patient", text: "Seitdem, ja, fei ziemlich stark. Vorne oben. Und beim Beißen oder Kauen is es nochmal deutlich schlimmer." },
+      { sprecher: "Zahnarzt", text: "Wo genau, eher rechts oder links?" },
+      { sprecher: "Patient", text: "Rechts vorne. Genau da, wo des Stück fehlt." },
+      { sprecher: "Zahnarzt", text: "Und in Ruhe?" },
+      { sprecher: "Patient", text: "Da tut's a bissl weh. Aber auszuhalten." },
       { sprecher: "Zahnarzt", text: "Haben Sie eine Schmerztablette genommen?" },
-      { sprecher: "Patient", text: "Nee, noch nicht." },
-      { sprecher: "Zahnarzt", text: "Waren Sie nach dem Sturz kurz weg, also bewusstlos?" },
-      { sprecher: "Patient", text: "Nein, gar nicht." },
-      { sprecher: "Zahnarzt", text: "Übelkeit, Erbrechen, Schwindel? Wurde Ihnen schwarz vor Augen?" },
-      { sprecher: "Patient", text: "Nee. Nichts. Mir geht's sonst gut, wirklich." },
-      { sprecher: "Zahnarzt", text: "Gut. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Bluthochdruck. Da nehm ich Ramipril. Fünf Milligramm. Morgens.", stil: "die Dosis „fünf Milligramm“ klar aussprechen, nicht verändern" },
-      { sprecher: "Zahnarzt", text: "Sonst noch Medikamente?" },
-      { sprecher: "Patient", text: "Nein." },
-      { sprecher: "Zahnarzt", text: "Allergien?" },
-      { sprecher: "Patient", text: "Gegen Katzenhaare. Deshalb haben wir 'nen Hund. [lacht kurz]" },
-      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Nee, hab ich nie." },
+      { sprecher: "Patient", text: "Na, bis jetzt no nix." },
+      { sprecher: "Zahnarzt", text: "Wann genau ist das passiert?" },
+      { sprecher: "Patient", text: "Heut Vormittag, so gegen zehne. Mir ham dann glei hier angrufen." },
+      { sprecher: "Zahnarzt", text: "Ich muss noch etwas zum Sturz fragen. Waren Sie danach kurz bewusstlos?" },
+      { sprecher: "Patient", text: "Na, überhaupt net. I war voll da." },
+      { sprecher: "Zahnarzt", text: "Mussten Sie sich übergeben, oder war Ihnen schwindelig?" },
+      { sprecher: "Patient", text: "Na, nix. Kein Erbrechen, kein Schwindel. Mir geht's sonst guad, wirklich. Bloß der Zahn halt." },
+      { sprecher: "Zahnarzt", text: "Gut. Und Ihrem Sohn ist nichts passiert?" },
+      { sprecher: "Patient", text: "Na, dem geht's bestens. Der hat sich eher Sorgen um mi gmacht, der Kleine. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "Gut. Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor ungefähr zwei Monat, zur Kontrolle. Da war alles in Ordnung." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Bluthochdruck. Da nimm i jeden Morgen Ramipril. Wie viel Milligramm, des weiß i jetzt grad net, ehrlich gsagt." },
+      { sprecher: "Zahnarzt", text: "Kein Problem. Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Gegen Katzenhaare. Deswegen ham mir an Hund. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "[lacht kurz] Gute Lösung. Rauchen Sie?" },
+      { sprecher: "Patient", text: "Na, hab i nie." },
       { sprecher: "Zahnarzt", text: "Und Alkohol?" },
-      { sprecher: "Patient", text: "Gelegentlich mal 'n Glas Wein." },
-      { sprecher: "Zahnarzt", text: "Wie alt sind Sie, Herr Weiß?" },
-      { sprecher: "Patient", text: "Neununddreißig." },
-      { sprecher: "Zahnarzt", text: "Danke. Dann schauen wir uns das jetzt genau an, und ich mache Röntgenbilder von den Frontzähnen." },
-      { sprecher: "Patient", text: "Okay. Hoffentlich kann man das wieder hinkriegen." },
+      { sprecher: "Patient", text: "Selten. Auf'm Volksfest vielleicht a Maß, aber sonst kaum." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Weiß?" },
+      { sprecher: "Patient", text: "Achtadreißig." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schauen wir uns den Zahn jetzt genau an, und ich mache ein Röntgenbild." },
+      { sprecher: "Patient", text: "Passt. Hoffentlich kriegen S' des wieder hin." },
+      { sprecher: "Zahnarzt", text: "So etwas kann man meistens schön aufbauen." },
+      { sprecher: "Patient", text: "Do bin i fei froh. Mei Frau hat scho gsagt, ohne Zahn gibt's koa Bussi mehr. [lacht kurz]" },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
-wir berichten über unseren gemeinsamen Patienten Herrn Weiß, 39 Jahre alt, der sich nach einem Sturz mit einer Fraktur des Zahns 11 in unserer Praxis vorstellte.
+wir berichten über unseren gemeinsamen Patienten Herrn Weiß, 38 Jahre alt, der sich nach einem Sturz mit einer Fraktur des Zahns 11 in unserer Praxis vorstellte.
 
-Der Patient berichtete, heute Vormittag beim Fußballspielen mit seinem Sohn gestolpert und mit den oberen Schneidezähnen aufgeschlagen zu sein. Dabei sei an einem oberen rechten Schneidezahn ein Stück abgebrochen. Seit dem Unfall bestünden Schmerzen im Frontzahnbereich, die sich beim Zubeißen verstärkten und in Ruhe geringer seien. Schmerzmittel habe er nicht eingenommen. Bewusstlosigkeit, Übelkeit, Erbrechen, Schwindel und Schwarzwerden vor Augen wurden verneint.
+Der Patient berichtete, heute Vormittag beim Spielen mit seinem Sohn ausgerutscht und mit den oberen Schneidezähnen aufgeschlagen zu sein. Dabei sei an einem oberen rechten Schneidezahn ein Stück abgebrochen. Seitdem bestünden starke Schmerzen im Oberkieferfrontzahnbereich, die sich beim Kauen und Beißen deutlich verstärkten; in Ruhe seien die Schmerzen gering. Schmerzmittel habe er bisher nicht eingenommen. Bewusstlosigkeit, Erbrechen und Schwindel wurden verneint. Bei der letzten Kontrolle vor etwa zwei Monaten sei der Befund unauffällig gewesen.
 
 Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Es bestehe eine Katzenhaarallergie. Der Patient sei Nichtraucher und trinke gelegentlich Alkohol.
+Es bestehe eine arterielle Hypertonie, die mit Ramipril (1-0-0) behandelt werde; die Dosierung sei dem Patienten nicht bekannt. Es bestehe eine Katzenhaarallergie. Der Patient sei Nichtraucher und trinke selten Alkohol.
 
 Klinische Untersuchung:
-Extraoral zeigte sich eine Schwellung der Oberlippe ohne Wunden; die Kiefergelenke waren unauffällig. Intraoral zeigte sich an Zahn 11 eine inzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung bei positiver Sensibilität. Der Zahn 21 war perkussionsempfindlich, jedoch weder gelockert noch frakturiert, und reagierte sensibel. Die übrigen Frontzähne waren unauffällig.
+Extraoral zeigte sich eine Schwellung der Oberlippe. Intraoral zeigte sich an Zahn 11 eine inzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung bei positiver Sensibilität.
 
-Röntgenbefund (Einzelzahnaufnahmen 11 und 21):
-Röntgenologisch zeigten sich weder Wurzelfrakturen noch eine Alveolarfortsatzfraktur.
-
-Diagnose:
-Schmelz-Dentin-Fraktur an Zahn 11 sowie Konkussion an Zahn 21.
+Röntgenbefund (Einzelzahnaufnahme):
+Röntgenologisch zeigte sich keine Wurzelfraktur; der Parodontalspalt war unauffällig.
 
 Therapie:
-Der Zahn 11 wurde in Säure-Ätz-Technik mit einer Kompositfüllung aufgebaut. Zur Entlastung des Zahns 21 wurde die Okklusion eingeschliffen.
+Der Zahn 11 wurde in Säure-Ätz-Technik mit einer Kompositfüllung aufgebaut.
 
 Procedere:
-Sensibilitätskontrollen der Zähne 11 und 21 sind in vier Wochen sowie nach drei Monaten geplant. Dem Patienten wurde empfohlen, für eine Woche weiche Kost zu sich zu nehmen.
+Eine Sensibilitätskontrolle des Zahns 11 ist in vier Wochen geplant. Bis dahin wurde dem Patienten weiche Kost empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 7 – Zahnfleischbluten und Zahnlockerungen (chronische Parodontitis)
+// Gingivablutung, chronische Parodontitis – Hessen
 // ---------------------------------------------------------------------------
 export const parodontitis: CaseInput = {
   id: "arztbrief-parodontitis",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Zahnfleischbluten und lockere Zähne",
-  untertitel: "Prüfungsfall: chronische Parodontitis, Raucher, Hypertonie (Herr Richter)",
+  title: "Gingivablutung und gelockerte Zähne",
+  untertitel: "Prüfungsfall · Herr Richter · hessisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Richter",
-    abschnitte: [
-      patientenInfo("Herr Richter"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: "unauffällig" },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "generalisierte Zahnfleischrötung",
-              "deutliche Blutungsneigung",
-              "mehrere Konkremente",
-              "Zahnlockerung Grad III an den Zähnen 31 und 41",
-            ],
-          },
-          { label: "Röntgenbefund (Orthopantomogramm)", wert: "generalisierter horizontaler Knochenabbau" },
-          { label: "Diagnose", wert: "chronische Parodontitis" },
-          {
-            label: "Therapie",
-            wert: ["professionelle Zahnreinigung (PZR)", "Mundhygieneunterweisung", "antiinfektiöse Therapie (AIT) geplant"],
-          },
-          { label: "Procedere", wert: ["regelmäßige Kontrolltermine", "Rauchverzicht empfohlen"] },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Richter", "Name des Patienten", {
+      extraoral: "unauffällig",
+      intraoral: "generalisierte Gingivarötung, deutliche Blutungsneigung, mehrere Konkremente, Zahnlockerung Grad III",
+      roentgen: { art: "Orthopantomogramm", befund: ["horizontaler Knochenabbau (chronische Parodontitis)"] },
+      therapie: ["PZR, Mundhygieneunterweisung", "AIT"],
+      procedere: "regelmäßige Kontrolltermine, Rauchverzicht empfohlen",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
     checklist: [
       FORM,
-      { id: "daten", label: "Name und Alter (Herr Richter, 54 Jahre)", weight: 1 },
-      { id: "anlass", label: "seit einigen Tagen Zahnfleischbluten und Schmerzen, zunehmend", weight: 1 },
-      { id: "blutung", label: "Blutung beim Essen und Zähneputzen", weight: 1 },
-      { id: "begleit", label: "Druckgefühl beim Kauen, einige Zähne locker, Mundgeruch", weight: 2 },
-      { id: "vorgeschichte", label: "Kontrolltermine lange vernachlässigt (letzter Besuch vor ca. 5 Jahren)", weight: 1 },
-      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 5 mg (1-0-0)", weight: 2 },
+      { id: "daten", label: "Name und Alter (Herr Richter, 45 Jahre)", weight: 1 },
+      { id: "anlass", label: "seit einigen Tagen wiederholt Zahnfleischbluten mit Schmerzen, anfangs leicht, zunehmend", weight: 1 },
+      { id: "blutung", label: "stärkere Blutung beim Essen und Zähneputzen", weight: 1 },
+      { id: "begleit", label: "Druckschmerz, einige Zähne locker, Mundgeruch; keine Schmerzmittel", weight: 2 },
+      { id: "molar", label: "zusätzlich leichte Schmerzen an einem Molaren oben links beim Kauen/Beißen, in Ruhe kaum; Zahnfleisch dort blutet gelegentlich und ist gereizt", weight: 2 },
+      { id: "vorgeschichte", label: "seit langer Zeit (mind. 5 Jahre) nicht beim Zahnarzt", weight: 1 },
+      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 2,5 mg (1-0-0)", weight: 2 },
       { id: "allergie", label: "keine Allergien", weight: 1 },
-      { id: "noxen", label: "ca. 10 Zigaretten täglich, gelegentlich Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde: extraoral unauffällig, Rötung, Blutung, Konkremente, Lockerung Grad III, OPG horizontaler Knochenabbau", weight: 2 },
-      { id: "diagnose", label: "Diagnose chronische Parodontitis", weight: 1 },
-      { id: "therapie", label: "Therapie: PZR, Mundhygieneunterweisung, AIT geplant", weight: 2 },
+      { id: "noxen", label: "seit ca. 20 Jahren 10 Zigaretten täglich, gelegentlich Alkohol am Wochenende", weight: 1 },
+      { id: "befunde", label: "Befunde: extraoral unauffällig, Rötung, Blutungsneigung, Konkremente, Lockerung Grad III, OPG horizontaler Knochenabbau", weight: 2 },
+      { id: "therapie", label: "Therapie: PZR, Mundhygieneunterweisung, AIT", weight: 2 },
       { id: "procedere", label: "Procedere: regelmäßige Kontrollen, Rauchverzicht", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
@@ -821,57 +712,67 @@ export const parodontitis: CaseInput = {
     audioSrc: "/audio/arztbrief-parodontitis.mp3",
     sprecher: { Zahnarzt: "Aoede", Patient: "Enceladus" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin Ende zwanzig, freundlich und zugewandt, etwas schnelleres Tempo, sagt öfter „okay“, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Ende zwanzig, freundlich und zugewandt, schnelles Tempo, sagt öfter „okay“, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte fünfzig, Handwerker, etwas brummig und kurz angebunden, ein bisschen beschämt wegen der Zähne; nuschelt, verschluckt Endungen, Alltagsdeutsch",
+        "Mann Mitte vierzig aus Hessen mit deutlichem hessischem Dialekt („ei jo“, „des“, „net“, „e bissi“, „isch“ statt „ich“), Handwerker, etwas brummig und beschämt wegen der Zähne; nuschelt, verschluckt Endungen, redet schnell",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Hallo, Herr Richter. Was führt Sie zu uns?" },
-      { sprecher: "Patient", text: "Tag. Mein Zahnfleisch blutet. Seit 'n paar Tagen. Und tut auch weh.", stil: "kurz angebunden, brummig" },
+      { sprecher: "Patient", text: "Tach. Ei, mei Zahnfleisch blut immer wieder. Seit e paar Tag. Und weh tut's aach.", stil: "brummig, kurz angebunden" },
       { sprecher: "Zahnarzt", text: "Okay. War das von Anfang an so stark?" },
-      { sprecher: "Patient", text: "Nee, erst nur 'n bisschen. Aber wird immer mehr." },
-      { sprecher: "Zahnarzt", text: "Wann blutet es denn?" },
-      { sprecher: "Patient", text: "Beim Zähneputzen. Und beim Essen auch, wenn ich in 'n Apfel beiß, dann … na ja, sieht man dann." },
+      { sprecher: "Patient", text: "Naa, am Anfang nur e bissi. Aber des is mit der Zeit immer schlimmer worn." },
+      { sprecher: "Zahnarzt", text: "Wann blutet es denn am meisten?" },
+      { sprecher: "Patient", text: "Beim Zähneputze. Und beim Esse aach, wenn isch in en Apfel beiß, dann … ja, sieht mer dann halt." },
+      { sprecher: "Zahnarzt", text: "Haben Sie auch Schmerzen?" },
+      { sprecher: "Patient", text: "Wenn isch da druffdrück, ja. Und e paar Zähn, die wackeln. Des macht mer echt Sorje.", stil: "leiser, beschämt" },
+      { sprecher: "Zahnarzt", text: "Das verstehe ich. Haben Sie schon Schmerztabletten genommen?" },
+      { sprecher: "Patient", text: "Naa, bis jetzt net." },
+      { sprecher: "Zahnarzt", text: "Haben Sie sonst etwas ausprobiert, eine Mundspülung vielleicht?" },
+      { sprecher: "Patient", text: "Naa. Isch hab nur e bissi vorsichtiger geputzt, weil's ja immer blut." },
       { sprecher: "Zahnarzt", text: "Ist Ihnen sonst noch etwas aufgefallen?" },
-      { sprecher: "Patient", text: "Beim Kauen drückt's irgendwie. Und ein paar Zähne, die wackeln. Unten vorne vor allem.", stil: "leiser, beschämt" },
-      { sprecher: "Zahnarzt", text: "Okay. Noch etwas?" },
-      { sprecher: "Patient", text: "[seufzt] Meine Frau sagt, ich hab Mundgeruch. Ist mir selber auch schon aufgefallen." },
+      { sprecher: "Patient", text: "[seufzt] Mei Fraa sacht, isch hätt Mundgeruch. Is mer selber aach schon uffgefalle." },
+      { sprecher: "Zahnarzt", text: "Das hängt oft mit dem Zahnfleisch zusammen." },
+      { sprecher: "Patient", text: "Echt? Isch hab gedacht, des kommt vom Esse. Vom Knoblauch und so." },
+      { sprecher: "Zahnarzt", text: "Okay. Gibt es eine Stelle, die besonders weh tut?" },
+      { sprecher: "Patient", text: "Ja, oben links, so en Backezahn. Seit e paar Tag tut der e bissi weh, wenn isch kau oder druffbeiß. Wenn isch nix mach, merk isch kaum was." },
+      { sprecher: "Zahnarzt", text: "Blutet es da auch?" },
+      { sprecher: "Patient", text: "Manchmal, beim Putze. Und des fühlt sich da so gereizt an, so entzündet halt." },
+      { sprecher: "Zahnarzt", text: "Okay, das schauen wir uns gleich genauer an." },
       { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
-      { sprecher: "Patient", text: "Lange her. Fünf Jahre bestimmt. Ich hab das echt schleifen lassen, ich weiß." },
+      { sprecher: "Patient", text: "Oh … des is lang her. Isch hab des echt schleife lasse, isch weiß.", stil: "verlegen" },
+      { sprecher: "Zahnarzt", text: "Ungefähr wie lange?" },
+      { sprecher: "Patient", text: "Ei, fünf Jahr bestimmt, wenn net mehr." },
       { sprecher: "Zahnarzt", text: "Gut, dass Sie jetzt da sind. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Blutdruck. Da nehm ich Ramipril. Fünf Milligramm, morgens." },
-      { sprecher: "Zahnarzt", text: "Andere Medikamente?" },
-      { sprecher: "Patient", text: "Nee." },
+      { sprecher: "Patient", text: "Bluthochdruck. Da nehm isch Ramipril, zwei Komma fünf Milligramm, morgens." },
       { sprecher: "Zahnarzt", text: "Allergien?" },
-      { sprecher: "Patient", text: "Keine." },
+      { sprecher: "Patient", text: "Kaa. Keine." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Ja. Zehn am Tag so." },
+      { sprecher: "Patient", text: "Ja. Zehn am Tach. Und des seit zwanzig Jahr ungefähr." },
       { sprecher: "Zahnarzt", text: "Und Alkohol?" },
-      { sprecher: "Patient", text: "Ab und zu 'n Bier. Nicht viel." },
+      { sprecher: "Patient", text: "Am Wochenend mal en Äppler oder e Bier. Gelegentlich halt." },
       { sprecher: "Zahnarzt", text: "Und wie alt sind Sie?" },
-      { sprecher: "Patient", text: "Vierundfünfzig." },
+      { sprecher: "Patient", text: "Fünfundvierzisch." },
       { sprecher: "Zahnarzt", text: "Okay, danke. Dann schaue ich mir Ihr Zahnfleisch jetzt genau an, und wir machen eine Panoramaaufnahme." },
+      { sprecher: "Patient", text: "Is gut. Hoffentlich muss net glei alles raus." },
+      { sprecher: "Zahnarzt", text: "Keine Sorge, erst mal schauen wir, was los ist." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
-wir berichten über unseren gemeinsamen Patienten Herrn Richter, 54 Jahre alt, der sich aufgrund von Zahnfleischbluten und Zahnlockerungen in unserer Praxis vorstellte.
+wir berichten über unseren gemeinsamen Patienten Herrn Richter, 45 Jahre alt, der sich aufgrund von Zahnfleischbluten und Zahnlockerungen in unserer Praxis vorstellte.
 
-Der Patient berichtete über seit einigen Tagen bestehendes Zahnfleischbluten sowie Schmerzen. Anfangs seien die Beschwerden gering gewesen, hätten sich jedoch zunehmend verstärkt. Beim Essen und Zähneputzen trete vermehrt eine Blutung auf. Zusätzlich bestehe beim Kauen ein Druckgefühl; einige Zähne, vor allem im Unterkieferfrontzahnbereich, fühlten sich locker an. Außerdem habe er einen Foetor ex ore bemerkt. Die zahnärztlichen Kontrolltermine seien längere Zeit vernachlässigt worden; der letzte Zahnarztbesuch liege etwa fünf Jahre zurück.
+Der Patient berichtete, seit einigen Tagen wiederholt unter Zahnfleischbluten zu leiden, das auch schmerzhaft sei. Anfangs seien die Beschwerden gering gewesen, hätten sich jedoch zunehmend verstärkt. Beim Essen und Zähneputzen trete eine stärkere Blutung auf. Zudem bestünden Schmerzen bei Druck, und einige Zähne seien gelockert. Schmerzmittel habe er bisher nicht eingenommen. Außerdem sei ihm ein Foetor ex ore aufgefallen. Seit einigen Tagen bestünden zusätzlich leichte Schmerzen an einem Molaren im linken Oberkiefer, die beim Kauen und Aufbeißen aufträten und in Ruhe kaum spürbar seien. Das Zahnfleisch blute dort gelegentlich beim Zähneputzen und fühle sich gereizt an. Der letzte Zahnarztbesuch liege mindestens fünf Jahre zurück.
 
 Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Allergien seien nicht bekannt. Er rauche ca. zehn Zigaretten täglich und konsumiere gelegentlich Alkohol.
+Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren zehn Zigaretten täglich und konsumiere gelegentlich am Wochenende Alkohol.
 
 Klinische Untersuchung:
-Die extraorale Untersuchung war unauffällig. Intraoral zeigten sich eine generalisierte Rötung der Gingiva, eine deutliche Blutungsneigung sowie mehrere Konkremente. Die Zähne 31 und 41 wiesen einen Lockerungsgrad III auf.
+Die extraorale Untersuchung war unauffällig. Intraoral zeigten sich eine generalisierte Rötung der Gingiva, eine deutliche Blutungsneigung sowie mehrere Konkremente. Zudem lag eine Zahnlockerung Grad III vor.
 
 Röntgenbefund (Orthopantomogramm):
-Röntgenologisch zeigte sich ein generalisierter horizontaler Knochenabbau.
-
-Diagnose:
-Chronische Parodontitis.
+Röntgenologisch zeigte sich ein horizontaler Knochenabbau im Sinne einer chronischen Parodontitis.
 
 Therapie:
-Es wurden eine professionelle Zahnreinigung sowie eine Mundhygieneunterweisung durchgeführt. Eine antiinfektiöse Therapie ist geplant.
+Es wurden eine professionelle Zahnreinigung sowie eine Mundhygieneunterweisung durchgeführt. Anschließend erfolgt eine antiinfektiöse Therapie.
 
 Procedere:
 Regelmäßige Kontrolltermine sind vorgesehen. Dem Patienten wurde ein Rauchverzicht empfohlen.
@@ -881,68 +782,42 @@ Mit freundlichen kollegialen Grüßen`,
 };
 
 // ---------------------------------------------------------------------------
-// Fall 8 – Schmerzen nach Zahnextraktion (Alveolitis sicca 46)
+// Alveolitis sicca Unterkiefer rechts (46) – Franken
 // ---------------------------------------------------------------------------
 export const alveolitis46: CaseInput = {
   id: "arztbrief-alveolitis-46",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Schmerzen fünf Tage nach Zahnentfernung",
-  untertitel: "Prüfungsfall: Alveolitis sicca 46, Diabetes, Penicillinallergie, starker Raucher (Herr Zimmermann)",
+  title: "Alveolitis sicca Unterkiefer rechts (46)",
+  untertitel: "Prüfungsfall · Herr Zimmermann · fränkisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Zimmermann",
-    abschnitte: [
-      patientenInfo("Herr Zimmermann"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: ["unauffällig", "Lymphknoten nicht tastbar"] },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Alveole 46 weitgehend leer, kein suffizientes Blutkoagel",
-              "freiliegender Alveolarknochen, Wundränder gerötet",
-              "geringe Sickerblutung",
-              "Foetor ex ore",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: ["keine Wurzelreste regio 46", "keine Fremdkörper"] },
-          { label: "Diagnose", wert: "Alveolitis sicca regio 46" },
-          {
-            label: "Therapie",
-            wert: [
-              "Lokalanästhesie",
-              "vorsichtige Spülung der Alveole mit Kochsalzlösung",
-              "medikamentöse Einlage (Alveogyl)",
-              "Analgesie: Ibuprofen 600 mg max. 3× täglich, zusätzlich Paracetamol 1000 mg bei Bedarf",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: ["Kontrolle und Wechsel der Einlage in 2 Tagen", "Rauchverzicht während der Wundheilung", "gute Blutzuckereinstellung"],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Zimmermann", "Name des Patienten", {
+      extraoral: "unauffällig",
+      intraoral: "Alveole 46 leer, ohne Blutkoagel, Knochen freiliegend, Wundränder gerötet",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["keine Wurzelreste regio 46"] },
+      therapie: ["Spülung der Alveole mit NaCl-Lösung", "Einlage Alveogyl"],
+      procedere: "Kontrolle in 2 Tagen, Rauchverzicht empfohlen",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
     checklist: [
       FORM,
-      { id: "daten", label: "Name und Alter (Herr Zimmermann, 48 Jahre)", weight: 1 },
-      { id: "anlass", label: "Extraktion eines Backenzahns im rechten Unterkiefer vor 5 Tagen, erste Tage unauffällig", weight: 2 },
-      { id: "schmerz", label: "seit 2 Tagen zunehmende Schmerzen, ziehend und teilweise stechend, stärker beim Kauen", weight: 2 },
-      { id: "begleit", label: "heute erneute leichte Blutung, unangenehmer Geschmack; kein Fieber", weight: 1 },
+      { id: "daten", label: "Name und Alter (Herr Zimmermann, 36 Jahre)", weight: 1 },
+      { id: "anlass", label: "Extraktion eines Molaren im rechten Unterkiefer vor 5 Tagen", weight: 2 },
+      { id: "schmerz", label: "seit 2 Tagen zunächst leichte, zunehmende Schmerzen; überwiegend ziehend, teilweise stechend", weight: 2 },
+      { id: "begleit", label: "seit heute erneute Blutung, unangenehmer Geschmack; kein Fieber", weight: 1 },
       { id: "analgetika", label: "Ibuprofen 600 mg mit kaum Wirkung", weight: 1 },
       { id: "vorerkrankung", label: "Diabetes mellitus mit Metformin 1000 mg (1-0-1)", weight: 2 },
-      { id: "allergie", label: "Penicillinallergie mit Hautausschlag", weight: 2 },
-      { id: "noxen", label: "ca. eine Packung Zigaretten täglich (auch nach der Extraktion), selten Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde: leere Alveole 46, freiliegender Knochen, gerötete Wundränder, Foetor; Röntgen ohne Wurzelreste", weight: 2 },
-      { id: "therapie", label: "Therapie: LA, Spülung, medikamentöse Einlage, Analgesie", weight: 2 },
-      { id: "procedere", label: "Procedere: Kontrolle/Wechsel in 2 Tagen, Rauchverzicht, Blutzucker", weight: 1 },
+      { id: "allergie", label: "Penicillinallergie (Hautausschlag)", weight: 2 },
+      { id: "noxen", label: "eine Packung Zigaretten täglich, auch nach der Extraktion; selten Alkohol", weight: 1 },
+      { id: "befunde", label: "Befunde: leere Alveole 46 ohne Koagel, freiliegender Knochen, gerötete Wundränder; Röntgen ohne Wurzelreste", weight: 2 },
+      { id: "therapie", label: "Therapie: Spülung mit NaCl, Alveogyl", weight: 2 },
+      { id: "procedere", label: "Procedere: Kontrolle in 2 Tagen, Rauchverzicht", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
     ],
@@ -954,129 +829,115 @@ export const alveolitis46: CaseInput = {
     audioSrc: "/audio/arztbrief-alveolitis-46.mp3",
     sprecher: { Zahnarzt: "Autonoe", Patient: "Schedar" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin Mitte vierzig, ruhig, freundlich und sachlich, normales Praxistempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Mitte vierzig, ruhig, freundlich und sachlich, zügiges Praxistempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Ende vierzig, Raucherstimme, rau und etwas heiser; genervt und erschöpft von den Schmerzen, spricht gepresst und mit wenig Mundöffnung, verschluckt Endungen; Alltagsdeutsch",
+        "Mann Mitte dreißig aus Franken mit deutlichem fränkischem Dialekt (rollendes r, weiche Konsonanten, „fei“, „a weng“, „gell“, „net“), Raucherstimme, rau und etwas heiser; genervt und erschöpft, spricht gepresst mit wenig Mundöffnung und schnell",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Guten Tag, Herr Zimmermann. Was kann ich für Sie tun?" },
-      { sprecher: "Patient", text: "Tag. Mir wurd vor fünf Tagen 'n Backenzahn gezogen. Unten rechts. Und jetzt … [seufzt] geht's mir schlechter als vorher.", stil: "erschöpft, rau" },
+      { sprecher: "Patient", text: "Grüß Gott. Mir is vor fünf Dooch a Backenzahn gezogen worn. Unten rechts. Und jetzt … [seufzt] geht's mer fei schlechter als vorher.", stil: "erschöpft, rau" },
       { sprecher: "Zahnarzt", text: "Oh. Wie war es denn direkt nach dem Ziehen?" },
-      { sprecher: "Patient", text: "Die ersten Tage war alles okay. Aber seit vorgestern wird's immer schlimmer." },
+      { sprecher: "Patient", text: "Die ersten Dooch war alles gut. Aber seit zwei Dooch fängt des an. Erst a weng, und dann immer schlimmer." },
+      { sprecher: "Zahnarzt", text: "Warum wurde der Zahn denn gezogen?" },
+      { sprecher: "Patient", text: "Der war kaputt, da war nix mehr zu machen, hat der Zahnarzt gsagt. Der war fei total zerbröselt." },
       { sprecher: "Zahnarzt", text: "Wie fühlen sich die Schmerzen an?" },
-      { sprecher: "Patient", text: "Ziehend. Und manchmal sticht's richtig rein. Beim Kauen ganz schlimm." },
+      { sprecher: "Patient", text: "Meistens ziehend. Und manchmal sticht's richtig nei, da zuck i richtig zam." },
+      { sprecher: "Zahnarzt", text: "Strahlen die Schmerzen irgendwohin aus?" },
+      { sprecher: "Patient", text: "Na, des bleibt eigentlich do unten. Aber des reicht mer fei." },
       { sprecher: "Zahnarzt", text: "Ist Ihnen sonst etwas aufgefallen?" },
-      { sprecher: "Patient", text: "Heute hat's wieder 'n bisschen geblutet. Und ich hab so 'nen ekligen Geschmack im Mund, ständig.", stil: "angewidert" },
+      { sprecher: "Patient", text: "Heut blut's wieder. Und i hab so an grauslichen Geschmack im Mund, die ganze Zeit.", stil: "angewidert" },
+      { sprecher: "Zahnarzt", text: "Wie stark blutet es?" },
+      { sprecher: "Patient", text: "Net arg. Halt a weng, wenn i ausspuck, is des rot." },
       { sprecher: "Zahnarzt", text: "Hatten Sie Fieber?" },
-      { sprecher: "Patient", text: "Nee." },
+      { sprecher: "Patient", text: "Na, Fieber net." },
       { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
-      { sprecher: "Patient", text: "Ibuprofen sechshundert. Hilft aber kaum noch." },
+      { sprecher: "Patient", text: "Ibuprofen, die Sechshunderter. Aber des hilft kaum noch, ehrlich." },
+      { sprecher: "Zahnarzt", text: "Wie oft nehmen Sie die?" },
+      { sprecher: "Patient", text: "Zwei, drei am Dooch. Mehr trau i mi net." },
       { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Zucker. Da nehm ich Metformin, tausend. Morgens und abends." },
+      { sprecher: "Patient", text: "Zucker. Da nimm i Metformin, an Gramm. Also tausend Milligramm, morgens und abends." },
       { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
-      { sprecher: "Patient", text: "Nee." },
+      { sprecher: "Patient", text: "Na, sonst nix." },
       { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
-      { sprecher: "Patient", text: "Penicillin. Da hab ich mal so 'n Ausschlag gekriegt, überall rote Flecken." },
+      { sprecher: "Patient", text: "Penicillin. Des vertrag i net." },
+      { sprecher: "Zahnarzt", text: "Was passiert, wenn Sie Penicillin nehmen?" },
+      { sprecher: "Patient", text: "Da krieg i so an Ausschlag, überall rote Fleckn. Des war als Kind scho so." },
       { sprecher: "Zahnarzt", text: "Gut, dass Sie das sagen. Rauchen Sie?" },
-      { sprecher: "Patient", text: "Ja … so 'ne Schachtel am Tag. Und ja, ich hab auch nach dem Ziehen geraucht. Ich weiß, ich weiß.", stil: "abwehrend, etwas genervt" },
+      { sprecher: "Patient", text: "Ja … a Schachtel am Dooch. Also a ganze Packung. I weiß, i weiß.", stil: "abwehrend, etwas genervt" },
+      { sprecher: "Zahnarzt", text: "Haben Sie nach dem Ziehen auch geraucht?" },
+      { sprecher: "Patient", text: "Ja … scho. Am selben Abend. Des war wohl net so gscheit, gell?", stil: "kleinlaut" },
       { sprecher: "Zahnarzt", text: "Und Alkohol?" },
-      { sprecher: "Patient", text: "Selten." },
-      { sprecher: "Zahnarzt", text: "Wie alt sind Sie, Herr Zimmermann?" },
-      { sprecher: "Patient", text: "Achtundvierzig." },
+      { sprecher: "Patient", text: "Selten. Mal a Seidla am Wochenende, mehr net." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Zimmermann?" },
+      { sprecher: "Patient", text: "Sechsunddreißig." },
       { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir die Wunde jetzt an und mache ein Röntgenbild." },
+      { sprecher: "Patient", text: "Basst. Hauptsach, des wird wieder." },
+      { sprecher: "Zahnarzt", text: "Das kriegen wir hin. Aber mit dem Rauchen sollten Sie jetzt wirklich ein paar Tage Pause machen." },
+      { sprecher: "Patient", text: "Ja, ja. I versuch's." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
-wir berichten über unseren gemeinsamen Patienten Herrn Zimmermann, 48 Jahre alt, der sich aufgrund von Schmerzen nach einer Zahnextraktion in unserer Praxis vorstellte.
+wir berichten über unseren gemeinsamen Patienten Herrn Zimmermann, 36 Jahre alt, der sich aufgrund von Schmerzen nach einer Zahnextraktion in unserer Praxis vorstellte.
 
-Der Patient berichtete, dass ihm vor fünf Tagen ein Molar im rechten Unterkiefer extrahiert worden sei. Die ersten Tage seien unauffällig gewesen. Seit zwei Tagen bestünden jedoch zunehmende Schmerzen, die überwiegend ziehend und teilweise stechend seien und sich beim Kauen verstärkten. Heute habe die Wunde erneut leicht geblutet. Zudem bestehe ein unangenehmer Geschmack im Mund. Fieber wurde verneint. Die Einnahme von Ibuprofen 600 mg habe kaum Linderung gebracht.
+Der Patient berichtete, dass ihm vor fünf Tagen ein zerstörter Molar im rechten Unterkiefer extrahiert worden sei. Seit zwei Tagen bestünden zunächst leichte, dann zunehmende Schmerzen, die überwiegend ziehend und teilweise stechend seien; eine Ausstrahlung wurde verneint. Seit heute blute die Wunde erneut leicht. Zudem bestehe ein unangenehmer Geschmack im Mund. Fieber wurde verneint. Die Einnahme von Ibuprofen 600 mg zwei- bis dreimal täglich habe kaum Linderung gebracht.
 
 Vorerkrankungen:
-Es bestehe ein Diabetes mellitus, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen Hautausschlag äußere. Der Patient rauche ca. eine Packung Zigaretten täglich, auch nach der Extraktion; Alkohol konsumiere er selten.
+Es bestehe ein Diabetes mellitus, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen Hautausschlag äußere. Der Patient rauche eine Packung Zigaretten täglich, auch nach der Extraktion; Alkohol konsumiere er selten.
 
 Klinische Untersuchung:
-Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich eine weitgehend leere Alveole 46 ohne suffizientes Blutkoagel mit freiliegendem Alveolarknochen und geröteten Wundrändern. Es bestand eine geringe Sickerblutung. Zudem fiel ein Foetor ex ore auf.
+Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich eine leere Alveole 46 ohne Blutkoagel mit freiliegendem Knochen und geröteten Wundrändern.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich regio 46 weder Wurzelreste noch Fremdkörper.
-
-Diagnose:
-Alveolitis sicca regio 46.
+Röntgenologisch zeigten sich regio 46 keine Wurzelreste.
 
 Therapie:
-In Lokalanästhesie wurde die Alveole vorsichtig mit Kochsalzlösung gespült. Anschließend wurde eine medikamentöse Einlage (Alveogyl) eingebracht. Zur Analgesie wurden Ibuprofen 600 mg bis zu dreimal täglich und zusätzlich Paracetamol 1000 mg bei Bedarf empfohlen.
+Die Alveole wurde mit Kochsalzlösung gespült. Anschließend wurde eine medikamentöse Einlage mit Alveogyl eingebracht.
 
 Procedere:
-Eine Kontrolle mit Wechsel der Einlage ist in zwei Tagen geplant. Der Patient wurde angewiesen, während der Wundheilung auf das Rauchen zu verzichten und auf eine gute Blutzuckereinstellung zu achten.
+Eine Kontrolle ist in zwei Tagen geplant. Dem Patienten wurde ein Rauchverzicht empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 10 – Fortgeschrittene Parodontitis, Zahnlockerung unter Apixaban
+// Alveolitis sicca Oberkiefer rechts (16) – Baden
 // ---------------------------------------------------------------------------
-export const lockerung36Apixaban: CaseInput = {
-  id: "arztbrief-lockerung-36-apixaban",
+export const alveolitis16: CaseInput = {
+  id: "arztbrief-alveolitis-16",
   version: 1,
   stationType: "arztbrief",
-  title: "Wackelnder Backenzahn unter Blutverdünner",
-  untertitel: "Prüfungsfall: fortgeschrittene Parodontitis an 36, Extraktion unter Apixaban (Herr Vogt)",
+  title: "Alveolitis sicca Oberkiefer rechts (16)",
+  untertitel: "Prüfungsfall · Herr Neumann · badisch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
-    gespraechspartner: "Herr Vogt",
-    abschnitte: [
-      patientenInfo("Herr Vogt"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: "unauffällig" },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Zahn 36: Lockerungsgrad III, Sondierungstiefen bis 9 mm, Blutung auf Sondierung",
-              "Furkationsbefall Grad III an Zahn 36",
-              "Vitalitätsprobe 36: positiv",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: "Knochenabbau an Zahn 36 bis in das apikale Drittel" },
-          { label: "Diagnose", wert: "fortgeschrittene Parodontitis an Zahn 36, nicht erhaltungswürdig" },
-          {
-            label: "Therapie",
-            wert: [
-              "Extraktion 36 in Lokalanästhesie unter fortgeführter Apixaban-Einnahme",
-              "lokale Blutstillung: Kollagenvlies, Naht, Kompression mit Tranexamsäure-getränktem Tupfer",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: [
-              "Kontrolle morgen, Nahtentfernung nach 7–10 Tagen",
-              "Parodontalbefund und systematische Parodontitistherapie des Restgebisses",
-              "Planung der prothetischen Versorgung regio 36",
-            ],
-          },
-        ],
-      },
-    ],
+    gespraechspartner: "Herr Neumann",
+    abschnitte: massnahmen("Herr Neumann", "Name des Patienten", {
+      extraoral: "leichte Schwellung der rechten Wange",
+      intraoral: "Alveole 16 leer, ohne Blutkoagel, Wundränder gerötet",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["periapikale Entzündungszeichen regio 16, keine Wurzelreste"] },
+      therapie: ["Spülung und Reinigung der Alveole mit NaCl-Lösung, Alveogyl", "Ibuprofen 600 mg bei Bedarf"],
+      procedere: "klinische Verlaufskontrolle in 2 Tagen",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
     checklist: [
       FORM,
-      { id: "daten", label: "Name und Alter (Herr Vogt, 48 Jahre)", weight: 1 },
-      { id: "anlass", label: "seit gestern leichte, pochende Schmerzen an einem Molaren im linken Unterkiefer", weight: 1 },
-      { id: "charakter", label: "Verstärkung beim Essen/Kauen links; Zahn fühlt sich locker an", weight: 2 },
-      { id: "negativ", label: "keine Beschwerden bei Mundöffnung und Schlucken; keine Schmerzmittel", weight: 1 },
-      { id: "vorerkrankung", label: "Vorhofflimmern mit Apixaban 5 mg (1-0-1)", weight: 2 },
-      { id: "medikation", label: "keine weiteren regelmäßigen Medikamente", weight: 1 },
-      { id: "allergie", label: "keine Allergien", weight: 1 },
-      { id: "noxen", label: "Nichtraucher, gelegentlich ein Glas Wein", weight: 1 },
-      { id: "befunde", label: "Befunde: Lockerung Grad III, ST bis 9 mm, Furkation III, Röntgen Knochenabbau bis apikal", weight: 2 },
-      { id: "therapie", label: "Therapie: Extraktion 36 unter Apixaban mit lokaler Blutstillung (Kollagen, Naht, Tranexamsäure)", weight: 2 },
-      { id: "procedere", label: "Procedere: Kontrolle, Nahtentfernung, PA-Therapie, prothetische Planung", weight: 1 },
+      { id: "daten", label: "Name und Alter (Herr Neumann, 36 Jahre)", weight: 1 },
+      { id: "anlass", label: "Extraktion eines Molaren im rechten Oberkiefer vor 3 Tagen", weight: 2 },
+      { id: "schmerz", label: "seit letzter Nacht plötzlich Schmerzen, zunehmend; pochend und dauerhaft, stärker bei kalten Getränken, Ausstrahlung ins Ohr", weight: 2 },
+      { id: "begleit", label: "seit heute erneute Blutung; unangenehmer Geschmack, Mundgeruch; kein Fieber", weight: 1 },
+      { id: "analgetika", label: "Ibuprofen 600 mg mit kaum Wirkung, Schlafstörung", weight: 1 },
+      { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 2,5 mg (1-0-0)", weight: 2 },
+      { id: "allergie", label: "Allergie gegen Bienenstiche (starke Schwellung, Notfallset)", weight: 2 },
+      { id: "noxen", label: "Nichtraucher, täglich ein Feierabendgetränk", weight: 1 },
+      { id: "befunde", label: "Befunde: Wangenschwellung, leere Alveole 16 ohne Koagel, gerötete Wundränder; Röntgen: periapikale Entzündungszeichen, keine Wurzelreste", weight: 2 },
+      { id: "therapie", label: "Therapie: Spülung/Reinigung mit NaCl, Alveogyl, Ibuprofen bei Bedarf", weight: 2 },
+      { id: "procedere", label: "Procedere: klinische Verlaufskontrolle", weight: 1 },
+      FACHSPRACHE,
       KONJUNKTIV,
     ],
     fachbegriffe: [],
@@ -1084,118 +945,218 @@ export const lockerung36Apixaban: CaseInput = {
   vocabulary: [],
   beispiele: [],
   arztbrief: {
-    audioSrc: "/audio/arztbrief-lockerung-36-apixaban.mp3",
-    sprecher: { Zahnarzt: "Leda", Patient: "Algenib" },
+    audioSrc: "/audio/arztbrief-alveolitis-16.mp3",
+    sprecher: { Zahnarzt: "Zephyr", Patient: "Alnilam" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin um die vierzig, ruhig und freundlich, normales Tempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Anfang dreißig, freundlich, wach und zügig, normales bis schnelles Praxistempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Ende vierzig, Büroangestellter, höflich und etwas besorgt, spricht normal schnell mit kleinen Pausen und „ähm“, Alltagsdeutsch, nicht überdeutlich",
+        "Mann Mitte dreißig aus Baden mit deutlichem badischem Dialekt („gell“, „e bissle“, „nit“, „jo“, „isch“), übermüdet nach einer schlaflosen Nacht und gequält; spricht mit wenig Mundöffnung, schnell und etwas undeutlich",
     },
     dialog: [
-      { sprecher: "Zahnarzt", text: "Guten Tag, Herr Vogt. Was führt Sie zu uns?" },
-      { sprecher: "Patient", text: "Guten Tag. Ähm, seit gestern hab ich leichte Schmerzen an 'nem Backenzahn. Unten links." },
-      { sprecher: "Zahnarzt", text: "Wie würden Sie die Schmerzen beschreiben?" },
-      { sprecher: "Patient", text: "So pochend. Nicht schlimm, aber beim Essen merk ich's. Wenn ich links kaue." },
-      { sprecher: "Zahnarzt", text: "Ist Ihnen noch etwas aufgefallen?" },
-      { sprecher: "Patient", text: "Ja, der Zahn … der wackelt irgendwie. Der bewegt sich, wenn ich mit der Zunge dranstoße.", stil: "besorgt" },
-      { sprecher: "Zahnarzt", text: "Haben Sie Beschwerden beim Mundöffnen oder beim Schlucken?" },
-      { sprecher: "Patient", text: "Nee, das geht alles." },
-      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen eingenommen?" },
-      { sprecher: "Patient", text: "Nein, noch nicht. Ist ja auszuhalten." },
-      { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Ich hab Vorhofflimmern. Seit zwei Jahren ungefähr." },
-      { sprecher: "Zahnarzt", text: "Nehmen Sie dafür einen Blutverdünner?" },
-      { sprecher: "Patient", text: "Ja, Apixaban. Fünf Milligramm. Morgens und abends.", stil: "die Zahl „fünf“ deutlich sagen" },
-      { sprecher: "Zahnarzt", text: "Mhm. Und sonst noch Medikamente?" },
-      { sprecher: "Patient", text: "Nein, sonst nichts regelmäßig." },
-      { sprecher: "Zahnarzt", text: "Allergien?" },
-      { sprecher: "Patient", text: "Nein, keine." },
-      { sprecher: "Zahnarzt", text: "Rauchen Sie? Trinken Sie Alkohol?" },
-      { sprecher: "Patient", text: "Rauchen nicht. Und ab und zu mal 'n Glas Wein, abends." },
-      { sprecher: "Zahnarzt", text: "Wie alt sind Sie?" },
-      { sprecher: "Patient", text: "Achtundvierzig." },
-      { sprecher: "Zahnarzt", text: "Danke. Dann untersuche ich den Zahn jetzt und mache ein Röntgenbild." },
-      { sprecher: "Patient", text: "Muss der raus? Wegen dem Blutverdünner hab ich da ein bisschen Bammel.", stil: "unsicher" },
-      { sprecher: "Zahnarzt", text: "Das schauen wir uns gleich gemeinsam an. Keine Sorge, das bekommen wir gut hin." },
+      { sprecher: "Zahnarzt", text: "Guten Morgen, Herr Neumann. Sie sehen müde aus. Was ist los?" },
+      { sprecher: "Patient", text: "Morge. Jo, ich hab heut Nacht kaum gschlofe. Mir isch vor drei Dag oben rechts e Backezahn gezoge worre.", stil: "übermüdet, schnell" },
+      { sprecher: "Zahnarzt", text: "Warum wurde der Zahn gezogen?" },
+      { sprecher: "Patient", text: "Der war kaputt, do war e großes Loch drin, hot de Zahnarzt gsagt. Nimmer zu rette." },
+      { sprecher: "Zahnarzt", text: "Okay. Und seitdem haben Sie Schmerzen?" },
+      { sprecher: "Patient", text: "Nee, erscht nit. Aber seit geschtern Nacht, ganz plötzlich, und dann isch's immer schlimmer worre." },
+      { sprecher: "Zahnarzt", text: "Wie fühlen sich die Schmerzen an?" },
+      { sprecher: "Patient", text: "Des pocht. Die ganze Zeit, des hört gar nit uff. Und des zieht bis ins Ohr nuff. Ich hab schon gedacht, ich hab jetzt au noch was am Ohr." },
+      { sprecher: "Zahnarzt", text: "Ins rechte Ohr?" },
+      { sprecher: "Patient", text: "Jo, rechts. Als hätt ich e Ohreentzündung." },
+      { sprecher: "Zahnarzt", text: "Mhm. Gibt es etwas, das es schlimmer macht?" },
+      { sprecher: "Patient", text: "Kalte Getränke. Wenn ich e kalts Wasser trink, dann merk ich's noch deutlicher." },
+      { sprecher: "Zahnarzt", text: "Und Wärme?" },
+      { sprecher: "Patient", text: "Des hab ich nit ausprobiert, ehrlich gsagt. Ich trau mich grad gar nix mehr." },
+      { sprecher: "Zahnarzt", text: "Ist Ihnen sonst noch etwas aufgefallen?" },
+      { sprecher: "Patient", text: "Seit heut Morge blutet's wieder e bissle. Und ich hab so e ekligen Gschmack im Mund. Mei Frau sagt, ich hab Mundgeruch.", stil: "angewidert, etwas peinlich berührt" },
+      { sprecher: "Zahnarzt", text: "Hatten Sie Fieber?" },
+      { sprecher: "Patient", text: "Nee, Fieber nit." },
+      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
+      { sprecher: "Patient", text: "Ibuprofen, sechshundert. Aber des hat kaum gholfe. Drum hab ich jo au nit schlofe könne." },
+      { sprecher: "Zahnarzt", text: "Verstehe. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Bluthochdruck. Da nehm ich Ramipril, zwei Komma fünf Milligramm, einmal morgens." },
+      { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
+      { sprecher: "Patient", text: "Nee, nur des." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Jo, gege Bienestich. Do muss ich echt uffpasse im Summer." },
+      { sprecher: "Zahnarzt", text: "Was passiert dann?" },
+      { sprecher: "Patient", text: "Do schwillt alles arg an. Ich hab immer e Notfallset dabei." },
+      { sprecher: "Zahnarzt", text: "Gut zu wissen. Rauchen Sie?" },
+      { sprecher: "Patient", text: "Nee, hab ich nie. Mei Vadder hot geraucht, des hot mir gereicht." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Jeden Owe e Feierabendbier. Eins, gell, nit mehr. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Neumann?" },
+      { sprecher: "Patient", text: "Sechsedreißig." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir die Wunde jetzt an, und wir machen ein Röntgenbild." },
+      { sprecher: "Patient", text: "Jo, bitte. Ich halt's nimmi aus." },
+      { sprecher: "Zahnarzt", text: "Das verstehe ich. Wir helfen Ihnen gleich, und dann können Sie heute Nacht hoffentlich wieder schlafen." },
+      { sprecher: "Patient", text: "Des wär schön. Danke Ihne." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
-wir berichten über unseren gemeinsamen Patienten Herrn Vogt, 48 Jahre alt, der sich aufgrund von Schmerzen und einer Lockerung eines Zahns im linken Unterkiefer in unserer Praxis vorstellte.
+wir berichten über unseren gemeinsamen Patienten Herrn Neumann, 36 Jahre alt, der sich aufgrund von Schmerzen nach einer Zahnextraktion im rechten Oberkiefer in unserer Praxis vorstellte.
 
-Der Patient berichtete über seit gestern bestehende leichte Schmerzen an einem Molaren im linken Unterkiefer. Die Beschwerden seien pochend und verstärkten sich beim Essen bzw. Kauen auf der linken Seite. Zudem habe er das Gefühl, dass sich der Zahn bewege. Beschwerden beim Öffnen des Mundes oder beim Schlucken bestünden nicht. Schmerzmittel habe er nicht eingenommen.
+Der Patient berichtete, dass ihm vor drei Tagen ein kariös zerstörter Molar im rechten Oberkiefer extrahiert worden sei. Seit der vergangenen Nacht bestünden plötzlich aufgetretene, zunehmende Schmerzen. Diese seien pochend und dauerhaft, verstärkten sich bei kalten Getränken und strahlten ins rechte Ohr aus. Seit heute blute die Wunde erneut. Zudem bestünden ein unangenehmer Geschmack im Mund sowie ein Foetor ex ore. Fieber wurde verneint. Die Einnahme von Ibuprofen 600 mg habe kaum Linderung gebracht; aufgrund der Schmerzen könne er nicht schlafen.
 
 Vorerkrankungen:
-Es bestehe ein Vorhofflimmern, das mit Apixaban 5 mg (1-0-1) behandelt werde. Weitere regelmäßige Medikamente nehme der Patient nicht ein. Allergien seien nicht bekannt. Er sei Nichtraucher und trinke gelegentlich ein Glas Wein.
+Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Es bestehe eine Allergie gegen Bienenstiche mit ausgeprägter Schwellung; er führe stets ein Notfallset mit sich. Der Patient sei Nichtraucher und trinke täglich ein Feierabendbier.
 
 Klinische Untersuchung:
-Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich an Zahn 36 ein Lockerungsgrad III mit Sondierungstiefen bis 9 mm und positiver Blutung auf Sondierung. Zudem lag ein Furkationsbefall Grad III vor. Die Vitalitätsprobe an Zahn 36 war positiv.
+Extraoral zeigte sich eine leichte Schwellung der rechten Wange. Intraoral zeigte sich eine leere Alveole 16 ohne Blutkoagel mit geröteten Wundrändern.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich an Zahn 36 ein Knochenabbau bis in das apikale Drittel.
-
-Diagnose:
-Fortgeschrittene Parodontitis an Zahn 36; der Zahn ist nicht erhaltungswürdig.
+Röntgenologisch zeigten sich periapikale Entzündungszeichen regio 16; Wurzelreste waren nicht nachweisbar.
 
 Therapie:
-Der Zahn 36 wurde in Lokalanästhesie unter fortgeführter Apixaban-Einnahme extrahiert. Zur lokalen Blutstillung wurden ein Kollagenvlies eingebracht, die Wunde vernäht und eine Kompression mit einem Tranexamsäure-getränkten Tupfer durchgeführt.
+Die Alveole wurde mit Kochsalzlösung gespült und gereinigt. Anschließend wurde eine medikamentöse Einlage mit Alveogyl eingebracht. Zur Analgesie wurde Ibuprofen 600 mg bei Bedarf empfohlen.
 
 Procedere:
-Eine Kontrolle ist für morgen, die Nahtentfernung nach sieben bis zehn Tagen geplant. Anschließend sind die Erhebung eines Parodontalbefundes und eine systematische Parodontitistherapie des Restgebisses vorgesehen. Die prothetische Versorgung regio 36 wird im Verlauf geplant.
+Eine klinische Verlaufskontrolle ist in zwei Tagen geplant.
 
 Mit freundlichen kollegialen Grüßen`,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Fall 11 – Schmerzen, Zahnlockerung und Zahnfleischbluten im Oberkiefer links
+// Zahnfraktur 37 unter Apixaban – Pfalz
+// ---------------------------------------------------------------------------
+export const zahnfraktur37: CaseInput = {
+  id: "arztbrief-zahnfraktur-37",
+  version: 1,
+  stationType: "arztbrief",
+  title: "Zahnfraktur 37 unter Blutverdünner",
+  untertitel: "Prüfungsfall · Frau Vogel · pfälzisch",
+  durationSeconds: 22 * 60,
+  sheet: {
+    kurzbeschreibung: KURZ,
+    gespraechssituation: situation("eine Patientin"),
+    gespraechspartner: "Frau Vogel",
+    abschnitte: massnahmen("Frau Vogel", "Name der Patientin", {
+      extraoral: "unauffällig",
+      intraoral: "37: große mod-Füllung, linguale Wand bis subgingival frakturiert, Fragment beweglich",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["Frakturlinie bis subgingival, 37 nicht erhaltungswürdig"] },
+      therapie: ["Extraktion 37 in Lokalanästhesie, Apixaban weiter eingenommen", "Blutstillung mit Kollagenvlies und Naht"],
+      procedere: "Kontrolle morgen, Nahtentfernung nach 7–10 Tagen",
+    }),
+    aufgabentext: AUFGABE,
+  },
+  rubric: {
+    checklist: [
+      FORM,
+      { id: "daten", label: "Name und Alter (Frau Vogel, 48 Jahre)", weight: 1 },
+      { id: "anlass", label: "gestern Nachmittag auf eine Nussschale gebissen, Knacken gehört, sofort Schmerzen an einem Molaren unten links", weight: 2 },
+      { id: "charakter", label: "anfangs pochend, inzwischen ruhiger; aktuell nur beim Essen/Kauen auf dieser Seite; keine Schmerzmittel", weight: 2 },
+      { id: "begleit", label: "Gefühl, dass sich ein Teil des Zahns bewegt; Mundöffnung und Schlucken unauffällig", weight: 1 },
+      { id: "vorgeschichte", label: "Kontrolle vor einem Jahr, unauffällig", weight: 1 },
+      { id: "vorerkrankung", label: "Vorhofflimmern seit ca. 3 Jahren mit Apixaban 2,5 mg (1-0-1), heute Morgen eingenommen", weight: 2 },
+      { id: "allergie", label: "Katzenhaarallergie", weight: 2 },
+      { id: "noxen", label: "Nichtraucherin, ab und zu abends ein Glas Wein", weight: 1 },
+      { id: "befunde", label: "Befunde: große mod-Füllung 37, Fraktur bis subgingival, bewegliches Fragment; Röntgen: nicht erhaltungswürdig", weight: 2 },
+      { id: "therapie", label: "Therapie: Extraktion 37 unter Apixaban, Kollagenvlies, Naht", weight: 2 },
+      { id: "procedere", label: "Procedere: Kontrolle morgen, Nahtentfernung nach 7–10 Tagen", weight: 1 },
+      FACHSPRACHE,
+      KONJUNKTIV,
+    ],
+    fachbegriffe: [],
+  },
+  vocabulary: [],
+  beispiele: [],
+  arztbrief: {
+    audioSrc: "/audio/arztbrief-zahnfraktur-37.mp3",
+    sprecher: { Zahnarzt: "Rasalgethi", Patient: "Achernar" },
+    sprechweise: {
+      Zahnarzt: "Zahnarzt Ende fünfzig, gelassen und freundlich, ruhig, aber zügig, nicht übertrieben deutlich",
+      Patient:
+        "Frau Ende vierzig aus der Pfalz mit deutlichem pfälzischem Dialekt („ei jo“, „net“, „mol“, „gell“, „isch“ statt „ich“, „des“), herzlich und redselig, etwas aufgeregt wegen des Blutverdünners; redet schnell, Endungen verschluckt",
+    },
+    dialog: [
+      { sprecher: "Zahnarzt", text: "Guten Tag, Frau Vogel. Kommen Sie, setzen Sie sich. Was ist passiert?" },
+      { sprecher: "Patient", text: "Ei, gude! Also, isch hab geschtern Nachmittag Nüss geknackt, und dann hab isch uff e Stück Schal gebisse. Und dann hat's geknackt, awwer net die Nuss, sondern mei Zahn!", stil: "aufgeregt, schnell, ein bisschen lachend" },
+      { sprecher: "Zahnarzt", text: "Oje. Welcher Zahn ist es denn?" },
+      { sprecher: "Patient", text: "Unne links, so en Backezahn. Des hat sofort weh getan, isch hab fascht geheult." },
+      { sprecher: "Zahnarzt", text: "Wie waren die Schmerzen?" },
+      { sprecher: "Patient", text: "Erscht hat's gepocht, richtig arg. Mit der Zeit isses ruhiger worre. Jetzt tut's nur noch weh, wenn isch ess oder uff der Seit kau." },
+      { sprecher: "Zahnarzt", text: "Wie lange hat das Pochen gedauert?" },
+      { sprecher: "Patient", text: "So bis zum Owend ungefähr. Dann isses besser worre." },
+      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
+      { sprecher: "Patient", text: "Naa, nix. Ging ja dann." },
+      { sprecher: "Zahnarzt", text: "Ist Ihnen sonst noch etwas aufgefallen?" },
+      { sprecher: "Patient", text: "Ja, isch hab des Gefühl, do bewegt sich e Teil vom Zahn. Wenn isch mit de Zung drankomm, dann wackelt do was.", stil: "besorgt" },
+      { sprecher: "Zahnarzt", text: "Haben Sie versucht, das Stück selbst herauszunehmen?" },
+      { sprecher: "Patient", text: "Naa! Do hab isch mi net getraut. Wege dem Blutverdünner, do blut isch jo wie verrückt." },
+      { sprecher: "Zahnarzt", text: "Können Sie den Mund normal öffnen? Und schlucken?" },
+      { sprecher: "Patient", text: "Ja, des geht alles. Do hab isch kei Probleme." },
+      { sprecher: "Zahnarzt", text: "Gut. Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor em Johr zur Kontroll. Do war alles in Ordnung." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Isch hab Vorhofflimmern. Und deswege nehm isch en Blutverdünner." },
+      { sprecher: "Zahnarzt", text: "Seit wann haben Sie das Vorhofflimmern?" },
+      { sprecher: "Patient", text: "Seit drei Johr ungefähr." },
+      { sprecher: "Zahnarzt", text: "Welchen denn, und wie viel?" },
+      { sprecher: "Patient", text: "Apixaban. Zwei Komma fünf Milligramm, morgens und owends.", stil: "die Dosis „zwei Komma fünf Milligramm“ klar und vollständig sagen" },
+      { sprecher: "Zahnarzt", text: "Haben Sie die Tablette heute Morgen schon genommen?" },
+      { sprecher: "Patient", text: "Ja, heut morge, wie immer." },
+      { sprecher: "Zahnarzt", text: "Mhm. Sonst noch Medikamente?" },
+      { sprecher: "Patient", text: "Naa, nur des." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Gege Katzehaar. Do krieg isch sofort rote Aache." },
+      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
+      { sprecher: "Patient", text: "Naa, noch nie." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Ab und zu owends e Glas Woi. Mir sin ja in de Palz. [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "[lacht kurz] Natürlich. Und wie alt sind Sie, Frau Vogel?" },
+      { sprecher: "Patient", text: "Achtunvärzisch." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir den Zahn jetzt an und mache ein Röntgenbild." },
+      { sprecher: "Patient", text: "Muss der raus? Wege dem Blutverdünner hab isch do e bissel Bammel.", stil: "unsicher" },
+      { sprecher: "Zahnarzt", text: "Das schauen wir uns gleich an. Mit dem Blutverdünner kommen wir gut zurecht, keine Sorge." },
+      { sprecher: "Patient", text: "Do bin isch awwer froh." },
+    ],
+    musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
+
+wir berichten über unsere gemeinsame Patientin Frau Vogel, 48 Jahre alt, die sich aufgrund einer Zahnfraktur im linken Unterkiefer in unserer Praxis vorstellte.
+
+Die Patientin berichtete, gestern Nachmittag auf eine Nussschale gebissen und dabei ein Knacken gehört zu haben. Sofort seien Schmerzen an einem Molaren im linken Unterkiefer aufgetreten. Diese seien zunächst pochend gewesen und mit der Zeit abgeklungen; aktuell bestünden Schmerzen nur noch beim Essen und Kauen auf dieser Seite. Schmerzmittel habe sie nicht eingenommen. Zudem habe sie das Gefühl, dass sich ein Teil des Zahns bewege. Beschwerden bei der Mundöffnung oder beim Schlucken wurden verneint. Bei der letzten Kontrolluntersuchung vor einem Jahr sei der Befund unauffällig gewesen.
+
+Vorerkrankungen:
+Es bestehe seit etwa drei Jahren ein Vorhofflimmern, das mit Apixaban 2,5 mg (1-0-1) behandelt werde; die heutige Morgendosis habe sie eingenommen. Es bestehe eine Katzenhaarallergie. Die Patientin sei Nichtraucherin und trinke ab und zu abends ein Glas Wein.
+
+Klinische Untersuchung:
+Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich an Zahn 37 eine große mod-Füllung mit einer Fraktur der lingualen Wand bis unter den Gingivarand; das Fragment war beweglich.
+
+Röntgenbefund (Einzelzahnaufnahme):
+Röntgenologisch zeigte sich eine Frakturlinie bis subgingival; der Zahn 37 ist nicht erhaltungswürdig.
+
+Therapie:
+Der Zahn 37 wurde in Lokalanästhesie unter fortgeführter Apixaban-Einnahme extrahiert. Zur lokalen Blutstillung wurden ein Kollagenvlies eingebracht und die Wunde vernäht.
+
+Procedere:
+Eine Kontrolle ist für morgen geplant, die Nahtentfernung nach sieben bis zehn Tagen.
+
+Mit freundlichen kollegialen Grüßen`,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Lokalisierte Parodontitis 26 – Rheinland
 // ---------------------------------------------------------------------------
 export const parodontitis26: CaseInput = {
   id: "arztbrief-parodontitis-26",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
-  title: "Zahnfleischbluten und lockerer Zahn oben links",
-  untertitel: "Prüfungsfall: lokalisierte Parodontitis an 26, Raucher seit 20 Jahren (Herr Becker)",
+  title: "Lokalisierte Parodontitis Oberkiefer links (26)",
+  untertitel: "Prüfungsfall · Herr Becker · kölsch",
   durationSeconds: 22 * 60,
   sheet: {
     kurzbeschreibung: KURZ,
     gespraechssituation: situation("einen Patienten"),
     gespraechspartner: "Herr Becker",
-    abschnitte: [
-      patientenInfo("Herr Becker"),
-      {
-        titel: "Durchgeführte Maßnahmen",
-        eintraege: [
-          { label: "Extraorale Untersuchung", wert: "unauffällig" },
-          {
-            label: "Intraorale Untersuchung",
-            wert: [
-              "Gingiva regio 26 gerötet und geschwollen",
-              "Zahn 26: Sondierungstiefen bis 6 mm, Blutung auf Sondierung, subgingivale Konkremente",
-              "Zahn 26: Lockerungsgrad I, Furkationsbefall Grad I bukkal",
-              "Vitalitätsprobe 26: positiv, Perkussion leicht positiv",
-            ],
-          },
-          { label: "Röntgenbefund (Einzelzahnaufnahme)", wert: "horizontaler Knochenabbau von ca. 30 % regio 26 mit beginnendem Furkationsbefall" },
-          { label: "Diagnose", wert: "lokalisierte Parodontitis an Zahn 26" },
-          {
-            label: "Therapie",
-            wert: [
-              "supragingivale Reinigung und Politur",
-              "Mundhygieneunterweisung (Interdentalbürsten)",
-              "Chlorhexidin-Mundspüllösung 0,12 % zweimal täglich für eine Woche",
-            ],
-          },
-          {
-            label: "Procedere",
-            wert: [
-              "vollständiger Parodontalbefund in 2 Wochen",
-              "danach antiinfektiöse Therapie (AIT)",
-              "Raucherentwöhnung empfohlen",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: massnahmen("Herr Becker", "Name des Patienten", {
+      extraoral: "unauffällig",
+      intraoral: "26: Gingiva gerötet, Sondierungstiefen bis 6 mm, Blutung auf Sondierung, Lockerung Grad I, Vitalität positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["horizontaler Knochenabbau ca. 30 % regio 26"] },
+      therapie: ["supragingivale Reinigung, Mundhygieneunterweisung", "CHX-Spülung 0,12 % 2× täglich (1 Woche)"],
+      procedere: "Parodontalbefund in 2 Wochen, danach AIT, Rauchverzicht empfohlen",
+    }),
     aufgabentext: AUFGABE,
   },
   rubric: {
@@ -1204,13 +1165,14 @@ export const parodontitis26: CaseInput = {
       { id: "daten", label: "Name und Alter (Herr Becker, 45 Jahre)", weight: 1 },
       { id: "anlass", label: "seit einigen Tagen leichte Schmerzen an einem Molaren im linken Oberkiefer", weight: 1 },
       { id: "charakter", label: "hauptsächlich beim Kauen/Zubeißen, in Ruhe kaum Beschwerden", weight: 2 },
-      { id: "begleit", label: "Zahn etwas locker; Zahnfleisch blutet gelegentlich beim Putzen und fühlt sich gereizt an", weight: 2 },
+      { id: "begleit", label: "Zahn etwas locker; Zahnfleisch blutet gelegentlich beim Putzen und fühlt sich gereizt an; keine Interdentalreinigung", weight: 2 },
+      { id: "vorgeschichte", label: "letzter Zahnarztbesuch vor 3–4 Jahren", weight: 1 },
       { id: "vorerkrankung", label: "arterielle Hypertonie, gut eingestellt, mit Ramipril 5 mg (1-0-0)", weight: 2 },
       { id: "allergie", label: "keine Allergien", weight: 1 },
-      { id: "noxen", label: "ca. 10 Zigaretten täglich seit 20 Jahren (ca. 10 Packungsjahre), gelegentlich Alkohol", weight: 1 },
-      { id: "befunde", label: "Befunde: Rötung, ST bis 6 mm, BOP, Konkremente, Lockerung I, Furkation I, Vitalität positiv, Röntgen", weight: 2 },
+      { id: "noxen", label: "ca. 10 Zigaretten täglich seit 20 Jahren, gelegentlich Alkohol", weight: 1 },
+      { id: "befunde", label: "Befunde: Rötung, ST bis 6 mm, BOP, Lockerung I, Vitalität positiv, Röntgen ca. 30 % Knochenabbau", weight: 2 },
       { id: "therapie", label: "Therapie: supragingivale Reinigung, MHU, CHX 0,12 %", weight: 2 },
-      { id: "procedere", label: "Procedere: Parodontalbefund, AIT, Raucherentwöhnung", weight: 1 },
+      { id: "procedere", label: "Procedere: Parodontalbefund, AIT, Rauchverzicht", weight: 1 },
       FACHSPRACHE,
       KONJUNKTIV,
     ],
@@ -1222,56 +1184,414 @@ export const parodontitis26: CaseInput = {
     audioSrc: "/audio/arztbrief-parodontitis-26.mp3",
     sprecher: { Zahnarzt: "Erinome", Patient: "Zubenelgenubi" },
     sprechweise: {
-      Zahnarzt: "Zahnärztin Anfang dreißig, freundlich und locker, zügiges Tempo, nicht übertrieben deutlich",
+      Zahnarzt: "Zahnärztin Anfang dreißig, freundlich und locker, schnelles Tempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte vierzig, entspannt und etwas flapsig, spielt die Beschwerden herunter; redet schnell und beiläufig, Alltagsdeutsch mit „irgendwie“, „halt“",
+        "Mann Mitte vierzig aus Köln mit deutlichem rheinischem Dialekt („jo“, „nä“, „dat“, „wat“, „jot“, „ne“, g als j), entspannt und flapsig, spielt die Beschwerden herunter; redet schnell und beiläufig, rheinischer Singsang",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Hallo, Herr Becker. Was kann ich für Sie tun?" },
-      { sprecher: "Patient", text: "Hi. Also, ist nix Dramatisches. Oben links, so 'n Backenzahn, der tut seit ein paar Tagen 'n bisschen weh.", stil: "locker, spielt es herunter" },
-      { sprecher: "Zahnarzt", text: "Wann merken Sie das denn?" },
-      { sprecher: "Patient", text: "Beim Kauen halt. Wenn ich draufbeiße. Wenn ich nix mache, merk ich eigentlich kaum was." },
-      { sprecher: "Zahnarzt", text: "Ist Ihnen noch etwas aufgefallen?" },
-      { sprecher: "Patient", text: "Irgendwie fühlt der sich 'n bisschen locker an. Nicht viel, aber … ja." },
+      { sprecher: "Patient", text: "Tach! Also, is nix Dramatisches, ne. Oben links, so 'n Backenzahn, der tut seit 'n paar Tagen 'n bisschen weh.", stil: "locker, spielt es herunter" },
+      { sprecher: "Zahnarzt", text: "Okay. Wann merken Sie das denn?" },
+      { sprecher: "Patient", text: "Beim Kauen halt. Wenn ich da draufbeiß. Wenn ich nix mach, merk ich eijentlich kaum wat." },
+      { sprecher: "Zahnarzt", text: "Können Sie mir den Zahn zeigen?" },
+      { sprecher: "Patient", text: "Der hier, oben links. So 'n großer Backenzahn, ziemlich weit hinten." },
+      { sprecher: "Zahnarzt", text: "Mhm. Ist Ihnen sonst noch etwas aufgefallen?" },
+      { sprecher: "Patient", text: "Jo, irgendwie fühlt der sich 'n bisschen locker an. Nich viel, aber so 'n bisschen." },
+      { sprecher: "Zahnarzt", text: "Seit wann ungefähr?" },
+      { sprecher: "Patient", text: "Dat weiß ich nich jenau. Is mir erst jetzt so richtig aufjefallen, wo der wehtut." },
       { sprecher: "Zahnarzt", text: "Blutet das Zahnfleisch manchmal?" },
-      { sprecher: "Patient", text: "Ja, beim Zähneputzen, da an der Stelle. Nicht immer, aber ab und zu. Fühlt sich auch so gereizt an." },
+      { sprecher: "Patient", text: "Jo, beim Zähneputzen, da an der Stelle. Nich immer, aber ab und zu. Fühlt sich auch so jereizt an da." },
+      { sprecher: "Zahnarzt", text: "Putzen Sie auch zwischen den Zähnen, mit Zahnseide oder kleinen Bürstchen?" },
+      { sprecher: "Patient", text: "Ehrlich jesacht, nä. Nur so normal mit der Bürste, morgens und abends." },
+      { sprecher: "Zahnarzt", text: "Haben Sie deswegen schon etwas genommen oder gemacht?" },
+      { sprecher: "Patient", text: "Nä. Ich dacht, dat jeht von alleine wieder weg. Jeht et aber nich." },
+      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Puh, dat is 'n paar Jährchen her. Drei, vier Jahre bestimmt." },
       { sprecher: "Zahnarzt", text: "Okay. Haben Sie Vorerkrankungen?" },
-      { sprecher: "Patient", text: "Bluthochdruck. Aber der ist gut eingestellt, sagt mein Hausarzt." },
+      { sprecher: "Patient", text: "Bluthochdruck. Aber der is jot einjestellt, sacht mein Hausarzt." },
       { sprecher: "Zahnarzt", text: "Was nehmen Sie dafür?" },
-      { sprecher: "Patient", text: "Ramipril. Fünf Milligramm, morgens." },
+      { sprecher: "Patient", text: "Ramipril. Fünf Milligramm, morgens.", stil: "die Dosis „fünf Milligramm“ klar sagen" },
+      { sprecher: "Zahnarzt", text: "Und der Blutdruck ist stabil?" },
+      { sprecher: "Patient", text: "Jo, der Hausarzt is zufrieden. Der misst dat alle drei Monate." },
+      { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
+      { sprecher: "Patient", text: "Nä, sonst nix." },
       { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
-      { sprecher: "Patient", text: "Nee." },
+      { sprecher: "Patient", text: "Nä, keine." },
+      { sprecher: "Zahnarzt", text: "Auch keine Unverträglichkeiten bei Medikamenten?" },
+      { sprecher: "Patient", text: "Nä, nix. Ich vertrach allet." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Ja … zehn am Tag. Seit zwanzig Jahren ungefähr. [lacht kurz] Ich weiß, was jetzt kommt." },
+      { sprecher: "Patient", text: "Jo … zehn am Tag. Seit zwanzig Jahren unjefähr. [lacht kurz] Ich weiß schon, wat jetzt kommt." },
       { sprecher: "Zahnarzt", text: "[lacht kurz] Dazu sag ich gleich noch was. Und Alkohol?" },
-      { sprecher: "Patient", text: "Gelegentlich. Am Wochenende mal." },
-      { sprecher: "Zahnarzt", text: "Wie alt sind Sie, Herr Becker?" },
+      { sprecher: "Patient", text: "Jelegentlich. Am Wochenende mal 'n Kölsch oder zwei, mehr nich." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Becker?" },
       { sprecher: "Patient", text: "Fünfundvierzig." },
-      { sprecher: "Zahnarzt", text: "Gut, danke. Dann schaue ich mir den Zahn und das Zahnfleisch jetzt an." },
+      { sprecher: "Zahnarzt", text: "Gut, danke. Dann schaue ich mir den Zahn und das Zahnfleisch jetzt genau an." },
+      { sprecher: "Patient", text: "Allet klar. Et hätt noch immer jot jejange, ne? [lacht kurz]" },
+      { sprecher: "Zahnarzt", text: "[lacht kurz] Genau. Und danach reden wir übers Rauchen, versprochen." },
+      { sprecher: "Patient", text: "Ich wusst et. Meine Frau sacht dat auch jeden Tach. [lacht kurz]" },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
 wir berichten über unseren gemeinsamen Patienten Herrn Becker, 45 Jahre alt, der sich aufgrund von Schmerzen, einer Zahnlockerung und Zahnfleischbluten im linken Oberkiefer in unserer Praxis vorstellte.
 
-Der Patient berichtete über seit einigen Tagen bestehende leichte Schmerzen an einem Molaren im linken Oberkiefer. Die Beschwerden träten hauptsächlich beim Kauen bzw. Zubeißen auf; in Ruhe bestünden kaum Beschwerden. Zusätzlich habe er das Gefühl, dass der Zahn etwas locker sei. Beim Zähneputzen blute das Zahnfleisch in diesem Bereich gelegentlich und fühle sich gereizt an.
+Der Patient berichtete über seit einigen Tagen bestehende leichte Schmerzen an einem Molaren im linken Oberkiefer. Die Beschwerden träten hauptsächlich beim Kauen bzw. Zubeißen auf; in Ruhe bestünden kaum Beschwerden. Zusätzlich habe er das Gefühl, dass der Zahn etwas locker sei. Beim Zähneputzen blute das Zahnfleisch in diesem Bereich gelegentlich und fühle sich gereizt an. Er putze zweimal täglich mit der Zahnbürste, reinige die Zahnzwischenräume jedoch nicht. Bisher habe er nichts gegen die Beschwerden unternommen. Der letzte Zahnarztbesuch liege drei bis vier Jahre zurück.
 
 Vorerkrankungen:
-Es bestehe eine gut eingestellte arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren ca. zehn Zigaretten täglich, was etwa zehn Packungsjahren entspricht, und trinke gelegentlich Alkohol.
+Es bestehe eine gut eingestellte arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren ca. zehn Zigaretten täglich und trinke gelegentlich am Wochenende Alkohol.
 
 Klinische Untersuchung:
-Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich eine gerötete und geschwollene Gingiva regio 26. An Zahn 26 wurden Sondierungstiefen bis 6 mm mit Blutung auf Sondierung sowie subgingivale Konkremente festgestellt. Der Zahn wies einen Lockerungsgrad I und einen bukkalen Furkationsbefall Grad I auf. Die Vitalitätsprobe war positiv, die Perkussion leicht positiv.
+Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich an Zahn 26 eine gerötete Gingiva mit Sondierungstiefen bis 6 mm und positiver Blutung auf Sondierung. Der Zahn wies einen Lockerungsgrad I auf; die Vitalitätsprobe war positiv.
 
 Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich regio 26 ein horizontaler Knochenabbau von ca. 30 % mit beginnendem Furkationsbefall.
-
-Diagnose:
-Lokalisierte Parodontitis an Zahn 26.
+Röntgenologisch zeigte sich regio 26 ein horizontaler Knochenabbau von ca. 30 %.
 
 Therapie:
-Es wurden eine supragingivale Reinigung mit Politur sowie eine Mundhygieneunterweisung mit Instruktion zur Anwendung von Interdentalbürsten durchgeführt. Zudem wurde eine Spülung mit Chlorhexidin-Lösung 0,12 % zweimal täglich für eine Woche empfohlen.
+Es wurden eine supragingivale Reinigung sowie eine Mundhygieneunterweisung durchgeführt. Zudem wurde eine Spülung mit Chlorhexidin-Lösung 0,12 % zweimal täglich für eine Woche empfohlen.
 
 Procedere:
-In zwei Wochen ist die Erhebung eines vollständigen Parodontalbefundes geplant, im Anschluss eine antiinfektiöse Therapie. Dem Patienten wurde eine Raucherentwöhnung empfohlen.
+In zwei Wochen ist die Erhebung eines Parodontalbefundes geplant, im Anschluss eine antiinfektiöse Therapie. Dem Patienten wurde ein Rauchverzicht empfohlen.
+
+Mit freundlichen kollegialen Grüßen`,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Läsion an der Zunge – Thüringen
+// ---------------------------------------------------------------------------
+export const laesionZunge: CaseInput = {
+  id: "arztbrief-laesion-zunge",
+  version: 1,
+  stationType: "arztbrief",
+  title: "Weiße Läsion am Zungenrand",
+  untertitel: "Prüfungsfall · Herr Wagner · thüringisch",
+  durationSeconds: 22 * 60,
+  sheet: {
+    kurzbeschreibung: KURZ,
+    gespraechssituation: situation("einen Patienten"),
+    gespraechspartner: "Herr Wagner",
+    abschnitte: massnahmen("Herr Wagner", "Name des Patienten", {
+      extraoral: "unauffällig, Lymphknoten nicht tastbar",
+      intraoral: "Zungenrand links: weißliche, raue, verdickte Läsion 15 x 10 mm, nicht abwischbar, leicht blutend",
+      therapie: ["Fotodokumentation", "Überweisung in die MKG-Chirurgie zur Probeexzision"],
+      procedere: "zeitnahe histologische Abklärung, Rauch- und Alkoholverzicht empfohlen",
+    }),
+    aufgabentext: AUFGABE,
+  },
+  rubric: {
+    checklist: [
+      FORM,
+      { id: "daten", label: "Name und Alter (Herr Wagner, 58 Jahre)", weight: 1 },
+      { id: "anlass", label: "seit ca. 2 Jahren weiße, raue Stelle am seitlichen Zungenrand", weight: 2 },
+      { id: "verlauf", label: "anfangs klein und lange unverändert; seit ca. 2 Monaten Gefühl der Vergrößerung und Verdickung", weight: 2 },
+      { id: "begleit", label: "keine Schmerzen, aber gelegentliche Blutung; keine Probleme beim Essen, Sprechen oder Schlucken; keine Behandlung", weight: 2 },
+      { id: "vorgeschichte", label: "seit mehreren Jahren nicht beim Zahnarzt", weight: 1 },
+      { id: "vorerkrankung", label: "arterielle Hypertonie mit Amlodipin 5 mg (1-0-0)", weight: 2 },
+      { id: "allergie", label: "keine Allergien bekannt", weight: 1 },
+      { id: "noxen", label: "Rauchen seit dem 20. Lebensjahr, eine Packung täglich; abends meist ein Glas Schnaps", weight: 2 },
+      { id: "befunde", label: "Befunde: extraoral unauffällig, Läsion am linken Zungenrand mit Beschreibung (weißlich, nicht abwischbar, rau, verdickt, ca. 15 x 10 mm, blutend)", weight: 2 },
+      { id: "therapie", label: "Therapie: Fotodokumentation, Überweisung zur Probeexzision", weight: 2 },
+      { id: "procedere", label: "Procedere: histologische Abklärung, Rauch- und Alkoholverzicht", weight: 1 },
+      FACHSPRACHE,
+      KONJUNKTIV,
+    ],
+    fachbegriffe: [],
+  },
+  vocabulary: [],
+  beispiele: [],
+  arztbrief: {
+    audioSrc: "/audio/arztbrief-laesion-zunge.mp3",
+    sprecher: { Zahnarzt: "Leda", Patient: "Algenib" },
+    sprechweise: {
+      Zahnarzt: "Zahnärztin um die vierzig, freundlich, aufmerksam und sachlich, zügiges Tempo, nicht übertrieben deutlich",
+      Patient:
+        "Mann Ende fünfzig aus Thüringen mit hörbarem thüringischem Dialekt (weiche Konsonanten, „nu“, „nee“, „e bissel“, „ni“), tiefe, raue Raucherstimme; wortkarg, spielt das Problem herunter, ist aber insgeheim besorgt; spricht schnell und brummelnd",
+    },
+    dialog: [
+      { sprecher: "Zahnarzt", text: "Guten Tag, Herr Wagner. Was führt Sie zu uns?" },
+      { sprecher: "Patient", text: "Tach. Nu, meine Frau hat mich geschickt, wenn ich ehrlich bin. Ich hab da so 'ne weiße Stelle an der Zunge. Hier, an der Seite, links.", stil: "brummig, etwas widerwillig" },
+      { sprecher: "Zahnarzt", text: "Okay. Seit wann haben Sie die?" },
+      { sprecher: "Patient", text: "Ach, schon lange. Zwei Jahre ungefähr. Die is so weiß und so rau, wenn ich mit der Zunge an die Zähne komm." },
+      { sprecher: "Zahnarzt", text: "Haben Sie sich die Stelle mal selbst angeschaut?" },
+      { sprecher: "Patient", text: "Meine Frau hat mal mit der Taschenlampe geguckt. Die hat gesagt, das sieht ni gut aus." },
+      { sprecher: "Zahnarzt", text: "Hat sie sich in der Zeit verändert?" },
+      { sprecher: "Patient", text: "Am Anfang war die ganz klein. Und lange is da ooch nischt passiert. Aber seit zwei Monaten oder so, da hab ich das Gefühl, die wird größer. Und dicker irgendwie." },
+      { sprecher: "Zahnarzt", text: "Mhm. Haben Sie Schmerzen an der Stelle?" },
+      { sprecher: "Patient", text: "Nee, wehtun tut's ni. Aber manchmal blutet's e bissel. Beim Zähneputzen oder wenn ich was Hartes ess." },
+      { sprecher: "Zahnarzt", text: "Wie oft kommt das vor?" },
+      { sprecher: "Patient", text: "Na, so einmal die Woche vielleicht. Nur e bissel." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Probleme beim Essen, Sprechen oder Schlucken?" },
+      { sprecher: "Patient", text: "Nee, gar ni. Essen geht, reden geht, schlucken ooch." },
+      { sprecher: "Zahnarzt", text: "Haben Sie schon etwas dagegen gemacht?" },
+      { sprecher: "Patient", text: "Nee, nischt. Ich dacht, das geht von alleene weg." },
+      { sprecher: "Zahnarzt", text: "Hat sich die Farbe verändert, ist es irgendwo rot geworden?" },
+      { sprecher: "Patient", text: "Ich gloob, am Rand is es e bissel rötlich. Aber da bin ich ni sicher." },
+      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Puh … das is Jahre her. Mehrere Jahre. Ich bin ni so der Zahnarzt-Typ.", stil: "etwas verlegen" },
+      { sprecher: "Zahnarzt", text: "Okay. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Bluthochdruck. Da nehm ich Amlodipin, fünf Milligramm." },
+      { sprecher: "Zahnarzt", text: "Einmal am Tag?" },
+      { sprecher: "Patient", text: "Nu, früh eene." },
+      { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
+      { sprecher: "Patient", text: "Nee." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Ni dass ich wüsste." },
+      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
+      { sprecher: "Patient", text: "Nu ja. Seit ich zwanzig bin. Eine Schachtel am Tag.", stil: "knapp" },
+      { sprecher: "Zahnarzt", text: "Haben Sie mal versucht aufzuhören?" },
+      { sprecher: "Patient", text: "Zweimal. Hat ni geklappt. Auf Arbeit rauchen alle." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Abends meistens e Gläschen Schnaps. Zum Runterkommen, nach der Arbeit." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Herr Wagner?" },
+      { sprecher: "Patient", text: "Achtundfünfzig." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir die Stelle jetzt genau an." },
+      { sprecher: "Patient", text: "Is doch nischt Schlimmes, oder?", stil: "plötzlich unsicher, leiser" },
+      { sprecher: "Zahnarzt", text: "Das schauen wir uns jetzt in Ruhe an, und dann besprechen wir alles zusammen." },
+    ],
+    musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
+
+wir berichten über unseren gemeinsamen Patienten Herrn Wagner, 58 Jahre alt, der sich aufgrund einer Veränderung der Zungenschleimhaut in unserer Praxis vorstellte.
+
+Der Patient berichtete, seit etwa zwei Jahren eine weiße, raue Stelle am seitlichen Zungenrand links zu bemerken. Diese sei anfangs klein gewesen und lange unverändert geblieben. Seit etwa zwei Monaten habe er jedoch das Gefühl, dass die Stelle größer und dicker werde. Schmerzen bestünden nicht, etwa einmal pro Woche komme es jedoch zu einer leichten Blutung. Beschwerden beim Essen, Sprechen oder Schlucken wurden verneint. Eine Behandlung sei bisher nicht erfolgt. Der Patient sei seit mehreren Jahren nicht beim Zahnarzt gewesen.
+
+Vorerkrankungen:
+Es bestehe eine arterielle Hypertonie, die mit Amlodipin 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit seinem 20. Lebensjahr eine Packung Zigaretten täglich; zwei Rauchstoppversuche seien erfolglos geblieben. Abends trinke er meist ein Glas Schnaps.
+
+Klinische Untersuchung:
+Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich am linken Zungenrand eine weißliche, nicht abwischbare, raue und verdickte Läsion von ca. 15 x 10 mm, die bei Berührung leicht blutete.
+
+Therapie:
+Der Befund wurde fotodokumentiert. Der Patient wurde zur Probeexzision in die Mund-, Kiefer- und Gesichtschirurgie überwiesen.
+
+Procedere:
+Eine zeitnahe histologische Abklärung ist erforderlich. Dem Patienten wurde ein Rauch- und Alkoholverzicht dringend empfohlen.
+
+Mit freundlichen kollegialen Grüßen`,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Läsion an der Wange – Hamburg
+// ---------------------------------------------------------------------------
+export const laesionWange: CaseInput = {
+  id: "arztbrief-laesion-wange",
+  version: 1,
+  stationType: "arztbrief",
+  title: "Weiße Läsion an der Wangenschleimhaut",
+  untertitel: "Prüfungsfall · Frau Schulz · hamburgisch",
+  durationSeconds: 22 * 60,
+  sheet: {
+    kurzbeschreibung: KURZ,
+    gespraechssituation: situation("eine Patientin"),
+    gespraechspartner: "Frau Schulz",
+    abschnitte: massnahmen("Frau Schulz", "Name der Patientin", {
+      extraoral: "unauffällig, Lymphknoten nicht tastbar",
+      intraoral: "Wangenschleimhaut rechts: weißliche, raue Läsion 10 x 8 mm, nicht abwischbar, nicht druckdolent, keine Ulzeration",
+      therapie: ["Fotodokumentation", "Bürstenbiopsie"],
+      procedere: "Kontrolle mit Befundbesprechung in 2 Wochen, Rauchverzicht empfohlen",
+    }),
+    aufgabentext: AUFGABE,
+  },
+  rubric: {
+    checklist: [
+      FORM,
+      { id: "daten", label: "Name und Alter (Frau Schulz, 53 Jahre)", weight: 1 },
+      { id: "anlass", label: "seit 4 Wochen weiße, raue Stelle an der rechten Wange", weight: 2 },
+      { id: "verlauf", label: "Größe unverändert, aber auffällige Veränderung der Wangenschleimhaut", weight: 1 },
+      { id: "negativ", label: "keine Schmerzen, keine Probleme beim Sprechen oder Schlucken, keine Gewichtsabnahme, kein Fieber", weight: 2 },
+      { id: "vorgeschichte", label: "Kontrolle vor einem Jahr, unauffällig", weight: 1 },
+      { id: "vorerkrankung", label: "Diabetes mellitus Typ 2, gut eingestellt, mit Metformin 1000 mg (1-0-1)", weight: 2 },
+      { id: "allergie", label: "Penicillinallergie (Hautausschlag)", weight: 2 },
+      { id: "noxen", label: "seit ca. 35 Jahren ca. 10 Zigaretten täglich; am Wochenende Bier", weight: 1 },
+      { id: "befunde", label: "Befunde: extraoral unauffällig, Läsion Wangenschleimhaut rechts mit Beschreibung (weißlich, nicht abwischbar, rau, ca. 10 x 8 mm)", weight: 2 },
+      { id: "therapie", label: "Therapie: Fotodokumentation, Bürstenbiopsie", weight: 2 },
+      { id: "procedere", label: "Procedere: Kontrolle in 2 Wochen, Rauchverzicht", weight: 1 },
+      FACHSPRACHE,
+      KONJUNKTIV,
+    ],
+    fachbegriffe: [],
+  },
+  vocabulary: [],
+  beispiele: [],
+  arztbrief: {
+    audioSrc: "/audio/arztbrief-laesion-wange.mp3",
+    sprecher: { Zahnarzt: "Umbriel", Patient: "Pulcherrima" },
+    sprechweise: {
+      Zahnarzt: "Zahnarzt Mitte vierzig, ruhig, freundlich und sachlich, zügiges Tempo, nicht übertrieben deutlich",
+      Patient:
+        "Frau Anfang fünfzig aus Hamburg mit deutlicher hamburgischer Färbung (spitzes „s-tein“, „moin“, „nö“, „büschen“, „ne?“, „schnacken“), direkt und pragmatisch, ein bisschen nervös; Raucherstimme, redet schnell",
+    },
+    dialog: [
+      { sprecher: "Zahnarzt", text: "Moin, Frau Schulz. Setzen Sie sich. Was kann ich für Sie tun?" },
+      { sprecher: "Patient", text: "Moin. Also, ich hab da so 'ne weiße Stelle in der Wange. Rechts, innen. Und die is so rau, wenn ich mit der Zunge drübergeh.", stil: "direkt, schnell" },
+      { sprecher: "Zahnarzt", text: "Seit wann haben Sie die?" },
+      { sprecher: "Patient", text: "Seit vier Wochen ungefähr. Mir ist das beim Zähneputzen aufgefallen, im Spiegel." },
+      { sprecher: "Zahnarzt", text: "Beißen Sie sich manchmal auf die Wange, oder drückt da etwas?" },
+      { sprecher: "Patient", text: "Nö, eigentlich nich. Da is auch keine scharfe Kante oder so, hab ich mit der Zunge schon gesucht." },
+      { sprecher: "Zahnarzt", text: "Ist sie in der Zeit größer geworden?" },
+      { sprecher: "Patient", text: "Nö, größer eigentlich nich. Aber das sieht irgendwie komisch aus da, so verändert. Das gefällt mir nich, ehrlich gesagt.", stil: "nervös" },
+      { sprecher: "Zahnarzt", text: "Haben Sie Schmerzen an der Stelle?" },
+      { sprecher: "Patient", text: "Nö, gar nich. Tut überhaupt nich weh." },
+      { sprecher: "Zahnarzt", text: "Brennt es beim Essen, zum Beispiel bei scharfen Sachen?" },
+      { sprecher: "Patient", text: "Nö, auch nich. Ich ess aber auch nich so scharf." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Probleme beim Sprechen oder beim Schlucken?" },
+      { sprecher: "Patient", text: "Nö. Schnacken geht, wie Sie hören. [lacht kurz] Schlucken auch." },
+      { sprecher: "Zahnarzt", text: "Haben Sie in letzter Zeit ungewollt abgenommen? Oder hatten Sie Fieber?" },
+      { sprecher: "Patient", text: "Nö, leider nich abgenommen. [lacht kurz] Und Fieber hatte ich auch nich." },
+      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor 'nem Jahr. Da war alles gut, da war auch nix an der Wange." },
+      { sprecher: "Zahnarzt", text: "Okay. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Zucker. Typ zwei. Da nehm ich Metformin, tausend Milligramm, morgens und abends." },
+      { sprecher: "Zahnarzt", text: "Und wie ist Ihr Zucker eingestellt?" },
+      { sprecher: "Patient", text: "Ganz gut, sagt meine Hausärztin. Ich geh alle drei Monate zur Kontrolle." },
+      { sprecher: "Zahnarzt", text: "Noch andere Medikamente?" },
+      { sprecher: "Patient", text: "Nö, nur das." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Penicillin. Das vertrag ich nich." },
+      { sprecher: "Zahnarzt", text: "Was passiert dann?" },
+      { sprecher: "Patient", text: "Ausschlag. Am ganzen Körper, das war echt nich schön." },
+      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
+      { sprecher: "Patient", text: "Ja … seit fünfunddreißig Jahren schon. So zehn Zigaretten am Tag, ungefähr.", stil: "etwas schuldbewusst" },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Am Wochenende 'n Bier, mal zwei. In der Woche eigentlich nich." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Frau Schulz?" },
+      { sprecher: "Patient", text: "Dreiundfünfzig." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir die Stelle jetzt genau an." },
+      { sprecher: "Patient", text: "Na, denn man tau. Hoffentlich is das nix Schlimmes." },
+      { sprecher: "Zahnarzt", text: "Das klären wir jetzt in Ruhe ab, Frau Schulz. Gut, dass Sie so früh gekommen sind." },
+      { sprecher: "Patient", text: "Na ja, meine Tochter hat gedrängelt. Die is da sehr hinterher." },
+    ],
+    musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
+
+wir berichten über unsere gemeinsame Patientin Frau Schulz, 53 Jahre alt, die sich aufgrund einer Veränderung der Wangenschleimhaut in unserer Praxis vorstellte.
+
+Die Patientin berichtete, seit etwa vier Wochen eine weiße, raue Stelle an der rechten Wangeninnenseite zu bemerken. Die Größe habe sich bisher nicht verändert, die Stelle sehe jedoch auffällig verändert aus. Eine mechanische Reizung, etwa durch Wangenbeißen oder scharfe Kanten, sei ihr nicht bekannt. Schmerzen oder Brennen bestünden nicht. Beschwerden beim Sprechen oder Schlucken, eine Gewichtsabnahme sowie Fieber wurden verneint. Bei der letzten Kontrolluntersuchung vor einem Jahr sei der Befund unauffällig gewesen.
+
+Vorerkrankungen:
+Es bestehe ein gut eingestellter Diabetes mellitus Typ 2, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen generalisierten Hautausschlag äußere. Die Patientin rauche seit etwa 35 Jahren ca. zehn Zigaretten täglich und trinke am Wochenende Bier.
+
+Klinische Untersuchung:
+Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich an der rechten Wangenschleimhaut eine weißliche, nicht abwischbare, raue Läsion von ca. 10 x 8 mm, die nicht druckdolent war und keine Ulzeration aufwies.
+
+Therapie:
+Der Befund wurde fotodokumentiert, und es wurde eine Bürstenbiopsie entnommen.
+
+Procedere:
+Eine Kontrolle mit Besprechung des Befundes ist in zwei Wochen geplant. Der Patientin wurde ein Rauchverzicht empfohlen.
+
+Mit freundlichen kollegialen Grüßen`,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Furkationsbefall 36 – Saarland
+// ---------------------------------------------------------------------------
+export const furkation36: CaseInput = {
+  id: "arztbrief-furkation-36",
+  version: 1,
+  stationType: "arztbrief",
+  title: "Furkationsbefall und Zahnlockerung 36",
+  untertitel: "Prüfungsfall · Frau Lange · saarländisch",
+  durationSeconds: 22 * 60,
+  sheet: {
+    kurzbeschreibung: KURZ,
+    gespraechssituation: situation("eine Patientin"),
+    gespraechspartner: "Frau Lange",
+    abschnitte: massnahmen("Frau Lange", "Name der Patientin", {
+      extraoral: "unauffällig",
+      intraoral: "36: elongiert, Lockerung Grad III, Furkationsbefall Grad III, Sondierungstiefen bis 8 mm, Blutung auf Sondierung",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["Knochenabbau im Furkationsbereich 36 bis ins apikale Drittel"] },
+      therapie: ["Extraktion 36 in Lokalanästhesie", "Wundversorgung mit Naht"],
+      procedere: "Nahtentfernung nach 10 Tagen, danach systematische Parodontitistherapie",
+    }),
+    aufgabentext: AUFGABE,
+  },
+  rubric: {
+    checklist: [
+      FORM,
+      { id: "daten", label: "Name und Alter (Frau Lange, 46 Jahre)", weight: 1 },
+      { id: "anlass", label: "Gefühl, dass ein Zahn im linken Unterkiefer länger geworden sei; stark gelockert, zunehmend", weight: 2 },
+      { id: "schmerz", label: "seit ca. 3 Monaten Schmerzen beim Aufbeißen und Kauen, in Ruhe beschwerdefrei", weight: 2 },
+      { id: "vorgeschichte", label: "seit längerer Zeit nicht beim Zahnarzt", weight: 1 },
+      { id: "vorerkrankung", label: "Diabetes mellitus Typ 1 seit der Kindheit, Insulin, gut eingestellt", weight: 2 },
+      { id: "allergie", label: "Katzenhaarallergie", weight: 2 },
+      { id: "noxen", label: "ca. 4 Zigaretten täglich (Rauchstopp-Versuch), kein Alkohol", weight: 1 },
+      { id: "befunde", label: "Befunde: Elongation, Lockerung III, ST bis 8 mm, BOP, Furkation III; Röntgen: Knochenabbau bis apikal", weight: 2 },
+      { id: "therapie", label: "Therapie: Extraktion 36, Naht", weight: 2 },
+      { id: "procedere", label: "Procedere: Nahtentfernung nach 10 Tagen, systematische PA-Therapie", weight: 1 },
+      FACHSPRACHE,
+      KONJUNKTIV,
+    ],
+    fachbegriffe: [],
+  },
+  vocabulary: [],
+  beispiele: [],
+  arztbrief: {
+    audioSrc: "/audio/arztbrief-furkation-36.mp3",
+    sprecher: { Zahnarzt: "Fenrir", Patient: "Laomedeia" },
+    sprechweise: {
+      Zahnarzt: "Zahnarzt Anfang vierzig, freundlich, energisch und zügig, schnelles Praxistempo, nicht übertrieben deutlich",
+      Patient:
+        "Frau Mitte vierzig aus dem Saarland mit deutlichem saarländischem Dialekt („ei jo“, „gell“, „e bissje“, „net“, „isch“, „hann“ statt „habe“), freundlich und gesprächig, leicht verunsichert; redet schnell mit Singsang, Endungen verschluckt",
+    },
+    dialog: [
+      { sprecher: "Zahnarzt", text: "Guten Tag, Frau Lange. Was führt Sie zu uns?" },
+      { sprecher: "Patient", text: "Ei, gude. Also, isch hann do unne links so en Backezahn, gell, der fühlt sich an, als wär der länger worre. Komisch, oder?", stil: "freundlich, etwas verunsichert, schnell" },
+      { sprecher: "Zahnarzt", text: "Nicht komisch, das kommt vor. Welcher Zahn ist es genau?" },
+      { sprecher: "Patient", text: "Der do, unne links. Der Sechser, hat mei Mann gemeint." },
+      { sprecher: "Zahnarzt", text: "Ist der Zahn auch locker?" },
+      { sprecher: "Patient", text: "Ei jo, und wie! Der wackelt richtisch. Und des is mit der Zeit immer schlimmer worre." },
+      { sprecher: "Zahnarzt", text: "Seit wann merken Sie das?" },
+      { sprecher: "Patient", text: "Des weeß isch gar net genau. Erscht e bissje, und dann immer mehr, über Monate." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Schmerzen?" },
+      { sprecher: "Patient", text: "Wenn isch druffbeiß oder kau, ja. Des geht jetzt so seit drei Monat ungefähr. Wenn isch nix mach, tut's net weh." },
+      { sprecher: "Zahnarzt", text: "Mhm. Haben Sie schon etwas dagegen genommen?" },
+      { sprecher: "Patient", text: "Naa, isch kau halt uff der anner Seit. [lacht kurz] Geht ja aach." },
+      { sprecher: "Zahnarzt", text: "Wackeln andere Zähne auch?" },
+      { sprecher: "Patient", text: "Naa, nur der eine. Die annere sin fescht, glaab isch." },
+      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Oh … des is schon e bissje länger her. Isch hann des immer weider rausgeschob.", stil: "verlegen" },
+      { sprecher: "Zahnarzt", text: "Gut, dass Sie jetzt da sind. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Ei jo, isch hann Diabetes, Typ eins. Schon seit isch e Kind war." },
+      { sprecher: "Zahnarzt", text: "Wie wird der behandelt?" },
+      { sprecher: "Patient", text: "Mit Insulin. Isch spritz, des is für misch ganz normal." },
+      { sprecher: "Zahnarzt", text: "Und wie ist Ihr Zucker eingestellt?" },
+      { sprecher: "Patient", text: "Meischtens gut. Mei Diabetologin is zufrieden, aach mit dem Langzeitwert." },
+      { sprecher: "Zahnarzt", text: "Nehmen Sie noch andere Medikamente?" },
+      { sprecher: "Patient", text: "Naa, nur des Insulin." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Katzehaar. Do fängt die Nas sofort an zu laafe." },
+      { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
+      { sprecher: "Patient", text: "Ja, leider … so vier am Dah. Isch versuch grad uffzuhöre, ehrlisch.", stil: "etwas schuldbewusst" },
+      { sprecher: "Zahnarzt", text: "Das ist gut, dabei unterstützen wir Sie gern. Und Alkohol?" },
+      { sprecher: "Patient", text: "Naa, gar net. Kein Tropfe. Wege dem Zucker, do pass isch uff." },
+      { sprecher: "Zahnarzt", text: "Und wie alt sind Sie, Frau Lange?" },
+      { sprecher: "Patient", text: "Sechsunvierzisch." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir den Zahn jetzt genau an, und wir machen ein Röntgenbild." },
+      { sprecher: "Patient", text: "Ei jo. Isch hoff, Sie könne den noch rette." },
+      { sprecher: "Zahnarzt", text: "Das schauen wir uns jetzt gemeinsam an." },
+      { sprecher: "Patient", text: "Ei jo, merci. Isch bin jo froh, dass isch endlisch hier bin." },
+      { sprecher: "Zahnarzt", text: "Das ist gut so. Dann legen Sie sich mal bequem hin." },
+    ],
+    musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
+
+wir berichten über unsere gemeinsame Patientin Frau Lange, 46 Jahre alt, die sich aufgrund einer Lockerung eines Zahns im linken Unterkiefer in unserer Praxis vorstellte.
+
+Die Patientin berichtete, sie habe das Gefühl, dass der Zahn 36 länger geworden sei. Der Zahn sei stark gelockert; die Lockerung habe über Monate zugenommen. Weitere gelockerte Zähne seien ihr nicht aufgefallen. Seit etwa drei Monaten bestünden Schmerzen beim Aufbeißen und Kauen, in Ruhe sei sie beschwerdefrei. Die Patientin sei seit längerer Zeit nicht mehr beim Zahnarzt gewesen.
+
+Vorerkrankungen:
+Es bestehe seit der Kindheit ein gut eingestellter Diabetes mellitus Typ 1, der mit Insulin behandelt werde. Weitere Medikamente nehme die Patientin nicht ein. Es bestehe eine Katzenhaarallergie. Die Patientin rauche etwa vier Zigaretten täglich und versuche, das Rauchen aufzugeben; Alkohol trinke sie nicht.
+
+Klinische Untersuchung:
+Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich ein elongierter Zahn 36 mit einem Lockerungsgrad III, Sondierungstiefen bis 8 mm und positiver Blutung auf Sondierung. Zudem lag ein Furkationsbefall Grad III vor.
+
+Röntgenbefund (Einzelzahnaufnahme):
+Röntgenologisch zeigte sich ein ausgeprägter Knochenabbau im Furkationsbereich des Zahns 36, der bis ins apikale Drittel reichte.
+
+Therapie:
+Der nicht erhaltungswürdige Zahn 36 wurde in Lokalanästhesie extrahiert und die Wunde mit einer Naht versorgt.
+
+Procedere:
+Die Nahtentfernung ist nach zehn Tagen geplant. Anschließend ist eine systematische Parodontitistherapie vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
   },
@@ -1284,7 +1604,11 @@ export const ARZTBRIEF_PRUEFUNG = [
   frontzahntrauma21,
   frontzahntrauma11,
   parodontitis,
-  alveolitis46,
-  lockerung36Apixaban,
   parodontitis26,
+  alveolitis46,
+  alveolitis16,
+  zahnfraktur37,
+  laesionZunge,
+  laesionWange,
+  furkation36,
 ];
