@@ -70,7 +70,7 @@ export const alveolitis38: CaseInput = {
     sprechweise: {
       Zahnarzt: "Zahnärztin im Notdienst am Abend, ruhig und freundlich, etwas müde, zügig und routiniert, nicht übertrieben deutlich",
       Patient:
-        "Mann Anfang vierzig aus dem Münsterland, in Deutschland aufgewachsen, mit westfälischer Färbung (langes „Ja-a“, „nä“, „wat“, „dat“, „getz“), übermüdet und gequält von den Schmerzen; spricht mit wenig Mundöffnung, gepresst, schnell und etwas undeutlich",
+        "Mann Anfang vierzig aus dem Münsterland, in Deutschland aufgewachsen, mit SEHR DEUTLICHER westfälischer Färbung, auf keinen Fall Hochdeutsch; „dat“, „wat“, „getz“ und „nä“ genau so aussprechen (langes „Ja-a“, „nä“, „wat“, „dat“, „getz“), übermüdet und gequält von den Schmerzen; spricht mit wenig Mundöffnung, gepresst, schnell und etwas undeutlich",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Guten Abend, ich bin die diensthabende Zahnärztin. Setzen Sie sich bitte. Wie ist Ihr Name?" },

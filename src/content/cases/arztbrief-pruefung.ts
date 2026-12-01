@@ -140,7 +140,7 @@ export const schwellungUkRechts: CaseInput = {
     sprechweise: {
       Zahnarzt: "Zahnärztin um die vierzig aus dem Ruhrgebiet, freundlich und direkt, schnelles Praxistempo, sagt „mhm“ und „okay“, spricht locker und nicht übertrieben deutlich",
       Patient:
-        "Mann Anfang sechzig aus dem Ruhrgebiet mit deutlichem Ruhrpott-Dialekt („dat“, „wat“, „nich“, „ne?“), bodenständig und trocken; die rechte Wange ist dick, deshalb spricht er gedämpft, mit wenig Mundöffnung und ziemlich undeutlich; redet zügig und verschluckt Endungen",
+        "Mann Anfang sechzig aus dem Ruhrgebiet (Gelsenkirchen) mit SEHR STARKEM, breitem Ruhrpott-Dialekt wie ein alter Bergmann, auf keinen Fall Hochdeutsch („dat“, „wat“, „nich“, „ne?“), bodenständig und trocken; die rechte Wange ist dick, deshalb spricht er gedämpft, mit wenig Mundöffnung und ziemlich undeutlich; redet zügig und verschluckt Endungen",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Guten Tag, Herr Kowalski, kommen Se rein, setzen Se sich. Oh, die Wange sieht ja richtig dick aus. Was is denn passiert?" },
@@ -396,7 +396,7 @@ export const schwellung16: CaseInput = {
       { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
       { sprecher: "Patient", text: "Noi, Allergien hab ich keine." },
       { sprecher: "Zahnarzt", text: "Rauchen Sie?" },
-      { sprecher: "Patient", text: "Ab und zu a Zigarre. Mit meinem Mann, auf der Terrass. [lacht kurz] Aber wirklich nur ab und zu." },
+      { sprecher: "Patient", text: "Ab und zu a Zigarre. Also koi Zigarett, gell, a richtige Zigarre. Mit meinem Mann, auf der Terrass. [lacht kurz] Aber wirklich nur ab und zu." },
       { sprecher: "Zahnarzt", text: "Und Alkohol?" },
       { sprecher: "Patient", text: "Seit der Tumorbehandlung gar nimmer. Keinen Tropfen." },
       { sprecher: "Zahnarzt", text: "Gut. Und darf ich fragen, wie alt Sie sind?" },
@@ -480,7 +480,7 @@ export const frontzahntrauma21: CaseInput = {
     sprechweise: {
       Zahnarzt: "Zahnärztin Anfang vierzig, freundlich, ruhig und routiniert, zügiges Tempo, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte vierzig aus Berlin mit deutlicher Berliner Schnauze („ick“, „wat“, „nee“, „nüscht“, „jut“, g als j), locker, schlagfertig und etwas peinlich berührt; die Oberlippe ist geschwollen, deshalb klingen „f“, „w“ und „s“ verwaschen; redet schnell",
+        "Mann Mitte vierzig, waschechter Berliner aus Neukölln, mit SEHR STARKER, breiter Berliner Schnauze, auf keinen Fall Hochdeutsch; jedes geschriebene „j“ statt „g“ hörbar aussprechen („ick“, „wat“, „nee“, „nüscht“, „jut“, g als j), locker, schlagfertig und etwas peinlich berührt; die Oberlippe ist geschwollen, deshalb klingen „f“, „w“ und „s“ verwaschen; redet schnell",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Hallo, Herr Krause. Kommen Sie rein. Was ist denn passiert?" },
@@ -714,7 +714,7 @@ export const parodontitis: CaseInput = {
     sprechweise: {
       Zahnarzt: "Zahnärztin Ende zwanzig, freundlich und zugewandt, schnelles Tempo, sagt öfter „okay“, nicht übertrieben deutlich",
       Patient:
-        "Mann Mitte vierzig aus Hessen mit deutlichem hessischem Dialekt („ei jo“, „des“, „net“, „e bissi“, „isch“ statt „ich“), Handwerker, etwas brummig und beschämt wegen der Zähne; nuschelt, verschluckt Endungen, redet schnell",
+        "Mann Mitte vierzig aus Offenbach mit SEHR STARKEM, breitem hessischem Dialekt wie ein Frankfurter Handwerker, auf keinen Fall Hochdeutsch; „isch“ immer mit weichem sch („ei jo“, „des“, „net“, „e bissi“, „isch“ statt „ich“), Handwerker, etwas brummig und beschämt wegen der Zähne; nuschelt, verschluckt Endungen, redet schnell",
     },
     dialog: [
       { sprecher: "Zahnarzt", text: "Hallo, Herr Richter. Was führt Sie zu uns?" },
@@ -1424,7 +1424,7 @@ export const laesionWange: CaseInput = {
       { sprecher: "Zahnarzt", text: "Moin, Frau Schulz. Setzen Sie sich. Was kann ich für Sie tun?" },
       { sprecher: "Patient", text: "Moin. Also, ich hab da so 'ne weiße Stelle in der Wange. Rechts, innen. Und die is so rau, wenn ich mit der Zunge drübergeh.", stil: "direkt, schnell" },
       { sprecher: "Zahnarzt", text: "Seit wann haben Sie die?" },
-      { sprecher: "Patient", text: "Seit vier Wochen ungefähr. Mir ist das beim Zähneputzen aufgefallen, im Spiegel." },
+      { sprecher: "Patient", text: "Seit vier Wochen ungefähr. Mir ist das beim Zähneputzen aufgefallen, im Spiegel. Erst dacht ich, das is 'n Essensrest, aber das ging nich weg, auch nich mit Spülen." },
       { sprecher: "Zahnarzt", text: "Beißen Sie sich manchmal auf die Wange, oder drückt da etwas?" },
       { sprecher: "Patient", text: "Nö, eigentlich nich. Da is auch keine scharfe Kante oder so, hab ich mit der Zunge schon gesucht." },
       { sprecher: "Zahnarzt", text: "Ist sie in der Zeit größer geworden?" },
@@ -1458,7 +1458,7 @@ export const laesionWange: CaseInput = {
       { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir die Stelle jetzt genau an." },
       { sprecher: "Patient", text: "Na, denn man tau. Hoffentlich is das nix Schlimmes." },
       { sprecher: "Zahnarzt", text: "Das klären wir jetzt in Ruhe ab, Frau Schulz. Gut, dass Sie so früh gekommen sind." },
-      { sprecher: "Patient", text: "Na ja, meine Tochter hat gedrängelt. Die is da sehr hinterher." },
+      { sprecher: "Patient", text: "Na ja, meine Tochter hat gedrängelt. Die is da sehr hinterher. Die hat gesagt, Mama, geh da hin, sonst mach ich dir selbst 'n Termin." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
 
@@ -1541,11 +1541,11 @@ export const furkation36: CaseInput = {
       { sprecher: "Zahnarzt", text: "Ist der Zahn auch locker?" },
       { sprecher: "Patient", text: "Ei jo, und wie! Der wackelt richtisch. Und des is mit der Zeit immer schlimmer worre." },
       { sprecher: "Zahnarzt", text: "Seit wann merken Sie das?" },
-      { sprecher: "Patient", text: "Des weeß isch gar net genau. Erscht e bissje, und dann immer mehr, über Monate." },
+      { sprecher: "Patient", text: "Des weeß isch gar net genau. Erscht e bissje, und dann immer mehr, über Monate. Am Anfang hann isch gedacht, des bild isch mir nur ei." },
       { sprecher: "Zahnarzt", text: "Haben Sie Schmerzen?" },
       { sprecher: "Patient", text: "Wenn isch druffbeiß oder kau, ja. Des geht jetzt so seit drei Monat ungefähr. Wenn isch nix mach, tut's net weh." },
       { sprecher: "Zahnarzt", text: "Mhm. Haben Sie schon etwas dagegen genommen?" },
-      { sprecher: "Patient", text: "Naa, isch kau halt uff der anner Seit. [lacht kurz] Geht ja aach." },
+      { sprecher: "Patient", text: "Naa, isch kau halt uff der anner Seit. [lacht kurz] Geht ja aach. Nur beim Brot is des blöd, gell." },
       { sprecher: "Zahnarzt", text: "Wackeln andere Zähne auch?" },
       { sprecher: "Patient", text: "Naa, nur der eine. Die annere sin fescht, glaab isch." },
       { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
@@ -1569,7 +1569,7 @@ export const furkation36: CaseInput = {
       { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir den Zahn jetzt genau an, und wir machen ein Röntgenbild." },
       { sprecher: "Patient", text: "Ei jo. Isch hoff, Sie könne den noch rette." },
       { sprecher: "Zahnarzt", text: "Das schauen wir uns jetzt gemeinsam an." },
-      { sprecher: "Patient", text: "Ei jo, merci. Isch bin jo froh, dass isch endlisch hier bin." },
+      { sprecher: "Patient", text: "Ei jo, merci. Isch bin jo froh, dass isch endlisch hier bin. Mei Mann hat schon die ganz Zeit gemeckert, isch soll endlisch gehe." },
       { sprecher: "Zahnarzt", text: "Das ist gut so. Dann legen Sie sich mal bequem hin." },
     ],
     musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
