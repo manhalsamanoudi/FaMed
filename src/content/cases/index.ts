@@ -7,17 +7,24 @@ import { VORSTELLUNG_FAELLE } from "./vorstellung";
 import { VORSTELLUNG_UNTERLAGEN } from "./vorstellung-unterlagen";
 
 /**
- * Arztbrief-Fälle heißen in der App nur „Fall 1“, „Fall 2“ … – wie in der Prüfung weiß man vorher
- * nicht, worum es geht. Die beschreibenden Titel in den Falldateien dienen nur der Pflege.
+ * Anamnese- und Arztbrief-Fälle heißen in der App nur „Fall 1“, „Fall 2“ … (je Station gezählt) –
+ * wie in der Prüfung weiß man vorher nicht, worum es geht. Untertitel ist nur der Name der Person.
+ * Die beschreibenden Titel in den Falldateien dienen nur der Pflege.
  */
-function nummeriereArztbriefe(faelle: Case[]): Case[] {
-  let nr = 0;
-  return faelle.map((c) =>
-    c.stationType === "arztbrief" ? { ...c, title: `Fall ${++nr}`, untertitel: c.sheet.gespraechspartner } : c,
-  );
+const NUMMERIERT: StationType[] = ["anamnese", "arztbrief"];
+
+function nummeriere(faelle: Case[]): Case[] {
+  const zaehler = new Map<StationType, number>();
+  return faelle.map((c) => {
+    if (!NUMMERIERT.includes(c.stationType)) return c;
+    const nr = (zaehler.get(c.stationType) ?? 0) + 1;
+    zaehler.set(c.stationType, nr);
+    const name = c.sheet.gespraechspartner.replace(/\s*\([^)]*\)\s*$/, "");
+    return { ...c, title: `Fall ${nr}`, untertitel: name };
+  });
 }
 
-const ALL_CASES: Case[] = nummeriereArztbriefe(
+const ALL_CASES: Case[] = nummeriere(
   [
     ...ANAMNESE_FAELLE,
     ...AUFKLAERUNG_FAELLE,
