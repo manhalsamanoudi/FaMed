@@ -64,6 +64,7 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
 
   function gespraechStarten() {
     setEvalState({ kind: "none" });
+    setMikrofonHinweis(null);
     setPhase("gespraech");
     void conv.start();
   }
@@ -190,16 +191,23 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
             <div className="mt-5 flex flex-wrap gap-2">
               {inVorbereitung ? (
                 <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
-                  Vorbereitung beenden, Gespräch starten
+                  Vorbereitung überspringen
                 </button>
               ) : conv.status === "error" && phase === "gespraech" ? (
                 <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
                   Gespräch erneut starten
                 </button>
               ) : !isRunning && conv.status !== "connecting" ? (
-                <button type="button" onClick={stationStarten} className="btn btn-primary btn-lg">
-                  {conv.status === "idle" ? "Station starten" : "Station neu starten"}
-                </button>
+                <>
+                  <button type="button" onClick={stationStarten} className="btn btn-primary btn-lg">
+                    {conv.status === "idle" ? "Station starten" : "Station neu starten"}
+                  </button>
+                  {vorbereitungSekunden > 0 && (
+                    <button type="button" onClick={gespraechStarten} className="btn btn-secondary btn-lg">
+                      Ohne Vorbereitung starten
+                    </button>
+                  )}
+                </>
               ) : (
                 <button
                   type="button"
