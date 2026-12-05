@@ -244,6 +244,10 @@ Im Original gibt es ein gefilmtes Anamnesegespräch. Wir erzeugen stattdessen mi
 - Die Anamnese-Station verlangt eine Röntgeninterpretation. Wir brauchen **lizenzierte** OPG-, Einzelzahn- und Bissflügelaufnahmen.
 - Quellen: offene Datensätze mit CC-BY-Lizenz. Der Übungstest selbst nutzt einen veröffentlichten Panorama-Datensatz. Lizenz je Bild prüfen und Quelle angeben. Alternativ: eigene, anonymisierte Aufnahmen mit Einwilligung.
 - Je Bild hinterlegen wir einen **Referenzbefund** (z. B. „tiefe Karies 46 mit periapikaler Aufhellung“), gegen den die gesprochene Interpretation bewertet wird. Bewertet wird die *sprachliche* Beschreibung.
+- **Umgesetzt (05.12.2026):** Jeder Anamnesefall hat eine echte Aufnahme (`public/roentgen/`, Angabe im Feld `roentgen` des Falls), angezeigt im Aufgabenblatt mit Vollbild, Zoom und Quellenangabe.
+  - 9 OPGs aus dem **DENTEX-Datensatz** (Hamamci et al., MICCAI 2023, CC BY 4.0, https://doi.org/10.5281/zenodo.7812323). Ausgewählt anhand der Experten-Labels (Quadrant, Zahn, Diagnose), Befundtext nach dem tatsächlich sichtbaren Bild geschrieben. Verkleinert auf 2400 px Breite; ein Bild horizontal gespiegelt, damit der Befund auf der richtigen Seite liegt (in der Quellenangabe vermerkt).
+  - 1 Einzelzahnaufnahme (Knochenabbau) von Wikimedia Commons, Shaimaa Abdellatif, CC BY-SA 4.0.
+  - Tests prüfen Datei, Format, Größe und dass es zu jeder Aufnahme einen Befundabschnitt gibt.
 
 ---
 
@@ -373,3 +377,4 @@ Erst beim öffentlichen Start (Phase 4) entstehen Kosten: bezahlte Gemini-Stufe 
 - FaMed-Übungstest Humanmedizin (zum Vergleich): https://famed-test.de/uebungstest/
 - Gemini API Preise / Free Tier: https://aistudio.google.com/docs/pricing
 - Gemini Live API: https://aistudio.google.com/docs/live-api
+- Röntgenbilder: DENTEX (CC BY 4.0) https://doi.org/10.5281/zenodo.7812323 · Wikimedia Commons „Bone loss in periapical xray“ (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg

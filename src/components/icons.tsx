@@ -165,3 +165,38 @@ export const IconSettings = (p: IconProps) => (
     <path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5" />
   </Svg>
 );
+
+export const IconZoomIn = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+  </Svg>
+);
+
+export const IconZoomOut = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 5 5M7.5 10.5h6" />
+  </Svg>
+);
+
+export const IconDismiss = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m6 6 12 12M18 6 6 18" />
+  </Svg>
+);
+
+/** Vollbild / vergrößern */
+export const IconExpand = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5" />
+  </Svg>
+);
+
+/** In Fenster einpassen */
+export const IconFit = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
+    <path d="M8 9.5h-1.5V11M16 9.5h1.5V11M8 14.5H6.5V13M16 14.5h1.5V13" />
+  </Svg>
+);

@@ -81,6 +81,28 @@ export const sheetSchema = z.object({
 });
 export type Sheet = z.infer<typeof sheetSchema>;
 
+/**
+ * Röntgenbild mit Quellenangabe (Lizenz verlangt Namensnennung und Hinweis auf Änderungen).
+ * Ansicht wie üblich: rechte Patientenseite links im Bild.
+ */
+export const roentgenSchema = z.object({
+  /** Pfad unter public/, z. B. "/roentgen/opg-karies-25.jpg" */
+  src: z.string().regex(/^\/roentgen\/[a-z0-9-]+\.jpg$/),
+  /** z. B. "Orthopantomogramm (OPG)" oder "Einzelzahnaufnahme" */
+  art: z.string().min(1),
+  breite: z.number().int().positive(),
+  hoehe: z.number().int().positive(),
+  quelle: z.object({
+    text: z.string().min(1),
+    url: z.url(),
+    lizenz: z.string().min(1),
+    lizenzUrl: z.url(),
+    /** z. B. "verkleinert, horizontal gespiegelt" */
+    aenderungen: z.string().optional(),
+  }),
+});
+export type Roentgen = z.infer<typeof roentgenSchema>;
+
 const checklistItemSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -124,6 +146,8 @@ export const caseSchema = z.object({
   vocabulary: z.array(z.string()).max(100),
   /** Beispielformulierungen (nach der Auswertung sichtbar) */
   beispiele: z.array(z.object({ zu: z.string(), saetze: z.array(z.string().min(1)).min(1) })).default([]),
+  /** Echte Röntgenaufnahme zum Fall (Anamnese), wird im Aufgabenblatt angezeigt */
+  roentgen: roentgenSchema.optional(),
   /** Nur Arztbrief: Gespräch zum Anhören */
   arztbrief: z
     .object({
@@ -163,6 +187,7 @@ export type PublicCase = {
   sheet: Sheet;
   rolle: "patient" | "kollege" | null;
   audioSrc: string | null;
+  roentgen: Roentgen | null;
 };
 
 export function toPublicCase(c: Case): PublicCase {
@@ -175,6 +200,7 @@ export function toPublicCase(c: Case): PublicCase {
     sheet: c.sheet,
     rolle: c.actorCard?.role ?? null,
     audioSrc: c.arztbrief?.audioSrc ?? null,
+    roentgen: c.roentgen ?? null,
   };
 }
 

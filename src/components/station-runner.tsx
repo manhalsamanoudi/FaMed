@@ -79,7 +79,7 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
             <h2 id="aufgabenblatt" className="mb-4 text-[20px] font-semibold leading-7">
               Aufgabenblatt
             </h2>
-            <CaseSheet sheet={sheet} />
+            <CaseSheet sheet={sheet} roentgen={caseData.roentgen} />
           </section>
 
           {/* Gesprächspartner */}

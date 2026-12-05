@@ -120,6 +120,37 @@ describe("Gesprächsfälle", () => {
   });
 });
 
+describe("Röntgenbilder (Anamnese)", () => {
+  const anamnese = listCasesByStation("anamnese");
+
+  it("jeder Anamnesefall hat eine eigene Röntgenaufnahme", () => {
+    expect(anamnese.length).toBeGreaterThanOrEqual(10);
+    const quellen = anamnese.map((c) => c.roentgen?.src);
+    expect(quellen.every(Boolean)).toBe(true);
+    expect(new Set(quellen).size).toBe(quellen.length);
+  });
+
+  it.each(anamnese)("$id: Bilddatei existiert, ist ein JPEG und hat die angegebene Größe", async (c) => {
+    const r = c.roentgen!;
+    const file = join(process.cwd(), "public", r.src);
+    expect(existsSync(file)).toBe(true);
+    const sharp = (await import("sharp")).default;
+    const meta = await sharp(file).metadata();
+    expect(meta.format).toBe("jpeg");
+    expect([meta.width, meta.height]).toEqual([r.breite, r.hoehe]);
+    expect(statSync(file).size).toBeLessThan(500_000);
+  });
+
+  it.each(anamnese)("$id: Aufgabenblatt hat einen passenden Röntgenbefund und eine Quellenangabe", (c) => {
+    const abschnitt = c.sheet.abschnitte.find((a) => a.titel.startsWith("Röntgenaufnahme"));
+    expect(abschnitt).toBeDefined();
+    const art = c.roentgen!.art.startsWith("Orthopantomogramm") ? "Orthopantomogramm" : "Einzelzahnaufnahme";
+    expect(abschnitt!.titel).toContain(art);
+    expect(c.roentgen!.quelle.lizenz).toMatch(/^CC /);
+    expect(toPublicCase(c).roentgen).toEqual(c.roentgen);
+  });
+});
+
 describe("Arztbrief", () => {
   it.each(briefe)("$id: Audiodatei existiert und ist eine echte MP3", (c) => {
     const file = join(process.cwd(), "public", c.arztbrief!.audioSrc);
