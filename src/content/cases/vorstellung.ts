@@ -1,5 +1,5 @@
 import type { CaseInput } from "@/lib/cases/schema";
-import { AUFGABEN_VORSTELLUNG, ELF_MINUTEN, checklisteVorstellung } from "./helpers";
+import { AUFGABEN_VORSTELLUNG, GESPRAECHSZEIT, checklisteVorstellung } from "./helpers";
 
 export const KOLLEGE_ROLLE =
   "Du bist eine erfahrene Zahnärztin bzw. ein erfahrener Zahnarzt in derselben Praxis. Du kennst den Fall nicht; du kennst nur, was dir vorgestellt wird.";
@@ -24,7 +24,7 @@ export const dentitioDifficilis: CaseInput = {
   stationType: "vorstellung",
   title: "Dentitio difficilis 38 und 48",
   untertitel: "Rezidivierende Perikoronitis, geplante Extraktion",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurzbeschreibung("Herrn/Frau Dr. Lorenz"),
     gespraechssituation: "Patientenvorstellung",
@@ -175,7 +175,7 @@ export const mundAntrumVerbindung26: CaseInput = {
   stationType: "vorstellung",
   title: "Mund-Antrum-Verbindung nach Extraktion 26",
   untertitel: "Positiver Nasenblasversuch, Bisphosphonat-Therapie, Penicillinallergie",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurzbeschreibung("Herrn/Frau Dr. Brandt"),
     gespraechssituation: "Patientenvorstellung",

@@ -69,7 +69,7 @@ export function buildEvaluationPrompt(c: Case, liveTranscript: string): string {
 ${RAHMEN}
 
 ## Station
-${STATIONS[c.stationType].label} (${STATIONS[c.stationType].bereich}), Dauer ${STATIONS[c.stationType].minuten} Minuten.
+${STATIONS[c.stationType].label} (${STATIONS[c.stationType].bereich}), Dauer ${STATIONS[c.stationType].minuten} Minuten${STATIONS[c.stationType].vorbereitung > 0 ? ` (davon ${STATIONS[c.stationType].vorbereitung} Minuten Vorbereitung, ${Math.round(c.durationSeconds / 60)} Minuten Gespräch)` : ""}.
 ${STATION_FOKUS[c.stationType]}
 
 ## Aufgabenblatt des Prüflings

@@ -1,5 +1,5 @@
 import type { CaseInput } from "@/lib/cases/schema";
-import { ELF_MINUTEN, checklisteVorstellung } from "./helpers";
+import { GESPRAECHSZEIT, checklisteVorstellung } from "./helpers";
 import { KOLLEGE_ROLLE, aufgabentext, kurzbeschreibung } from "./vorstellung";
 
 // ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ function vorstellungsFall(i: VorstellungInput): CaseInput {
     stationType: "vorstellung",
     title: i.title,
     untertitel: i.untertitel,
-    durationSeconds: ELF_MINUTEN,
+    durationSeconds: GESPRAECHSZEIT,
     sheet: {
       kurzbeschreibung: kurzbeschreibung(i.anrede),
       gespraechssituation: "Patientenvorstellung",

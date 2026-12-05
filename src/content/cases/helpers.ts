@@ -5,7 +5,8 @@ type ChecklistItem = { id: string; label: string; weight: number };
 /** Standard-Punkte der Lokalanästhesie-Aufklärung (wie im Übungstest). */
 export const LA_RISIKEN = ["Schmerzen, Schwellung, Infektion", "Verletzung benachbarter Strukturen", "allergische Reaktion"];
 
-export const ELF_MINUTEN = 11 * 60;
+/** Gesprächszeit der mündlichen Stationen (11 Minuten gesamt, davon 2 Minuten Vorbereitung). */
+export const GESPRAECHSZEIT = 9 * 60;
 
 /**
  * Checkliste aus dem Aufgabentext eines Aufklärungsgesprächs:
@@ -125,7 +126,7 @@ export function aufklaerungsFall(i: AufklaerungInput): CaseInput {
     stationType: "aufklaerung",
     title: i.title,
     untertitel: i.untertitel,
-    durationSeconds: ELF_MINUTEN,
+    durationSeconds: GESPRAECHSZEIT,
     sheet: {
       kurzbeschreibung: `Sie sind Zahnarzt/-ärztin in einer Praxis. Führen Sie ein Aufklärungsgespräch vor einem ${i.kurzZusatz ?? "Eingriff"} durch. Sie sprechen mit ${i.anrede}. Sie haben für die gesamte Situation maximal 11 Minuten Zeit.`,
       gespraechssituation: i.situation,

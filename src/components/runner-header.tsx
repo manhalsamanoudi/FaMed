@@ -14,12 +14,15 @@ export function RunnerHeader({
   title,
   remainingSeconds,
   warn,
+  zeitLabel = "Verbleibende Zeit",
 }: {
   stationType: StationType;
   title: string;
   remainingSeconds: number;
   /** Restzeit rot hervorheben */
   warn: boolean;
+  /** z. B. „Vorbereitungszeit“ oder „Gesprächszeit“ */
+  zeitLabel?: string;
 }) {
   const station = STATIONS[stationType];
   return (
@@ -42,11 +45,11 @@ export function RunnerHeader({
           className={`flex items-center gap-3 rounded-[4px] border px-4 py-2 ${
             warn ? "border-danger bg-danger-soft text-danger" : "border-border bg-subtle"
           }`}
-          aria-label="Verbleibende Zeit"
+          aria-label={zeitLabel}
         >
           <IconClock className={`h-5 w-5 ${warn ? "" : "text-muted"}`} />
           <span>
-            <span className="label-caption block">Verbleibende Zeit</span>
+            <span className="label-caption block">{zeitLabel}</span>
             <span className="block font-mono text-[22px] font-semibold leading-7 tabular-nums">
               {formatTime(remainingSeconds)}
             </span>

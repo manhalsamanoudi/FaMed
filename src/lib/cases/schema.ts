@@ -14,13 +14,24 @@ export type StationType = z.infer<typeof stationTypeSchema>;
 
 export const STATIONS: Record<
   StationType,
-  { nr: number; label: string; bereich: string; minuten: number; kurz: string; worauf: string[] }
+  {
+    nr: number;
+    label: string;
+    bereich: string;
+    /** Gesamtzeit der Station */
+    minuten: number;
+    /** Davon Vorbereitungszeit (Aufgabenblatt lesen); danach startet das Gespräch automatisch */
+    vorbereitung: number;
+    kurz: string;
+    worauf: string[];
+  }
 > = {
   anamnese: {
     nr: 1,
     label: "Anamnesegespräch",
     bereich: "Zahnarzt-Patienten-Kommunikation",
     minuten: 11,
+    vorbereitung: 2,
     kurz: "Beschwerden und Vorgeschichte erheben, Verdachtsdiagnose stellen und die nächsten Schritte erklären.",
     worauf: ["Laiensprache", "Struktur", "Raum für den Patienten", "Empathie"],
   },
@@ -29,6 +40,7 @@ export const STATIONS: Record<
     label: "Aufklärungsgespräch",
     bereich: "Zahnarzt-Patienten-Kommunikation",
     minuten: 11,
+    vorbereitung: 2,
     kurz: "Ablauf, Risiken, Lokalanästhesie sowie Verhalten vor und nach dem Eingriff verständlich erklären.",
     worauf: ["Fachbegriffe übersetzen", "Verständnis rückversichern", "auf Ängste eingehen"],
   },
@@ -37,6 +49,7 @@ export const STATIONS: Record<
     label: "Patientenvorstellung",
     bereich: "Zahnarzt-Zahnarzt-Kommunikation",
     minuten: 11,
+    vorbereitung: 2,
     kurz: "Einen Fall einer erfahrenen Kollegin bzw. einem erfahrenen Kollegen vorstellen und Rückfragen beantworten.",
     worauf: ["Fachsprache", "knapp und präzise", "Zahlen und Dosierungen fehlerfrei"],
   },
@@ -45,6 +58,7 @@ export const STATIONS: Record<
     label: "Arztbrief",
     bereich: "Schriftliche Station",
     minuten: 22,
+    vorbereitung: 0,
     kurz: "Ein Anamnesegespräch anhören und daraus einen Arztbrief in ganzen Sätzen schreiben.",
     worauf: ["Konjunktiv I", "Fachsprache", "Vollständigkeit", "Orthografie"],
   },

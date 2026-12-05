@@ -5,7 +5,7 @@ import { buildEvaluationPrompt } from "@/lib/evaluation/prompt";
 import { InvalidEvaluationError, runEvaluation } from "@/lib/evaluation/run";
 import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/env";
 
-/** Bewertung kann bei 11 Minuten Audio etwas dauern; dazu ggf. Ausweichmodelle. */
+/** Bewertung kann bei 9 Minuten Audio etwas dauern; dazu ggf. Ausweichmodelle. */
 export const maxDuration = 300;
 
 const MAX_AUDIO_BYTES = 40 * 1024 * 1024;

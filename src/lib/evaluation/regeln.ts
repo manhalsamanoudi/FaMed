@@ -152,7 +152,7 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
       deckel(alle, 30, `Sie haben nur etwa ${w} Wörter gesprochen. Für eine Bewertung auf C1-Niveau reicht diese Sprachprobe nicht aus.`);
       ko = true;
     } else if (w < lockerer(250)) {
-      deckel(alle, 50, `Sie haben nur etwa ${w} Wörter gesprochen. In 11 Minuten erwarten die Bewertenden deutlich mehr eigene Redeanteile.`);
+      deckel(alle, 50, `Sie haben nur etwa ${w} Wörter gesprochen. In 9 Minuten Gesprächszeit erwarten die Bewertenden deutlich mehr eigene Redeanteile.`);
     }
   } else {
     const w = k.kennzahlen.woerter;

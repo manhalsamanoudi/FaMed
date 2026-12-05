@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { listCases, listCasesByStation } from "@/content/cases";
 import { buildEvaluationPrompt, buildLetterEvaluationPrompt, ohneRegie } from "@/lib/evaluation/prompt";
 import { buildActorInstruction } from "@/lib/live/actor-prompt";
-import { stationTypeSchema, toPublicCase } from "./schema";
+import { STATIONS, stationTypeSchema, toPublicCase } from "./schema";
 
 const cases = listCases();
 const gespraeche = cases.filter((c) => c.actorCard);
@@ -34,6 +34,14 @@ describe("Fallpool", () => {
       "Abszessinzision + Extraktion Zahn 46",
       "Weisheitszahnentfernung 38 und 48",
     ]);
+  });
+
+  it("mündliche Stationen: 11 Minuten = 2 Minuten Vorbereitung + 9 Minuten Gespräch", () => {
+    for (const typ of ["anamnese", "aufklaerung", "vorstellung"] as const) {
+      expect(STATIONS[typ]).toMatchObject({ minuten: 11, vorbereitung: 2 });
+      for (const c of listCasesByStation(typ)) expect(c.durationSeconds, c.id).toBe(9 * 60);
+    }
+    expect(STATIONS.arztbrief.vorbereitung).toBe(0);
   });
 
   it("hat eindeutige IDs", () => {

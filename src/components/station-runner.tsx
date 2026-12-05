@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { handleUnauthorized } from "@/lib/access/client-events";
-import type { PublicCase } from "@/lib/cases/schema";
+import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import { CaseSheet } from "./case-sheet";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { formatTranscript, sichtbarerText } from "@/lib/live/transcript";
 import { useLiveConversation } from "@/lib/live/use-live-conversation";
 import { EvaluationReport } from "./evaluation-report";
 import { IconHeadphones, IconMic } from "./icons";
-import { RunnerHeader } from "./runner-header";
+import { formatTime, RunnerHeader } from "./runner-header";
+
+/** Ablauf wie in der Prüfung: erst Vorbereitung (Aufgabenblatt lesen), dann automatisch das Gespräch. */
+type Phase = "bereit" | "vorbereitung" | "gespraech";
 
 const STATUS_TEXT = {
   idle: "Bereit",
@@ -30,7 +33,62 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
     | { kind: "error"; message: string }
   >({ kind: "none" });
 
+  const station = STATIONS[caseData.stationType];
+  const vorbereitungSekunden = station.vorbereitung * 60;
+  const gespraechMinuten = Math.round(caseData.durationSeconds / 60);
+  const [phase, setPhase] = useState<Phase>("bereit");
+  const [vorbereitungRest, setVorbereitungRest] = useState(vorbereitungSekunden);
+  const [mikrofonHinweis, setMikrofonHinweis] = useState<string | null>(null);
+  const vorbereitungEnde = useRef(0);
+
+  // Immer die aktuelle start-Funktion verwenden (für den automatischen Start nach der Vorbereitung)
+  const startRef = useRef(conv.start);
+  useEffect(() => {
+    startRef.current = conv.start;
+  }, [conv.start]);
+
+  // Countdown der Vorbereitungszeit; bei 0:00 beginnt das Gespräch automatisch
+  useEffect(() => {
+    if (phase !== "vorbereitung") return;
+    const id = setInterval(() => {
+      const rest = Math.max(0, Math.ceil((vorbereitungEnde.current - Date.now()) / 1000));
+      setVorbereitungRest(rest);
+      if (rest === 0) {
+        clearInterval(id);
+        setPhase("gespraech");
+        void startRef.current();
+      }
+    }, 200);
+    return () => clearInterval(id);
+  }, [phase]);
+
+  function gespraechStarten() {
+    setEvalState({ kind: "none" });
+    setPhase("gespraech");
+    void conv.start();
+  }
+
+  function stationStarten() {
+    setEvalState({ kind: "none" });
+    setMikrofonHinweis(null);
+    if (vorbereitungSekunden === 0) return gespraechStarten();
+    vorbereitungEnde.current = Date.now() + vorbereitungSekunden * 1000;
+    setVorbereitungRest(vorbereitungSekunden);
+    setPhase("vorbereitung");
+    // Mikrofonfreigabe schon jetzt einholen, damit das Gespräch danach ohne Rückfrage startet
+    navigator.mediaDevices
+      ?.getUserMedia({ audio: true })
+      .then((s) => s.getTracks().forEach((t) => t.stop()))
+      .catch(() =>
+        setMikrofonHinweis(
+          "Kein Mikrofonzugriff. Bitte erlauben Sie das Mikrofon im Browser, sonst kann das Gespräch nicht starten.",
+        ),
+      );
+  }
+
   const isRunning = conv.status === "live" || conv.status === "reconnecting";
+  const inVorbereitung = phase === "vorbereitung";
+  const zeigeVorbereitung = vorbereitungSekunden > 0 && phase !== "gespraech";
   const sheet = caseData.sheet;
   const partnerLabel = caseData.rolle === "kollege" ? "Kolleg:in" : "Patient:in";
   const partnerInitial = sheet.gespraechspartner.replace(/^(Herr|Frau|Dr\.)\s+/g, "").replace(/^[A-Z]\.\s*/, "").charAt(0);
@@ -68,8 +126,9 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
       <RunnerHeader
         stationType={caseData.stationType}
         title={caseData.title}
-        remainingSeconds={conv.remainingSeconds}
+        remainingSeconds={zeigeVorbereitung ? vorbereitungRest : conv.remainingSeconds}
         warn={isRunning && conv.remainingSeconds <= 60}
+        zeitLabel={vorbereitungSekunden === 0 ? undefined : zeigeVorbereitung ? "Vorbereitungszeit" : "Gesprächszeit"}
       />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-6">
@@ -104,7 +163,11 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
                       isRunning ? "bg-success" : conv.status === "error" ? "bg-danger" : "bg-border-strong"
                     }`}
                   />
-                  {conv.actorSpeaking ? `${partnerLabel} spricht …` : STATUS_TEXT[conv.status]}
+                  {conv.actorSpeaking
+                    ? `${partnerLabel} spricht …`
+                    : inVorbereitung
+                      ? "Vorbereitung läuft"
+                      : STATUS_TEXT[conv.status]}
                 </p>
               </div>
             </div>
@@ -123,16 +186,17 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {!isRunning && conv.status !== "connecting" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEvalState({ kind: "none" });
-                    void conv.start();
-                  }}
-                  className="btn btn-primary btn-lg"
-                >
-                  {conv.status === "idle" ? "Gespräch starten" : "Neu starten"}
+              {inVorbereitung ? (
+                <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                  Vorbereitung beenden, Gespräch starten
+                </button>
+              ) : conv.status === "error" && phase === "gespraech" ? (
+                <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                  Gespräch erneut starten
+                </button>
+              ) : !isRunning && conv.status !== "connecting" ? (
+                <button type="button" onClick={stationStarten} className="btn btn-primary btn-lg">
+                  {conv.status === "idle" ? "Station starten" : "Station neu starten"}
                 </button>
               ) : (
                 <button
@@ -151,17 +215,60 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
               )}
             </div>
 
-            {conv.status === "idle" && (
+            {phase === "bereit" && conv.status === "idle" && (
               <div className="msg msg-info mt-4 flex gap-2.5">
                 <IconHeadphones className="mt-0.5 h-5 w-5 shrink-0 text-accent-text" />
-                <p>
-                  Lesen Sie zuerst das Aufgabenblatt. Die {Math.round(caseData.durationSeconds / 60)} Minuten laufen ab
-                  Gesprächsstart. Setzen Sie Kopfhörer auf und beginnen Sie das Gespräch selbst
-                  {caseData.rolle === "kollege"
-                    ? " – z. B. „Guten Tag, Frau Dr. …, ich möchte Ihnen kurz einen Patienten vorstellen.“"
-                    : " – z. B. mit Begrüßung und Vorstellung."}
-                </p>
+                <div className="space-y-1.5">
+                  {vorbereitungSekunden > 0 ? (
+                    <>
+                      <p className="font-semibold">
+                        Ablauf wie in der Prüfung: {station.minuten} Minuten insgesamt
+                      </p>
+                      <ol className="list-decimal space-y-0.5 pl-5">
+                        <li>
+                          {station.vorbereitung} Minuten Vorbereitung: Aufgabenblatt lesen und Notizen machen
+                        </li>
+                        <li>{gespraechMinuten} Minuten Gespräch: Es beginnt danach automatisch.</li>
+                      </ol>
+                    </>
+                  ) : (
+                    <p>Die {gespraechMinuten} Minuten laufen ab Gesprächsstart.</p>
+                  )}
+                  <p>
+                    Setzen Sie Kopfhörer auf und beginnen Sie das Gespräch selbst
+                    {caseData.rolle === "kollege"
+                      ? " – z. B. „Guten Tag, Frau Dr. …, ich möchte Ihnen kurz einen Patienten vorstellen.“"
+                      : " – z. B. mit Begrüßung und Vorstellung."}
+                  </p>
+                </div>
               </div>
+            )}
+            {inVorbereitung && (
+              <div className="msg msg-info mt-4" role="status">
+                <p>
+                  <span className="font-semibold">Vorbereitungszeit.</span> Lesen Sie das Aufgabenblatt in Ruhe. Das
+                  Gespräch beginnt automatisch in{" "}
+                  <span className="font-semibold tabular-nums">{formatTime(vorbereitungRest)}</span>.
+                </p>
+                <div
+                  className="meter mt-2.5"
+                  role="progressbar"
+                  aria-label="Vorbereitungszeit"
+                  aria-valuemin={0}
+                  aria-valuemax={vorbereitungSekunden}
+                  aria-valuenow={vorbereitungSekunden - vorbereitungRest}
+                >
+                  <div
+                    className="h-full rounded-[2px] bg-accent transition-[width] duration-200 ease-linear"
+                    style={{ width: `${(100 * (vorbereitungSekunden - vorbereitungRest)) / vorbereitungSekunden}%` }}
+                  />
+                </div>
+              </div>
+            )}
+            {mikrofonHinweis && inVorbereitung && (
+              <p className="msg msg-warning mt-4" role="alert">
+                {mikrofonHinweis}
+              </p>
             )}
             {conv.error && (
               <p className="msg msg-error mt-4 text-danger" role="alert">

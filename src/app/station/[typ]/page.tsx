@@ -48,6 +48,11 @@ function StationListe({ typ }: { typ: string }) {
                 <span className="flex items-center gap-1.5">
                   <IconClock className="h-4 w-4 text-muted" />
                   <span className="font-semibold">{s.minuten} Minuten</span>
+                  {s.vorbereitung > 0 && (
+                    <span className="text-muted">
+                      ({s.vorbereitung} Min. Vorbereitung, {s.minuten - s.vorbereitung} Min. Gespräch)
+                    </span>
+                  )}
                 </span>
                 <span className="text-muted">Worauf es ankommt: {s.worauf.join(" · ")}</span>
               </p>

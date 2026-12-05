@@ -1,5 +1,5 @@
 import type { CaseInput, Roentgen } from "@/lib/cases/schema";
-import { ELF_MINUTEN, checklisteAnamnese } from "./helpers";
+import { GESPRAECHSZEIT, checklisteAnamnese } from "./helpers";
 
 const PATIENT_REGELN_ANAMNESE =
   "Du kommst als neuer Patient in die Praxis. Erzähle zuerst nur dein Hauptproblem und beantworte dann die Fragen des Zahnarztes.";
@@ -46,7 +46,7 @@ export const perikoronitis38: CaseInput = {
   stationType: "anamnese",
   title: "Schmerzen hinten unten links",
   untertitel: "Neuer Patient mit Schwellung und eingeschränkter Mundöffnung",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Lehmann"),
     gespraechssituation: "Anamnesegespräch",
@@ -136,7 +136,7 @@ export const abszess46: CaseInput = {
   stationType: "anamnese",
   title: "Dicke Wange rechts",
   untertitel: "Neue Patientin mit Schwellung und Fieber",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Petrova"),
     gespraechssituation: "Anamnesegespräch",
@@ -225,7 +225,7 @@ export const dentitio3828: CaseInput = {
   stationType: "anamnese",
   title: "Dentitio difficilis 38 und 28",
   untertitel: "Neuer Patient mit Druckschmerz hinten links",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Becker"),
     gespraechssituation: "Anamnesegespräch",
@@ -313,7 +313,7 @@ export const karies25: CaseInput = {
   stationType: "anamnese",
   title: "Karies profunda 25 (Hashimoto)",
   untertitel: "Neue Patientin mit Zahnschmerzen oben links",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Wagner"),
     gespraechssituation: "Anamnesegespräch",
@@ -404,7 +404,7 @@ export const dentitio38Elongation28: CaseInput = {
   stationType: "anamnese",
   title: "Dentitio difficilis 38, 27 fehlt, 28 elongiert",
   untertitel: "Neuer Patient mit Zahnfleischschwellung hinten links",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Krüger"),
     gespraechssituation: "Anamnesegespräch",
@@ -492,7 +492,7 @@ export const fraktur16: CaseInput = {
   stationType: "anamnese",
   title: "Sensitivität, abgebrochener Zahn 16",
   untertitel: "Neue Patientin mit abgebrochenem Backenzahn",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Schmitt"),
     gespraechssituation: "Anamnesegespräch",
@@ -579,7 +579,7 @@ export const bruxismus36: CaseInput = {
   stationType: "anamnese",
   title: "Bruxismus, insuffiziente Wurzelfüllung 36",
   untertitel: "Neuer Patient mit Kieferschmerzen am Morgen",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Weber"),
     gespraechssituation: "Anamnesegespräch",
@@ -669,7 +669,7 @@ export const apikal25: CaseInput = {
   stationType: "anamnese",
   title: "Apikale Parodontitis 25 nach Wurzelbehandlung",
   untertitel: "Neue Patientin mit Aufbissschmerz oben links",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Demir"),
     gespraechssituation: "Anamnesegespräch",
@@ -756,7 +756,7 @@ export const zahnfleischbluten: CaseInput = {
   stationType: "anamnese",
   title: "Zahnfleischbluten, Parodontitis",
   untertitel: "Neuer Patient mit Zahnfleischbluten und lockeren Zähnen",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Neumann"),
     gespraechssituation: "Anamnesegespräch",
@@ -854,7 +854,7 @@ export const uebungstest4748: CaseInput = {
   stationType: "anamnese",
   title: "Übungstest: Karies profunda 47, Dentitio difficilis 48",
   untertitel: "Neue Patientin mit Zahnschmerzen unten rechts",
-  durationSeconds: ELF_MINUTEN,
+  durationSeconds: GESPRAECHSZEIT,
   sheet: {
     kurzbeschreibung: kurz("Nowak"),
     gespraechssituation: "Anamnesegespräch",
