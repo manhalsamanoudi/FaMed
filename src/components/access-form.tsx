@@ -40,8 +40,8 @@ export function AccessForm() {
     <form onSubmit={submit} className="mt-6 space-y-4">
       {notice && (
         <p
-          className={`rounded-lg p-3 text-sm ${
-            grund === "abgemeldet" ? "bg-border/50" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+          className={`msg ${
+            grund === "abgemeldet" ? "msg-info" : "msg-warning"
           }`}
           role="status"
         >
@@ -49,7 +49,7 @@ export function AccessForm() {
         </p>
       )}
       <label className="block">
-        <span className="text-sm font-medium">Zugangscode</span>
+        <span className="font-semibold">Zugangscode</span>
         <input
           type="text"
           value={code}
@@ -59,22 +59,22 @@ export function AccessForm() {
           spellCheck={false}
           required
           placeholder="z. B. Molar-1234-Krone"
-          className="mt-1 block w-full rounded-lg border border-border bg-card px-3 py-2.5 text-base outline-none focus:border-accent"
+          className="input mt-1.5 text-base"
         />
       </label>
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <p className="msg msg-error text-danger" role="alert">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={busy || code.trim().length === 0}
-        className="w-full rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90 disabled:opacity-50"
+        className="btn btn-primary btn-lg w-full"
       >
         {busy ? "Prüfe …" : "Weiter"}
       </button>
-      <p className="text-xs text-muted">
+      <p className="label-caption">
         Ein Code gilt immer nur auf einem Gerät. Meldest du dich woanders an, wirst du hier
         abgemeldet.
       </p>

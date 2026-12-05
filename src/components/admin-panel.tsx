@@ -7,10 +7,10 @@ import { DURATION_PRESETS, formatDuration, type CodeKind } from "@/lib/access/co
 import { buildShareMessage, whatsappLink } from "@/lib/access/share";
 
 const STATUS_STYLE: Record<AdminCode["status"], { label: string; cls: string }> = {
-  neu: { label: "noch nicht benutzt", cls: "bg-border/60 text-foreground" },
-  aktiv: { label: "aktiv", cls: "bg-success/15 text-success" },
-  abgelaufen: { label: "abgelaufen", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
-  gesperrt: { label: "gesperrt", cls: "bg-danger/15 text-danger" },
+  neu: { label: "noch nicht benutzt", cls: "badge" },
+  aktiv: { label: "aktiv", cls: "badge border-transparent bg-success-soft text-success" },
+  abgelaufen: { label: "abgelaufen", cls: "badge border-transparent bg-warning-soft text-warning" },
+  gesperrt: { label: "gesperrt", cls: "badge border-transparent bg-danger-soft text-danger" },
 };
 
 type Filter = "alle" | "aktiv" | "neu" | "beendet";
@@ -107,7 +107,7 @@ export function AdminPanel() {
       />
 
       {created && (
-        <section className="rounded-xl border-2 border-accent bg-card p-5" aria-live="polite">
+        <section className="card border-l-4 border-l-accent p-5" aria-live="polite">
           <h2 className="font-semibold">Neuer Code für {created.name}</h2>
           <p className="mt-3 select-all font-mono text-2xl tracking-wide">{created.code}</p>
           <p className="mt-1 text-sm text-muted">
@@ -119,14 +119,14 @@ export function AdminPanel() {
       )}
 
       {error && (
-        <p className="rounded-lg bg-danger/10 p-3 text-sm text-danger" role="alert">
+        <p className="msg msg-error text-danger" role="alert">
           {error}
         </p>
       )}
 
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Alle Codes</h2>
+          <h2 className="text-[20px] font-semibold leading-7">Alle Codes</h2>
           <div className="flex flex-wrap gap-2 text-sm">
             {(
               [
@@ -140,14 +140,14 @@ export function AdminPanel() {
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                className={`rounded-full border px-3 py-1 ${
-                  filter === key ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card"
+                className={`btn min-h-7 px-3 py-0.5 font-normal ${
+                  filter === key ? "btn-primary font-semibold" : "btn-secondary"
                 }`}
               >
                 {label} ({counts[key]})
               </button>
             ))}
-            <button type="button" onClick={() => void load()} className="rounded-full border border-border bg-card px-3 py-1">
+            <button type="button" onClick={() => void load()} className="btn btn-subtle min-h-7 px-3 py-0.5">
               ↻ Aktualisieren
             </button>
           </div>
@@ -160,18 +160,18 @@ export function AdminPanel() {
 
         <ul className="mt-4 space-y-3">
           {visible.map((c) => (
-            <li key={c.id} className="rounded-xl border border-border bg-card p-4">
+            <li key={c.id} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">
                     {c.name}{" "}
                     {c.art === "test" && (
-                      <span className="ml-1 rounded bg-border/60 px-1.5 py-0.5 text-xs font-normal">Test</span>
+                      <span className="badge ml-1 font-normal">Test</span>
                     )}
                   </p>
                   <p className="mt-0.5 select-all font-mono text-sm">{c.code}</p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLE[c.status].cls}`}>
+                <span className={STATUS_STYLE[c.status].cls}>
                   {STATUS_STYLE[c.status].label}
                 </span>
               </div>
@@ -199,7 +199,7 @@ export function AdminPanel() {
                 <ShareButtons code={c} origin={origin} />
                 <select
                   aria-label={`Code von ${c.name} verlängern`}
-                  className="rounded-lg border border-border bg-card px-2 py-1.5"
+                  className="input w-auto"
                   value=""
                   onChange={(e) => {
                     const h = Number(e.target.value);
@@ -215,7 +215,7 @@ export function AdminPanel() {
                   <button
                     type="button"
                     onClick={() => void act(c, { aktion: "abmelden" })}
-                    className="rounded-lg border border-border px-3 py-1.5 hover:bg-border/40"
+                    className="btn btn-secondary"
                   >
                     Gerät abmelden
                   </button>
@@ -224,7 +224,7 @@ export function AdminPanel() {
                   <button
                     type="button"
                     onClick={() => void act(c, { aktion: "entsperren" })}
-                    className="rounded-lg border border-border px-3 py-1.5 hover:bg-border/40"
+                    className="btn btn-secondary"
                   >
                     Entsperren
                   </button>
@@ -232,7 +232,7 @@ export function AdminPanel() {
                   <button
                     type="button"
                     onClick={() => void act(c, { aktion: "sperren" }, `Zugang von „${c.name}“ sperren?`)}
-                    className="rounded-lg border border-border px-3 py-1.5 hover:bg-border/40"
+                    className="btn btn-secondary"
                   >
                     Sperren
                   </button>
@@ -240,7 +240,7 @@ export function AdminPanel() {
                 <button
                   type="button"
                   onClick={() => void remove(c)}
-                  className="rounded-lg border border-danger/40 px-3 py-1.5 text-danger hover:bg-danger/10"
+                  className="btn btn-danger"
                 >
                   Löschen
                 </button>
@@ -289,26 +289,26 @@ function CreateForm({ onCreated }: { onCreated: (c: AdminCode) => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-border bg-card p-5">
-      <h2 className="text-lg font-semibold">Neuen Code erstellen</h2>
+    <form onSubmit={submit} className="card p-5">
+      <h2 className="text-[20px] font-semibold leading-7">Neuen Code erstellen</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm font-medium">Name der Person</span>
+          <span className="font-semibold">Name der Person</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             maxLength={80}
             placeholder="z. B. Dr. Ahmad"
-            className="mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-accent"
+            className="input mt-1.5"
           />
         </label>
         <label className="block">
-          <span className="text-sm font-medium">Laufzeit</span>
+          <span className="font-semibold">Laufzeit</span>
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2"
+            className="input mt-1.5"
           >
             {DURATION_PRESETS.map((p, i) => (
               <option key={p.label} value={i}>
@@ -323,21 +323,21 @@ function CreateForm({ onCreated }: { onCreated: (c: AdminCode) => void }) {
       {isCustom && (
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="text-sm font-medium">Dauer</span>
+            <span className="font-semibold">Dauer</span>
             <input
               type="number"
               min={1}
               max={customUnit === "tage" ? 365 : 8760}
               value={customValue}
               onChange={(e) => setCustomValue(Math.max(1, Number(e.target.value) || 1))}
-              className="mt-1 block w-24 rounded-lg border border-border bg-background px-3 py-2"
+              className="input mt-1.5 w-24"
             />
           </label>
           <select
             aria-label="Einheit"
             value={customUnit}
             onChange={(e) => setCustomUnit(e.target.value as "stunden" | "tage")}
-            className="rounded-lg border border-border bg-background px-3 py-2"
+            className="input w-auto"
           >
             <option value="stunden">Stunden</option>
             <option value="tage">Tage</option>
@@ -346,7 +346,7 @@ function CreateForm({ onCreated }: { onCreated: (c: AdminCode) => void }) {
             aria-label="Art"
             value={customKind}
             onChange={(e) => setCustomKind(e.target.value as CodeKind)}
-            className="rounded-lg border border-border bg-background px-3 py-2"
+            className="input w-auto"
           >
             <option value="nutzer">normaler Zugang</option>
             <option value="test">Testzugang</option>
@@ -365,7 +365,7 @@ function CreateForm({ onCreated }: { onCreated: (c: AdminCode) => void }) {
       <button
         type="submit"
         disabled={busy || !name.trim()}
-        className="mt-4 rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90 disabled:opacity-50"
+        className="btn btn-primary btn-lg mt-4"
       >
         {busy ? "Erstelle …" : "Code erstellen"}
       </button>
@@ -394,8 +394,8 @@ function ShareButtons({ code, origin, large = false }: { code: AdminCode; origin
   }
 
   const btn = large
-    ? "rounded-lg px-4 py-2 font-medium"
-    : "rounded-lg px-3 py-1.5";
+    ? "btn btn-lg"
+    : "btn";
 
   return (
     <div className={`flex flex-wrap gap-2 ${large ? "mt-4" : ""}`}>
@@ -403,14 +403,14 @@ function ShareButtons({ code, origin, large = false }: { code: AdminCode; origin
         href={whatsappLink(message)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${btn} bg-[#25D366] text-[#05301a] hover:opacity-90`}
+        className={`${btn} bg-[#25D366] text-[#05301a] hover:bg-[#1fb855]`}
       >
         Per WhatsApp senden
       </a>
-      <button type="button" onClick={() => void copy(message, "nachricht")} className={`${btn} border border-border hover:bg-border/40`}>
+      <button type="button" onClick={() => void copy(message, "nachricht")} className={`${btn} btn-secondary`}>
         {copied === "nachricht" ? "✓ Kopiert" : "Nachricht kopieren"}
       </button>
-      <button type="button" onClick={() => void copy(code.code, "code")} className={`${btn} border border-border hover:bg-border/40`}>
+      <button type="button" onClick={() => void copy(code.code, "code")} className={`${btn} btn-secondary`}>
         {copied === "code" ? "✓ Kopiert" : "Nur Code kopieren"}
       </button>
     </div>

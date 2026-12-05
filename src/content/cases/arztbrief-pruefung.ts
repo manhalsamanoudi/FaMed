@@ -63,7 +63,7 @@ type Massnahmen = {
 };
 
 /**
- * Kurze Angaben neben dem Video – genau wie in der Prüfung (FaMed-Videos):
+ * Kurze Angaben auf dem Aufgabenblatt – genau wie in der Prüfung:
  * Untersuchung (extraoral, intraoral, ggf. Röntgen), Therapie (max. 2 Punkte), Procedere (eine Zeile).
  */
 function massnahmen(name: string, label: string, m: Massnahmen) {

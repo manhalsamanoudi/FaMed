@@ -21,24 +21,24 @@ function Punkte({ punkte, tiefe = 0 }: { punkte: Punkt[]; tiefe?: number }) {
 /** Aufgabenblatt im Aufbau des FaMed-Übungstests Zahnmedizin. */
 export function CaseSheet({ sheet }: { sheet: Sheet }) {
   return (
-    <div className="space-y-5 text-[15px] leading-relaxed">
+    <div className="space-y-5 text-[15px] leading-6">
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Kurzbeschreibung</h3>
+        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Kurzbeschreibung</h3>
         <p className="mt-1">{sheet.kurzbeschreibung}</p>
       </section>
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Gesprächssituation</h3>
+        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Gesprächssituation</h3>
         <p className="mt-1">{sheet.gespraechssituation}</p>
       </section>
 
       {sheet.abschnitte.map((a) => (
         <section key={a.titel}>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">{a.titel}</h3>
-          <dl className="mt-2 divide-y divide-border rounded-lg border border-border">
+          <h3 className="text-[14px] font-semibold leading-5 text-accent-text">{a.titel}</h3>
+          <dl className="mt-2 divide-y divide-border overflow-hidden rounded-[4px] border border-border">
             {a.eintraege.map((e) => (
-              <div key={e.label} className="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(9rem,32%)_1fr] sm:gap-3">
-                <dt className="font-medium">{e.label}</dt>
-                <dd>
+              <div key={e.label} className="grid sm:grid-cols-[minmax(9rem,32%)_1fr]">
+                <dt className="bg-subtle px-3 py-1.5 font-semibold sm:py-2">{e.label}</dt>
+                <dd className="px-3 py-2">
                   {Array.isArray(e.wert) ? (
                     <ul className="list-disc space-y-0.5 pl-5">
                       {e.wert.map((w) => (
@@ -56,8 +56,8 @@ export function CaseSheet({ sheet }: { sheet: Sheet }) {
       ))}
 
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Aufgabentext</h3>
-        <p className="mt-1 font-medium">{sheet.aufgabentext.einleitung}</p>
+        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Aufgabentext</h3>
+        <p className="mt-1 font-semibold">{sheet.aufgabentext.einleitung}</p>
         <div className="mt-2">
           <Punkte punkte={sheet.aufgabentext.punkte} />
         </div>

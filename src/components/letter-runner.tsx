@@ -1,18 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { handleUnauthorized } from "@/lib/access/client-events";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { CaseSheet } from "./case-sheet";
 import { EvaluationReport } from "./evaluation-report";
-
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
+import { IconForward, IconHeadphones, IconPause, IconPlay, IconRewind } from "./icons";
+import { RunnerHeader, formatTime } from "./runner-header";
 
 type Phase = "bereit" | "laeuft" | "abgegeben";
 
@@ -88,185 +83,183 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
 
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   const locked = phase !== "laeuft";
+  const fortschritt = audioDuration ? (audioTime / audioDuration) * 100 : 0;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/station/arztbrief" className="text-sm text-muted hover:text-foreground">
-            ← {station.label}: alle Themen
-          </Link>
-          <p className="mt-2 text-xs font-medium uppercase tracking-wider text-accent">
-            {station.nr} · {station.label} · {station.bereich}
-          </p>
-          <h1 className="text-xl font-semibold sm:text-2xl">{caseData.title}</h1>
-        </div>
-        <div
-          className={`rounded-lg border px-4 py-2 font-mono text-2xl tabular-nums ${
-            phase === "laeuft" && remaining <= 120 ? "border-danger text-danger" : "border-border bg-card"
-          }`}
-          aria-label="Verbleibende Zeit"
-        >
-          {formatTime(remaining)}
-        </div>
-      </header>
+    <main className="flex-1">
+      <RunnerHeader
+        stationType="arztbrief"
+        title={caseData.title}
+        remainingSeconds={remaining}
+        warn={phase === "laeuft" && remaining <= 120}
+      />
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
-        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-          <h2 className="mb-4 text-sm font-semibold">Aufgabenblatt</h2>
-          <CaseSheet sheet={caseData.sheet} />
-        </section>
+      <div className="mx-auto w-full max-w-6xl px-4 py-6">
+        <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.15fr]">
+          <section className="card p-5 sm:p-6" aria-labelledby="aufgabenblatt">
+            <h2 id="aufgabenblatt" className="mb-4 text-[20px] font-semibold leading-7">
+              Aufgabenblatt
+            </h2>
+            <CaseSheet sheet={caseData.sheet} />
+          </section>
 
-        <section className="space-y-4 lg:sticky lg:top-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold">Anamnesegespräch anhören</h2>
-            {caseData.audioSrc && (
-              <audio
-                ref={audioRef}
-                src={caseData.audioSrc}
-                preload="metadata"
-                onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
-                onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration)}
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+          <section className="space-y-5 lg:sticky lg:top-4">
+            <div className="card p-5">
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <IconHeadphones className="h-5 w-5 text-accent-text" />
+                Anamnesegespräch anhören
+              </h2>
+              {caseData.audioSrc && (
+                <audio
+                  ref={audioRef}
+                  src={caseData.audioSrc}
+                  preload="metadata"
+                  onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
+                  onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration)}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                />
+              )}
+              <div className="mt-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => seek(-10)}
+                  className="btn btn-subtle px-2.5"
+                  aria-label="10 Sekunden zurück"
+                  title="10 Sekunden zurück"
+                >
+                  <IconRewind className="h-5 w-5" />
+                  <span className="text-[12px] tabular-nums">10</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => (playing ? audioRef.current?.pause() : void audioRef.current?.play())}
+                  className="btn btn-primary h-10 w-10 rounded-full p-0"
+                  aria-label={playing ? "Pause" : "Abspielen"}
+                  title={playing ? "Pause" : "Abspielen"}
+                >
+                  {playing ? <IconPause className="h-4 w-4" /> : <IconPlay className="ml-0.5 h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => seek(10)}
+                  className="btn btn-subtle px-2.5"
+                  aria-label="10 Sekunden vor"
+                  title="10 Sekunden vor"
+                >
+                  <span className="text-[12px] tabular-nums">10</span>
+                  <IconForward className="h-5 w-5" />
+                </button>
+                <span className="ml-auto font-mono text-[13px] tabular-nums text-muted">
+                  {formatTime(audioTime)} / {audioDuration ? formatTime(audioDuration) : "–:–"}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={audioDuration || 0}
+                step={0.1}
+                value={audioTime}
+                disabled={locked}
+                onChange={(e) => {
+                  if (audioRef.current) audioRef.current.currentTime = Number(e.target.value);
+                }}
+                className="fluent-slider mt-3 w-full"
+                style={{ "--fortschritt": `${fortschritt}%` } as React.CSSProperties}
+                aria-label="Position im Gespräch"
               />
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => seek(-10)}
-                className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-border/40 disabled:opacity-40"
-                aria-label="10 Sekunden zurück"
-              >
-                ⟲ 10 s
-              </button>
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => (playing ? audioRef.current?.pause() : void audioRef.current?.play())}
-                className="min-w-28 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-40"
-              >
-                {playing ? "Pause" : "Abspielen"}
-              </button>
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => seek(10)}
-                className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-border/40 disabled:opacity-40"
-                aria-label="10 Sekunden vor"
-              >
-                10 s ⟳
-              </button>
-              <span className="ml-auto font-mono text-sm tabular-nums text-muted">
-                {formatTime(audioTime)} / {audioDuration ? formatTime(audioDuration) : "–:–"}
-              </span>
             </div>
-            <input
-              type="range"
-              min={0}
-              max={audioDuration || 0}
-              step={0.1}
-              value={audioTime}
-              disabled={locked}
-              onChange={(e) => {
-                if (audioRef.current) audioRef.current.currentTime = Number(e.target.value);
-              }}
-              className="mt-3 w-full accent-[var(--accent)]"
-              aria-label="Position im Gespräch"
-            />
-          </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Arztbrief</h2>
-              <span className="text-xs text-muted">{words} Wörter</span>
-            </div>
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              disabled={locked}
-              spellCheck={false}
-              autoCorrect="off"
-              autoCapitalize="off"
-              autoComplete="off"
-              placeholder={
-                phase === "bereit"
-                  ? "Klicken Sie auf „Station starten“. Danach läuft die Zeit, und Sie können das Gespräch anhören und schreiben."
-                  : "Sehr geehrte Frau Kollegin, sehr geehrter Herr Kollege, …"
-              }
-              className="mt-3 block h-[22rem] w-full resize-y rounded-lg border border-border bg-background p-3 font-[inherit] text-[15px] leading-relaxed outline-none focus:border-accent disabled:opacity-70"
-            />
-            <p className="mt-2 text-xs text-muted">
-              Wie in der Prüfung ohne Rechtschreibprüfung. Patientenaussagen im Konjunktiv I wiedergeben.
-            </p>
+            <div className="card p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold">Arztbrief</h2>
+                <span className="badge">{words} Wörter</span>
+              </div>
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                disabled={locked}
+                spellCheck={false}
+                autoCorrect="off"
+                autoCapitalize="off"
+                autoComplete="off"
+                placeholder={
+                  phase === "bereit"
+                    ? "Klicken Sie auf „Station starten“. Danach läuft die Zeit, und Sie können das Gespräch anhören und schreiben."
+                    : "Sehr geehrte Frau Kollegin, sehr geehrter Herr Kollege, …"
+                }
+                className="input mt-3 h-[22rem] resize-y py-2 font-[inherit] text-[15px] leading-6"
+              />
+              <p className="label-caption mt-2">
+                Wie in der Prüfung ohne Rechtschreibprüfung. Patientenaussagen im Konjunktiv I wiedergeben.
+              </p>
 
-            <div className="mt-4 flex flex-wrap gap-3">
-              {phase === "bereit" && (
-                <button
-                  type="button"
-                  onClick={start}
-                  className="rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90"
-                >
-                  Station starten ({station.minuten} Min.)
-                </button>
-              )}
-              {phase === "laeuft" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioRef.current?.pause();
-                    setPhase("abgegeben");
-                  }}
-                  className="rounded-lg border border-accent px-5 py-2.5 font-medium text-accent hover:bg-accent/10"
-                >
-                  Brief abgeben
-                </button>
-              )}
-              {phase === "abgegeben" && evalState.kind !== "loading" && (
-                <>
-                  <button
-                    type="button"
-                    disabled={words < 5}
-                    onClick={() => void evaluate()}
-                    className="rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90 disabled:opacity-50"
-                  >
-                    {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {phase === "bereit" && (
+                  <button type="button" onClick={start} className="btn btn-primary btn-lg">
+                    Station starten ({station.minuten} Min.)
                   </button>
+                )}
+                {phase === "laeuft" && (
                   <button
                     type="button"
                     onClick={() => {
-                      setText("");
-                      setEvalState({ kind: "none" });
-                      setPhase("bereit");
-                      setRemaining(caseData.durationSeconds);
-                      if (audioRef.current) audioRef.current.currentTime = 0;
+                      audioRef.current?.pause();
+                      setPhase("abgegeben");
                     }}
-                    className="rounded-lg border border-border px-5 py-2.5 font-medium hover:bg-border/40"
+                    className="btn btn-primary btn-lg"
                   >
-                    Neu beginnen
+                    Brief abgeben
                   </button>
-                </>
+                )}
+                {phase === "abgegeben" && evalState.kind !== "loading" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={words < 5}
+                      onClick={() => void evaluate()}
+                      className="btn btn-primary btn-lg"
+                    >
+                      {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setText("");
+                        setEvalState({ kind: "none" });
+                        setPhase("bereit");
+                        setRemaining(caseData.durationSeconds);
+                        if (audioRef.current) audioRef.current.currentTime = 0;
+                      }}
+                      className="btn btn-secondary btn-lg"
+                    >
+                      Neu beginnen
+                    </button>
+                  </>
+                )}
+              </div>
+              {phase === "abgegeben" && remaining === 0 && (
+                <p className="msg msg-warning mt-3">Die Zeit ist abgelaufen. Ihr Brief wurde abgegeben.</p>
               )}
             </div>
-            {phase === "abgegeben" && remaining === 0 && (
-              <p className="mt-3 text-sm text-danger">Die Zeit ist abgelaufen. Ihr Brief wurde abgegeben.</p>
-            )}
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
 
-      {evalState.kind === "loading" && (
-        <p className="mt-8 rounded-xl border border-border bg-card p-5" role="status">
-          Auswertung läuft … das dauert meist unter einer Minute.
-        </p>
-      )}
-      {evalState.kind === "error" && (
-        <p className="mt-8 rounded-xl bg-danger/10 p-5 text-danger" role="alert">
-          {evalState.message}
-        </p>
-      )}
-      {evalState.kind === "done" && <EvaluationReport result={evalState.result} schriftlich />}
+        {evalState.kind === "loading" && (
+          <p className="msg msg-info mt-6" role="status">
+            Auswertung läuft … das dauert meist unter einer Minute.
+          </p>
+        )}
+        {evalState.kind === "error" && (
+          <p className="msg msg-error mt-6 text-danger" role="alert">
+            {evalState.message}
+          </p>
+        )}
+        {evalState.kind === "done" && <EvaluationReport result={evalState.result} schriftlich />}
+      </div>
     </main>
   );
 }

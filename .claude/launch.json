@@ -8,6 +8,12 @@
       "port": 3000
     },
     {
+      "name": "dev-offen",
+      "runtimeExecutable": "powershell.exe",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:MASTER_CODE=' '; npm.cmd run dev -- -p 3002"],
+      "port": 3002
+    },
+    {
       "name": "prod",
       "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
       "runtimeArgs": ["run", "start", "--", "-p", "3001"],

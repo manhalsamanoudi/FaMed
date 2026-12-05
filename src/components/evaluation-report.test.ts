@@ -63,7 +63,8 @@ describe("Ergebnisseite", () => {
         }),
       }),
     );
-    expect(html).toContain("78 / 100 · bestanden");
+    expect(html).toContain(">78</span>");
+    expect(html).toContain("/ 100 · bestanden");
     expect(html).toContain("Ihr Redeanteil: 81 %");
     expect(html).toContain("flexibel, prägnant");
     expect(html).not.toContain("Angewendete Prüfungsregeln");
