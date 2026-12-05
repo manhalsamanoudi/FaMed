@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, modusZaehlung, wendeRegelnAn } from "./regeln";
+import { KULANZ, belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, modusZaehlung, wendeRegelnAn } from "./regeln";
 import type { Evaluation } from "./schema";
 
 function bewertung(punkte: number, extra: Partial<Evaluation> = {}): Evaluation {
@@ -53,11 +53,18 @@ describe("Kennzahlen", () => {
 });
 
 describe("Prüfungsregeln", () => {
-  it("lässt eine gute, vollständige Leistung unverändert", () => {
+  it("lässt eine gute, vollständige Leistung fast unverändert (nur Kulanz +5 %)", () => {
     const r = wendeRegelnAn(bewertung(80), { station: "aufklaerung", coverage: 90, kennzahlen: gespraech(900) });
-    expect(r.overall).toBe(80);
+    expect(r.overall).toBe(84);
     expect(r.bestanden).toBe(true);
     expect(r.hinweise).toEqual([]);
+  });
+
+  it("ist etwa 5 % lockerer: 57 Modellpunkte reichen knapp zum Bestehen, 55 nicht", () => {
+    const k = { station: "aufklaerung" as const, coverage: 90, kennzahlen: gespraech(900) };
+    expect(wendeRegelnAn(bewertung(57), k).bestanden).toBe(true);
+    expect(wendeRegelnAn(bewertung(55), k).bestanden).toBe(false);
+    expect(KULANZ).toBe(1.05);
   });
 
   it("deckelt bei zu wenig eigener Sprachproduktion", () => {
@@ -70,7 +77,7 @@ describe("Prüfungsregeln", () => {
   it("senkt die Textsorte bei geringer Aufgabenerfüllung", () => {
     const r = wendeRegelnAn(bewertung(80), { station: "anamnese", coverage: 50, kennzahlen: gespraech(700) });
     expect(r.evaluation.cluster.textsorte.punkte).toBe(55);
-    expect(r.evaluation.cluster.pragmatik.punkte).toBe(80);
+    expect(r.evaluation.cluster.pragmatik.punkte).toBe(84);
   });
 
   it("wertet mehrere Faktenfehler in der Patientenvorstellung als nicht bestanden", () => {
@@ -117,7 +124,7 @@ Mit freundlichen Grüßen`;
   it("deckelt die strukturelle Korrektheit bei zu vielen Fehlern", () => {
     const k = { art: "brief" as const, woerter: 300, stichpunktZeilen: 0, hatAnrede: true, hatGruss: true, konjunktiv: 8, indikativ: 0 };
     const kontext = { station: "arztbrief" as const, coverage: 90, kennzahlen: k, musterWoerter: 320 };
-    expect(wendeRegelnAn(bewertung(85, { fehlerAnzahl: 4 }), kontext).evaluation.cluster.strukturell.punkte).toBe(85);
+    expect(wendeRegelnAn(bewertung(85, { fehlerAnzahl: 4 }), kontext).evaluation.cluster.strukturell.punkte).toBe(89);
     expect(wendeRegelnAn(bewertung(85, { fehlerAnzahl: 9 }), kontext).evaluation.cluster.strukturell.punkte).toBe(74);
     expect(wendeRegelnAn(bewertung(85, { fehlerAnzahl: 12 }), kontext).evaluation.cluster.strukturell.punkte).toBe(59);
     expect(wendeRegelnAn(bewertung(85, { fehlerAnzahl: 20 }), kontext).evaluation.cluster.strukturell.punkte).toBe(44);

@@ -121,10 +121,23 @@ type Kontext = {
   musterWoerter?: number;
 };
 
+/**
+ * Kulanz: Die Bewertung ist insgesamt etwa 5 % lockerer. Die Punkte des Modells
+ * werden um 5 % angehoben, und die Schwellen der festen Regeln greifen etwa 5 %
+ * später. Die Bestehensgrenze (60 %) und die Deckel selbst bleiben unverändert.
+ */
+export const KULANZ = 1.05;
+const lockerer = (grenze: number) => grenze / KULANZ; // Mindestwerte: etwas niedriger
+const toleranter = (grenze: number) => grenze * KULANZ; // Höchstwerte: etwas höher
+
 export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
   const e = structuredClone(eingabe);
   const hinweise: string[] = [];
   let ko = false;
+
+  for (const key of Object.keys(e.cluster) as ClusterKey[]) {
+    e.cluster[key].punkte = Math.min(100, Math.round(e.cluster[key].punkte * KULANZ));
+  }
 
   const deckel = (keys: ClusterKey[], max: number, grund: string) => {
     for (const key of keys) e.cluster[key].punkte = Math.min(e.cluster[key].punkte, max);
@@ -135,19 +148,19 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
   // 1. Umfang der Sprachprobe
   if (k.kennzahlen.art === "gespraech") {
     const w = k.kennzahlen.woerterPruefling;
-    if (w < 80) {
+    if (w < lockerer(80)) {
       deckel(alle, 30, `Sie haben nur etwa ${w} Wörter gesprochen. Für eine Bewertung auf C1-Niveau reicht diese Sprachprobe nicht aus.`);
       ko = true;
-    } else if (w < 250) {
+    } else if (w < lockerer(250)) {
       deckel(alle, 50, `Sie haben nur etwa ${w} Wörter gesprochen. In 11 Minuten erwarten die Bewertenden deutlich mehr eigene Redeanteile.`);
     }
   } else {
     const w = k.kennzahlen.woerter;
     const soll = k.musterWoerter ?? 250;
-    if (w < soll * 0.25) {
+    if (w < lockerer(soll * 0.25)) {
       deckel(alle, 30, `Der Brief ist mit ${w} Wörtern viel zu kurz (Musterbrief: ca. ${soll} Wörter).`);
       ko = true;
-    } else if (w < soll * 0.5) {
+    } else if (w < lockerer(soll * 0.5)) {
       deckel(alle, 50, `Der Brief ist mit ${w} Wörtern deutlich zu kurz (Musterbrief: ca. ${soll} Wörter); wichtige Inhalte fehlen zwangsläufig.`);
     }
     // 2. Briefform
@@ -164,13 +177,13 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
     // 2b. Distanz: Patientenaussagen in indirekter Rede (Konjunktiv I)
     const { konjunktiv, indikativ } = k.kennzahlen;
     const quote = konjunktiv + indikativ > 0 ? konjunktiv / (konjunktiv + indikativ) : 1;
-    if (indikativ >= 4 && quote < 0.5) {
+    if (indikativ >= 4 && quote < lockerer(0.5)) {
       deckel(
         ["pragmatik"],
         55,
         `Patientenaussagen stehen überwiegend im Indikativ (${indikativ}× Indikativ, ${konjunktiv}× Konjunktiv I). Die nötige Distanz fehlt.`,
       );
-    } else if (indikativ >= 3 && quote < 0.75) {
+    } else if (indikativ >= 3 && quote < lockerer(0.75)) {
       deckel(
         ["pragmatik"],
         70,
@@ -183,7 +196,7 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
   const basis = k.kennzahlen.art === "brief" ? k.kennzahlen.woerter : k.kennzahlen.woerterPruefling;
   if (basis >= 50) {
     const dichte = (e.fehlerAnzahl / basis) * 100;
-    const [g1, g2, g3] = k.kennzahlen.art === "brief" ? [2, 3.5, 5] : [2.5, 4, 6];
+    const [g1, g2, g3] = (k.kennzahlen.art === "brief" ? [2, 3.5, 5] : [2.5, 4, 6]).map(toleranter);
     const text = `${e.fehlerAnzahl} sprachliche Fehler bei ca. ${basis} Wörtern (${dichte.toFixed(1)} pro 100 Wörter).`;
     if (dichte > g3) deckel(["strukturell"], 44, `${text} Das liegt deutlich unter C1.`);
     else if (dichte > g2) deckel(["strukturell"], 59, `${text} Fehler sind zu häufig für C1.`);
@@ -191,15 +204,15 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
   }
 
   // 3. Aufgabenerfüllung (Checkliste)
-  if (k.coverage < 40) {
+  if (k.coverage < lockerer(40)) {
     deckel(["textsorte"], 40, `Nur ${k.coverage} % der Aufgabenpunkte wurden erfüllt.`);
     deckel(["global"], 55, "Wegen der geringen Aufgabenerfüllung ist die Gesamtbewertung unter der Bestehensgrenze.");
-  } else if (k.coverage < 60) {
+  } else if (k.coverage < lockerer(60)) {
     deckel(["textsorte"], 55, `Nur ${k.coverage} % der Aufgabenpunkte wurden erfüllt – wichtige Inhalte fehlen.`);
   }
-  if (k.station === "arztbrief" && k.coverage < 60) {
+  if (k.station === "arztbrief" && k.coverage < lockerer(60)) {
     ko = true;
-    hinweise.push("Im Arztbrief fehlt zu viel Inhalt (unter 60 % der Checkliste). Das reicht nicht zum Bestehen.");
+    hinweise.push(`Im Arztbrief fehlt zu viel Inhalt (nur ${k.coverage} % der Checkliste). Das reicht nicht zum Bestehen.`);
   }
 
   // 4. Falsch übertragene Fakten – bei Kollegengespräch und Arztbrief besonders schwer
