@@ -9,17 +9,20 @@ const ZOOM_STUFEN = [1, 1.5, 2, 3, 4];
 /** Abstand des eingepassten Bildes zum Rand der Fläche (px) */
 const RAND = 16;
 
-/** Röntgenaufnahme im Aufgabenblatt, mit Vollbildansicht (Zoom, Verschieben) und Quellenangabe. */
+/**
+ * Röntgenaufnahme im Aufgabenblatt – schlicht wie im Übungstest: die Aufnahme über die volle Breite,
+ * R/L-Markierung im Bild, Quellenangabe klein darunter. Klick öffnet die Vollbildansicht (Zoom, Verschieben).
+ */
 export function RoentgenBild({ roentgen }: { roentgen: Roentgen }) {
   const [offen, setOffen] = useState(false);
-  const hochformat = roentgen.hoehe > roentgen.breite;
+  const panorama = roentgen.breite > roentgen.hoehe;
 
   return (
     <figure className="m-0">
       <button
         type="button"
         onClick={() => setOffen(true)}
-        className="group relative block w-full overflow-hidden rounded-[4px] border border-border bg-black focus-visible:outline-offset-2"
+        className={`group relative block overflow-hidden bg-black focus-visible:outline-offset-2 ${panorama ? "w-full" : "mx-auto"}`}
         aria-label={`${roentgen.art} vergrößert anzeigen`}
       >
         <Image
@@ -27,23 +30,32 @@ export function RoentgenBild({ roentgen }: { roentgen: Roentgen }) {
           alt={`${roentgen.art} zum Fall`}
           width={roentgen.breite}
           height={roentgen.hoehe}
-          sizes="(max-width: 1024px) 100vw, 640px"
-          className={hochformat ? "mx-auto h-[340px] w-auto" : "h-auto w-full"}
+          sizes="(max-width: 1024px) 100vw, 720px"
+          quality={90}
+          className={panorama ? "block h-auto w-full" : "block h-[420px] w-auto"}
         />
-        <span className="absolute right-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/70 px-2 py-1 text-[13px] font-semibold text-white opacity-90 transition group-hover:opacity-100">
+        {panorama && <SeitenMarken />}
+        <span className="absolute right-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/60 px-2 py-1 text-[12px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           <IconExpand className="h-4 w-4" />
           Vergrößern
         </span>
       </button>
-      <figcaption className="mt-2 space-y-0.5 text-[13px] leading-[18px] text-muted">
-        <p>
-          <span className="font-semibold text-foreground">{roentgen.art}</span>
-          {!hochformat && " · rechte Patientenseite links im Bild"}
-        </p>
+      <figcaption className="mt-1.5 text-[12px] leading-4 text-muted">
         <Quelle roentgen={roentgen} />
       </figcaption>
       {offen && <Vollbild roentgen={roentgen} onClose={() => setOffen(false)} />}
     </figure>
+  );
+}
+
+/** R und L wie auf der Panoramaaufnahme: rechte Patientenseite links im Bild. Größe wächst mit dem Bild. */
+function SeitenMarken() {
+  const stil = "pointer-events-none absolute bottom-[3.5%] select-none font-light leading-none text-white/90 [font-size:max(13px,3.4cqw)] [text-shadow:0_0_3px_rgba(0,0,0,.8)]";
+  return (
+    <span aria-hidden className="absolute inset-0 [container-type:size]">
+      <span className={`${stil} left-[2.2%]`}>R</span>
+      <span className={`${stil} right-[2.2%]`}>L</span>
+    </span>
   );
 }
 
@@ -183,7 +195,7 @@ function Vollbild({ roentgen, onClose }: { roentgen: Roentgen; onClose: () => vo
           <p className="min-w-0 flex-1 truncate text-[14px] font-semibold">
             {roentgen.art}
             {roentgen.breite > roentgen.hoehe && (
-              <span className="ml-2 hidden font-normal text-white/60 sm:inline">rechte Patientenseite links im Bild</span>
+              <span className="ml-2 hidden font-normal text-white/60 sm:inline">R = rechte, L = linke Patientenseite</span>
             )}
           </p>
           <div className="flex shrink-0 items-center gap-1" role="toolbar" aria-label="Ansicht">
@@ -229,6 +241,7 @@ function Vollbild({ roentgen, onClose }: { roentgen: Roentgen; onClose: () => vo
                 }}
               >
                 {/* Original in voller Auflösung, damit beim Zoomen Details erhalten bleiben */}
+                <div className="relative" style={{ width: bildB, height: bildH }}>
                 <Image
                   src={roentgen.src}
                   alt={`${roentgen.art} zum Fall, vergrößert`}
@@ -239,6 +252,8 @@ function Vollbild({ roentgen, onClose }: { roentgen: Roentgen; onClose: () => vo
                   className="block max-w-none select-none"
                   style={{ width: bildB, height: bildH }}
                 />
+                {roentgen.breite > roentgen.hoehe && <SeitenMarken />}
+                </div>
               </div>
             )}
           </div>

@@ -8,15 +8,14 @@ const AUFGABEN_ANAMNESE = {
   einleitung: "Führen Sie ein strukturiertes Anamnesegespräch durch:",
   punkte: [
     { text: "Erheben Sie die Beschwerden sowie die relevante medizinische Vorgeschichte." },
-    { text: "Zur Diagnostik wurde ein Röntgenbild angefertigt. Erklären Sie dem Patienten den Befund verständlich." },
+    { text: "Zur Diagnostik fertigen Sie ein Röntgenbild an. Interpretieren Sie die Aufnahme." },
     { text: "Stellen Sie anschließend eine Verdachtsdiagnose und erklären Sie kurz die nächsten Behandlungsschritte." },
   ],
-  schluss: "Gehen Sie auf Rückfragen ein.",
 };
 
 /** Kurzbeschreibung im Wortlaut des Übungstests. */
 const kurz = (nachname: string) =>
-  `Sie sind Zahnarzt/-ärztin in einer Praxis. Ein neuer Patient/eine neue Patientin kommt zu Ihnen. Führen Sie ein strukturiertes Anamnesegespräch durch und erklären Sie einen Röntgenbefund. Sie sprechen mit Herrn/Frau ${nachname}. Sie haben für die gesamte Situation maximal 11 Minuten Zeit.`;
+  `Sie sind Zahnarzt/-ärztin in einer Praxis. Ein neuer Patient/eine neue Patientin kommt zu Ihnen. Führen Sie ein strukturiertes Anamnesegespräch durch und interpretieren Sie eine Röntgenaufnahme. Sie sprechen mit Herrn/Frau ${nachname}. Sie haben für die gesamte Situation maximal 11 Minuten Zeit.`;
 
 /*
  * Röntgenbilder: echte, anonymisierte Aufnahmen.
@@ -32,7 +31,7 @@ const DENTEX = {
   lizenzUrl: "https://creativecommons.org/licenses/by/4.0/deed.de",
 };
 
-const opg = (datei: string, breite: number, hoehe: number, aenderungen = "verkleinert"): Roentgen => ({
+const opg = (datei: string, breite: number, hoehe: number, aenderungen = "zugeschnitten, Kontrast angepasst"): Roentgen => ({
   src: `/roentgen/${datei}.jpg`,
   art: "Orthopantomogramm (OPG)",
   breite,
@@ -51,26 +50,16 @@ export const perikoronitis38: CaseInput = {
     kurzbeschreibung: kurz("Lehmann"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Herr T. Lehmann (Patient)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "T. Lehmann" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 38 teilretiniert und mesioanguliert, Krone unterhalb der Okklusionsebene",
-              "sichelförmige Aufhellung distal der Krone 38 (erweiterter Follikelraum)",
-              "Zahn 37 ohne Karies, keine Wurzelresorption",
-              "Zahn 46 wurzelkanalbehandelt, ohne apikale Aufhellung",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "T. Lehmann" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-perikoronitis-38", 2400, 1080),
+  roentgenBefund: [
+    "Zahn 38 teilretiniert und mesioanguliert, Krone unterhalb der Okklusionsebene",
+    "sichelförmige Aufhellung distal der Krone 38 (erweiterter Follikelraum)",
+    "Zahn 37 ohne Karies, keine Wurzelresorption",
+    "Zahn 46 wurzelkanalbehandelt, ohne apikale Aufhellung",
+  ],
+  roentgen: opg("opg-perikoronitis-38-v2", 2000, 952),
   actorCard: {
     role: "patient",
     name: "Tobias Lehmann",
@@ -141,26 +130,16 @@ export const abszess46: CaseInput = {
     kurzbeschreibung: kurz("Petrova"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Frau E. Petrova (Patientin)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "E. Petrova" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "tiefe Karies an Zahn 46, bis in die Pulpa reichend",
-              "periapikale Aufhellung an den Wurzeln von 46",
-              "Nachbarzähne 45 und 47 unauffällig",
-              "festsitzende Brücke im Unterkiefer-Frontzahnbereich",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "E. Petrova" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-karies-46", 2400, 1032),
+  roentgenBefund: [
+    "tiefe Karies an Zahn 46, bis in die Pulpa reichend",
+    "periapikale Aufhellung an den Wurzeln von 46",
+    "Nachbarzähne 45 und 47 unauffällig",
+    "festsitzende Brücke im Unterkiefer-Frontzahnbereich",
+  ],
+  roentgen: opg("opg-karies-46-v2", 2000, 952),
   actorCard: {
     role: "patient",
     name: "Elena Petrova",
@@ -230,27 +209,17 @@ export const dentitio3828: CaseInput = {
     kurzbeschreibung: kurz("Becker"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Herr J. Becker (Patient)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "J. Becker" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 38 vollständig retiniert, mesioanguliert im Knochen, Krone liegt an der distalen Wurzel von 37 an",
-              "erweiterter Follikelraum um die Krone 38",
-              "Zahn 28 retiniert, hochstehend im Oberkiefer (Tuber maxillae)",
-              "18 und 48 nicht angelegt",
-              "kleine kariöse Läsion an 47",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "J. Becker" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-retiniert-38-28", 2400, 1058),
+  roentgenBefund: [
+    "Zahn 38 vollständig retiniert, mesioanguliert im Knochen, Krone liegt an der distalen Wurzel von 37 an",
+    "erweiterter Follikelraum um die Krone 38",
+    "Zahn 28 retiniert, hochstehend im Oberkiefer (Tuber maxillae)",
+    "18 und 48 nicht angelegt",
+    "kleine kariöse Läsion an 47",
+  ],
+  roentgen: opg("opg-retiniert-38-28-v2", 2000, 953),
   actorCard: {
     role: "patient",
     name: "Jonas Becker",
@@ -318,27 +287,17 @@ export const karies25: CaseInput = {
     kurzbeschreibung: kurz("Wagner"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Frau S. Wagner (Patientin)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "S. Wagner" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "tiefe Karies an Zahn 25, bis in Pulpanähe reichend",
-              "keine periapikale Aufhellung an 25",
-              "Zähne 18, 28, 38 und 48 retiniert; 38 mesioanguliert im Knochen",
-              "36 wurzelkanalbehandelt, apikale Aufhellung an 36",
-              "weitere kariöse Läsionen an 14, 16 und 35",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "S. Wagner" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-karies-25", 2400, 1122),
+  roentgenBefund: [
+    "tiefe Karies an Zahn 25, bis in Pulpanähe reichend",
+    "keine periapikale Aufhellung an 25",
+    "Zähne 18, 28, 38 und 48 retiniert; 38 mesioanguliert im Knochen",
+    "36 wurzelkanalbehandelt, apikale Aufhellung an 36",
+    "weitere kariöse Läsionen an 14, 16 und 35",
+  ],
+  roentgen: opg("opg-karies-25-v2", 2000, 953),
   actorCard: {
     role: "patient",
     name: "Sabine Wagner",
@@ -409,26 +368,16 @@ export const dentitio38Elongation28: CaseInput = {
     kurzbeschreibung: kurz("Krüger"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Herr S. Krüger (Patient)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "S. Krüger" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 38 teilretiniert, nach mesial gekippt, distal von 37",
-              "Zahn 27 fehlt; Zahn 28 ohne Gegenzahn elongiert (nach unten gewandert), Wurzeloberfläche teilweise freiliegend",
-              "Zähne 36 und 46 fehlen, 37 nach mesial gekippt",
-              "kein Hinweis auf eine Zyste",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "S. Krüger" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-38-elongation-28", 2400, 1091),
+  roentgenBefund: [
+    "Zahn 38 teilretiniert, nach mesial gekippt, distal von 37",
+    "Zahn 27 fehlt; Zahn 28 ohne Gegenzahn elongiert (nach unten gewandert), Wurzeloberfläche teilweise freiliegend",
+    "Zähne 36 und 46 fehlen, 37 nach mesial gekippt",
+    "kein Hinweis auf eine Zyste",
+  ],
+  roentgen: opg("opg-38-elongation-28-v2", 2000, 952),
   actorCard: {
     role: "patient",
     name: "Stefan Krüger",
@@ -497,26 +446,16 @@ export const fraktur16: CaseInput = {
     kurzbeschreibung: kurz("Schmitt"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Frau H. Schmitt (Patientin)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "H. Schmitt" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 16: Krone weitgehend zerstört, Fraktur und Karies bis unter den Knochenrand, nicht erhaltungswürdig",
-              "Zähne 17 und 18 fehlen",
-              "festsitzende Brücken im Oberkiefer rechts und links, Pfeilerzähne teilweise wurzelkanalbehandelt",
-              "Unterkiefer: Seitenzähne beidseits fehlend (Freiendsituation), Restbezahnung im Front- und Prämolarenbereich",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "H. Schmitt" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-fraktur-16", 2400, 1120),
+  roentgenBefund: [
+    "Zahn 16: Krone weitgehend zerstört, Fraktur und Karies bis unter den Knochenrand, nicht erhaltungswürdig",
+    "Zähne 17 und 18 fehlen",
+    "festsitzende Brücken im Oberkiefer rechts und links, Pfeilerzähne teilweise wurzelkanalbehandelt",
+    "Unterkiefer: Seitenzähne beidseits fehlend (Freiendsituation), Restbezahnung im Front- und Prämolarenbereich",
+  ],
+  roentgen: opg("opg-fraktur-16-v2", 2000, 952),
   actorCard: {
     role: "patient",
     name: "Helga Schmitt",
@@ -584,26 +523,16 @@ export const bruxismus36: CaseInput = {
     kurzbeschreibung: kurz("Weber"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Herr F. Weber (Patient)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "F. Weber" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 36 mit Krone versorgt und wurzelkanalbehandelt; Wurzelfüllungen zu kurz und nicht randständig (insuffizient)",
-              "apikale Aufhellung an 36",
-              "Zahn 46 fehlt, 47 in die Lücke nach mesial gekippt",
-              "Kiefergelenke ohne grobe Auffälligkeiten",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "F. Weber" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-wurzelfuellung-36", 2400, 1257),
+  roentgenBefund: [
+    "Zahn 36 mit Krone versorgt und wurzelkanalbehandelt; Wurzelfüllungen zu kurz und nicht randständig (insuffizient)",
+    "apikale Aufhellung an 36",
+    "Zahn 46 fehlt, 47 in die Lücke nach mesial gekippt",
+    "Kiefergelenke ohne grobe Auffälligkeiten",
+  ],
+  roentgen: opg("opg-wurzelfuellung-36-v2", 2000, 953),
   actorCard: {
     role: "patient",
     name: "Florian Weber",
@@ -674,26 +603,16 @@ export const apikal25: CaseInput = {
     kurzbeschreibung: kurz("Demir"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Frau A. Demir (Patientin)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "A. Demir" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "Zahn 25: Zustand nach Wurzelkanalbehandlung, Krone tief zerstört (Wurzelrest), Wurzelfüllung unvollständig",
-              "ausgedehnte apikale Aufhellung an 25",
-              "Zahn 48 horizontal verlagert und retiniert; 47 fehlt",
-              "Zahn 38 teilretiniert; tiefe Karies distal an 37",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "A. Demir" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-apikal-25", 2400, 1302, "verkleinert, Rand mit Beschriftung entfernt, horizontal gespiegelt"),
+  roentgenBefund: [
+    "Zahn 25: Zustand nach Wurzelkanalbehandlung, Krone tief zerstört (Wurzelrest), Wurzelfüllung unvollständig",
+    "ausgedehnte apikale Aufhellung an 25",
+    "Zahn 48 horizontal verlagert und retiniert; 47 fehlt",
+    "Zahn 38 teilretiniert; tiefe Karies distal an 37",
+  ],
+  roentgen: opg("opg-apikal-25-v2", 2000, 953, "zugeschnitten, Kontrast angepasst, horizontal gespiegelt"),
   actorCard: {
     role: "patient",
     name: "Ayşe Demir",
@@ -761,34 +680,25 @@ export const zahnfleischbluten: CaseInput = {
     kurzbeschreibung: kurz("Neumann"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Herr K. Neumann (Patient)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "K. Neumann" }] },
-      {
-        titel: "Röntgenaufnahme (Einzelzahnaufnahme Unterkiefer) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "ausgeprägter horizontaler und vertikaler Knochenabbau, an einzelnen Zähnen bis ins apikale Wurzeldrittel",
-              "subgingivale Konkremente an den Wurzeloberflächen",
-              "kariöse Läsion an einer Zahnkrone",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "K. Neumann" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
+  roentgenBefund: [
+    "ausgeprägter horizontaler und vertikaler Knochenabbau, an einzelnen Zähnen bis ins apikale Wurzeldrittel",
+    "subgingivale Konkremente an den Wurzeloberflächen",
+    "kariöse Läsion an einer Zahnkrone",
+  ],
   roentgen: {
-    src: "/roentgen/zahnfilm-knochenabbau.jpg",
+    src: "/roentgen/zahnfilm-knochenabbau-v2.jpg",
     art: "Einzelzahnaufnahme",
-    breite: 668,
-    hoehe: 1000,
+    breite: 620,
+    hoehe: 950,
     quelle: {
       text: "Shaimaa Abdellatif, Wikimedia Commons",
       url: "https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg",
       lizenz: "CC BY-SA 4.0",
       lizenzUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      aenderungen: "zugeschnitten, Kontrast angepasst",
     },
   },
   actorCard: {
@@ -859,26 +769,16 @@ export const uebungstest4748: CaseInput = {
     kurzbeschreibung: kurz("Nowak"),
     gespraechssituation: "Anamnesegespräch",
     gespraechspartner: "Frau K. Nowak (Patientin)",
-    abschnitte: [
-      { titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "K. Nowak" }] },
-      {
-        titel: "Röntgenaufnahme (Orthopantomogramm) – Befund",
-        eintraege: [
-          {
-            label: "Befund",
-            wert: [
-              "tiefe Karies distal an Zahn 47, pulpanah",
-              "Zahn 48 horizontal verlagert und retiniert, Krone liegt dem Zahnhals von 47 an",
-              "Zähne 36 und 46 überkront und wurzelkanalbehandelt",
-              "Zahn 38 teilretiniert",
-            ],
-          },
-        ],
-      },
-    ],
+    abschnitte: [{ titel: "Patienteninformationen", eintraege: [{ label: "Name", wert: "K. Nowak" }] }],
     aufgabentext: AUFGABEN_ANAMNESE,
   },
-  roentgen: opg("opg-karies-47-retiniert-48", 2400, 1259),
+  roentgenBefund: [
+    "tiefe Karies distal an Zahn 47, pulpanah",
+    "Zahn 48 horizontal verlagert und retiniert, Krone liegt dem Zahnhals von 47 an",
+    "Zähne 36 und 46 überkront und wurzelkanalbehandelt",
+    "Zahn 38 teilretiniert",
+  ],
+  roentgen: opg("opg-karies-47-retiniert-48-v2", 2000, 953),
   actorCard: {
     role: "patient",
     name: "Katarina Nowak",

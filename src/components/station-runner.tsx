@@ -132,7 +132,9 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
       />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-6">
-        <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
+        <div
+          className={`grid items-start gap-5 ${caseData.roentgen ? "lg:grid-cols-[1.65fr_1fr]" : "lg:grid-cols-[1.25fr_1fr]"}`}
+        >
           {/* Aufgabenblatt */}
           <section className="card p-5 sm:p-6" aria-labelledby="aufgabenblatt">
             <h2 id="aufgabenblatt" className="mb-4 text-[20px] font-semibold leading-7">

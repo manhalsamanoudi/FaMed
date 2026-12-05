@@ -149,13 +149,24 @@ describe("Röntgenbilder (Anamnese)", () => {
     expect(statSync(file).size).toBeLessThan(500_000);
   });
 
-  it.each(anamnese)("$id: Aufgabenblatt hat einen passenden Röntgenbefund und eine Quellenangabe", (c) => {
-    const abschnitt = c.sheet.abschnitte.find((a) => a.titel.startsWith("Röntgenaufnahme"));
-    expect(abschnitt).toBeDefined();
-    const art = c.roentgen!.art.startsWith("Orthopantomogramm") ? "Orthopantomogramm" : "Einzelzahnaufnahme";
-    expect(abschnitt!.titel).toContain(art);
+  it.each(anamnese)("$id: wie im Übungstest nur die Aufnahme, Befund nur für die Bewertung", (c) => {
+    // Aufgabenblatt: kein schriftlicher Befund, der Prüfling interpretiert selbst
+    expect(c.sheet.abschnitte.some((a) => /Röntgen|Befund/.test(a.titel))).toBe(false);
+    expect(JSON.stringify(c.sheet.aufgabentext)).toContain("Interpretieren Sie die Aufnahme");
+    // Befund ist vorhanden, geht aber nicht an den Browser
+    expect(c.roentgenBefund?.length).toBeGreaterThan(0);
+    const json = JSON.stringify(toPublicCase(c));
+    for (const b of c.roentgenBefund!) expect(json).not.toContain(b);
+    expect(buildEvaluationPrompt(c, "Zahnarzt: Guten Tag")).toContain(c.roentgenBefund![0]);
+    // Quellenangabe (Lizenz verlangt Namensnennung)
     expect(c.roentgen!.quelle.lizenz).toMatch(/^CC /);
     expect(toPublicCase(c).roentgen).toEqual(c.roentgen);
+  });
+
+  it("Panoramaaufnahmen haben ein einheitliches Format (ca. 2:1)", () => {
+    for (const c of anamnese.filter((c) => c.roentgen!.breite > c.roentgen!.hoehe)) {
+      expect(c.roentgen!.breite / c.roentgen!.hoehe, c.id).toBeCloseTo(2.1, 1);
+    }
   });
 });
 

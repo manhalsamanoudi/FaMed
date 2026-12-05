@@ -162,6 +162,11 @@ export const caseSchema = z.object({
   beispiele: z.array(z.object({ zu: z.string(), saetze: z.array(z.string().min(1)).min(1) })).default([]),
   /** Echte Röntgenaufnahme zum Fall (Anamnese), wird im Aufgabenblatt angezeigt */
   roentgen: roentgenSchema.optional(),
+  /**
+   * Röntgenbefund (Fachsprache) – NUR für die Bewertung. Wie im Übungstest steht im Aufgabenblatt nur die
+   * Aufnahme; der Prüfling muss sie selbst interpretieren.
+   */
+  roentgenBefund: z.array(z.string().min(1)).min(1).optional(),
   /** Nur Arztbrief: Gespräch zum Anhören */
   arztbrief: z
     .object({

@@ -49,7 +49,7 @@ const FESTE_REGELN_GESPRAECH = `## Feste Regeln (werden zusätzlich automatisch 
 - Fehlerdichte (fehlerAnzahl pro 100 gesprochene Wörter): über 2,5 → strukturell höchstens 74; über 4 → höchstens 59; über 6 → höchstens 44.`;
 
 const STATION_FOKUS: Record<Case["stationType"], string> = {
-  anamnese: `Anamnesegespräch mit einem Patienten (Laie). Erwartet: Begrüßung und Vorstellung, offene Einstiegsfrage, strukturierte Erhebung (aktuelle Beschwerden, Vorerkrankungen, Medikation, Allergien, Noxen), offene und geschlossene Fragen, Raum für den Patienten, Empathie; danach Röntgenbefund, Verdachtsdiagnose und nächste Schritte in LAIENSPRACHE erklären und Rückfragen verständlich beantworten; Abschluss. Fachbegriffe gegenüber dem Patienten vermeiden oder sofort erklären.`,
+  anamnese: `Anamnesegespräch mit einem Patienten (Laie). Erwartet: Begrüßung und Vorstellung, offene Einstiegsfrage, strukturierte Erhebung (aktuelle Beschwerden, Vorerkrankungen, Medikation, Allergien, Noxen), offene und geschlossene Fragen, Raum für den Patienten, Empathie; danach die Röntgenaufnahme interpretieren (Befund), Verdachtsdiagnose und nächste Schritte in LAIENSPRACHE erklären und Rückfragen verständlich beantworten; Abschluss. Fachbegriffe gegenüber dem Patienten vermeiden oder sofort erklären.`,
   aufklaerung: `Aufklärungsgespräch mit einem Patienten (Laie). Der Prüfling FÜHRT das Gespräch und spricht den größten Teil der Zeit; die Rolle hört überwiegend zu und stellt nur wenige (1–4) einfache Rückfragen. Erwartet: Begrüßung und Einstieg (Anlass, Befinden), verständliche Erklärung von Ablauf, allgemeinen und speziellen Risiken, Risiken der Lokalanästhesie sowie Verhalten vor und nach dem Eingriff – vollständig laut Aufgabentext, in sinnvoller Reihenfolge, in LAIENSPRACHE; Verständnis rückversichern („Haben Sie das so weit verstanden?“); auf Sorgen eingehen; Rückfragen korrekt und verständlich beantworten; Abschluss mit Gelegenheit für Fragen.`,
   vorstellung: `Patientenvorstellung bei einer erfahrenen Kollegin / einem erfahrenen Kollegen. Der Prüfling stellt den Fall ZUSAMMENHÄNGEND und selbstständig vor, ohne dass die Kollegin oder der Kollege alles erfragen muss; die Rolle hört zu und stellt erst danach wenige (1–4) kurze Rückfragen. Erwartet: logische Gliederung (Patient:in mit Name, Alter, Vorstellungsgrund bzw. Verdachtsdiagnose → aktuelle Anamnese → Vorerkrankungen, Medikation, Allergien, Risikofaktoren → Befunde/Diagnostik → Diagnose → Medikation → Procedere), angemessene FACHSPRACHE, knapp und präzise (prägnant), Zahnangaben im FDI-Schema, Zahlen und Dosierungen fehlerfrei, Patientenangaben gern in indirekter Rede, Rückfragen präzise beantworten. Ablesen ganzer Stichpunktlisten ohne Satzbau ist ein Mangel.`,
   arztbrief: "",
@@ -74,7 +74,7 @@ ${STATION_FOKUS[c.stationType]}
 
 ## Aufgabenblatt des Prüflings
 ${sheetAlsText(c.sheet)}
-
+${roentgenTeil(c)}
 ## Material
 1. Audioaufnahme: Mikrofonspur des Prüflings (Zahnarzt/Zahnärztin). Die Stimme des Gesprächspartners kann leise im Hintergrund zu hören sein – bewerte nur den Prüfling. Die Audioaufnahme ist maßgeblich (Aussprache, Flüssigkeit, Pausen, Selbstkorrekturen).
 2. Automatisches Live-Transkript beider Seiten (kann Erkennungsfehler enthalten und glättet Fehler; im Zweifel gilt die Audioaufnahme):
@@ -193,4 +193,13 @@ ${FEHLER_ZAEHLEN}
 - nichtErklaerteFachbegriffe und ausspracheHinweise: leere Listen.
 - fluessigkeit: 2–3 Sätze zu Lesefluss, Satzverknüpfung und Struktur des Briefs.
 - Alle Texte auf Deutsch. Antworte nur mit dem JSON-Objekt.`;
+}
+
+/** Röntgenaufnahme: Der Prüfling sieht nur das Bild; der Befund dient allein der Bewertung. */
+function roentgenTeil(c: Case): string {
+  if (!c.roentgen) return "";
+  const befund = c.roentgenBefund?.length
+    ? `\nBefund der Aufnahme (nur für dich; der Prüfling hat KEINEN schriftlichen Befund, er musste die Aufnahme selbst interpretieren):\n${c.roentgenBefund.map((b) => `- ${b}`).join("\n")}\nNutze den Befund nur, um zu verstehen, worüber der Prüfling spricht. Bewertet wird weiterhin die Sprache, nicht die Richtigkeit der Bildinterpretation.`
+    : "";
+  return `\nIm Aufgabenblatt war außerdem eine Röntgenaufnahme (${c.roentgen.art}) abgebildet.${befund}\n`;
 }

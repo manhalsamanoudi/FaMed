@@ -4,9 +4,9 @@ import { RoentgenBild } from "./roentgen-bild";
 function Punkte({ punkte, tiefe = 0 }: { punkte: Punkt[]; tiefe?: number }) {
   const listStyle = tiefe === 0 ? "list-disc" : tiefe === 1 ? "list-[circle]" : "list-[square]";
   return (
-    <ul className={`${listStyle} space-y-1 pl-5`}>
+    <ul className={`${listStyle} space-y-1 pl-5 marker:text-muted`}>
       {punkte.map((p) => (
-        <li key={p.text}>
+        <li key={p.text} className="pl-0.5">
           {p.text}
           {p.unterpunkte?.length ? (
             <div className="mt-1">
@@ -19,40 +19,49 @@ function Punkte({ punkte, tiefe = 0 }: { punkte: Punkt[]; tiefe?: number }) {
   );
 }
 
-/** Aufgabenblatt im Aufbau des FaMed-Übungstests Zahnmedizin. */
-export function CaseSheet({ sheet, roentgen }: { sheet: Sheet; roentgen?: Roentgen | null }) {
-  // Die Aufnahme steht im Abschnitt mit dem Röntgenbefund (sonst vor dem Aufgabentext).
-  const roentgenAbschnitt = roentgen ? sheet.abschnitte.findIndex((a) => a.titel.startsWith("Röntgen")) : -1;
+/** Abschnittsüberschrift: klar abgesetzt, mit Trennlinie wie im Übungstest. */
+function Titel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="space-y-5 text-[15px] leading-6">
-      <section>
-        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Kurzbeschreibung</h3>
+    <h3 className="flex items-center gap-2 border-b border-border pb-1.5 text-[16px] font-semibold leading-6">
+      <span aria-hidden className="h-4 w-1 shrink-0 rounded-[2px] bg-accent" />
+      {children}
+    </h3>
+  );
+}
+
+/**
+ * Aufgabenblatt im Aufbau des FaMed-Übungstests Zahnmedizin:
+ * Kurzbeschreibung → Gesprächssituation → Informationen → Aufgabentext → (Röntgenaufnahme).
+ */
+export function CaseSheet({ sheet, roentgen }: { sheet: Sheet; roentgen?: Roentgen | null }) {
+  return (
+    <div className="space-y-6 text-[15px] leading-6">
+      <section aria-label="Kurzbeschreibung" className="rounded-[4px] border border-border bg-subtle px-4 py-3">
+        <p className="label-caption">Kurzbeschreibung</p>
         <p className="mt-1">{sheet.kurzbeschreibung}</p>
-      </section>
-      <section>
-        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Gesprächssituation</h3>
-        <p className="mt-1">{sheet.gespraechssituation}</p>
+        <p className="mt-2 border-t border-border pt-2">
+          <span className="font-semibold">Gesprächssituation:</span> {sheet.gespraechssituation}
+        </p>
       </section>
 
-      {sheet.abschnitte.map((a, i) => (
+      {sheet.abschnitte.map((a) => (
         <section key={a.titel}>
-          <h3 className="text-[14px] font-semibold leading-5 text-accent-text">{a.titel}</h3>
-          {roentgen && i === roentgenAbschnitt && (
-            <div className="mt-2">
-              <RoentgenBild roentgen={roentgen} />
-            </div>
-          )}
-          <dl className="mt-2 divide-y divide-border overflow-hidden rounded-[4px] border border-border">
+          <Titel>{a.titel}</Titel>
+          <dl className="divide-y divide-border">
             {a.eintraege.map((e) => (
-              <div key={e.label} className="grid sm:grid-cols-[minmax(9rem,32%)_1fr]">
-                <dt className="bg-subtle px-3 py-1.5 font-semibold sm:py-2">{e.label}</dt>
-                <dd className="px-3 py-2">
+              <div key={e.label} className="grid gap-x-4 py-2 sm:grid-cols-[11rem_1fr]">
+                <dt className="font-semibold text-muted">{e.label}</dt>
+                <dd>
                   {Array.isArray(e.wert) ? (
-                    <ul className="list-disc space-y-0.5 pl-5">
-                      {e.wert.map((w) => (
-                        <li key={w}>{w}</li>
-                      ))}
-                    </ul>
+                    e.wert.length === 1 ? (
+                      e.wert[0]
+                    ) : (
+                      <ul className="list-disc space-y-0.5 pl-5 marker:text-muted">
+                        {e.wert.map((w) => (
+                          <li key={w}>{w}</li>
+                        ))}
+                      </ul>
+                    )
                   ) : (
                     e.wert
                   )}
@@ -63,23 +72,25 @@ export function CaseSheet({ sheet, roentgen }: { sheet: Sheet; roentgen?: Roentg
         </section>
       ))}
 
-      {roentgen && roentgenAbschnitt === -1 && (
-        <section>
-          <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Röntgenaufnahme</h3>
+      <section>
+        <Titel>Aufgabentext</Titel>
+        <div className="mt-3 border-l-[3px] border-accent pl-4">
+          <p className="font-semibold">{sheet.aufgabentext.einleitung}</p>
           <div className="mt-2">
+            <Punkte punkte={sheet.aufgabentext.punkte} />
+          </div>
+          {sheet.aufgabentext.schluss && <p className="mt-3">{sheet.aufgabentext.schluss}</p>}
+        </div>
+      </section>
+
+      {roentgen && (
+        <section>
+          <Titel>Röntgenaufnahme</Titel>
+          <div className="mt-3">
             <RoentgenBild roentgen={roentgen} />
           </div>
         </section>
       )}
-
-      <section>
-        <h3 className="text-[14px] font-semibold leading-5 text-accent-text">Aufgabentext</h3>
-        <p className="mt-1 font-semibold">{sheet.aufgabentext.einleitung}</p>
-        <div className="mt-2">
-          <Punkte punkte={sheet.aufgabentext.punkte} />
-        </div>
-        {sheet.aufgabentext.schluss && <p className="mt-3">{sheet.aufgabentext.schluss}</p>}
-      </section>
     </div>
   );
 }
