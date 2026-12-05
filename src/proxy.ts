@@ -6,6 +6,8 @@ import { ACCESS_COOKIE, resolveAccess } from "@/lib/access/session";
  * /admin nur mit Master-Code.
  * API-Routen sind ausgenommen (siehe matcher): Der Proxy würde große Uploads
  * (> 10 MB) abschneiden. Die APIs prüfen den Zugang selbst.
+ * /roentgen ist frei: Die Aufnahmen stehen unter CC-Lizenz, und der Bildoptimierer
+ * (/_next/image) lädt sie serverseitig ohne Zugangs-Cookie.
  */
 export async function proxy(request: NextRequest) {
   const result = await resolveAccess(request.cookies.get(ACCESS_COOKIE)?.value);
@@ -29,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|zugang|_next/static|_next/image|favicon.ico|worklets).*)"],
+  matcher: ["/((?!api|zugang|_next/static|_next/image|favicon.ico|worklets|roentgen/).*)"],
 };
