@@ -158,14 +158,17 @@ describe("Röntgenbilder (Anamnese)", () => {
     const json = JSON.stringify(toPublicCase(c));
     for (const b of c.roentgenBefund!) expect(json).not.toContain(b);
     expect(buildEvaluationPrompt(c, "Zahnarzt: Guten Tag")).toContain(c.roentgenBefund![0]);
-    // Quellenangabe (Lizenz verlangt Namensnennung)
-    expect(c.roentgen!.quelle.lizenz).toMatch(/^CC /);
+    // Quellenangabe: synthetische Übungsaufnahme
+    expect(c.roentgen!.quelle.text).toMatch(/Synthetische Übungsaufnahme/);
     expect(toPublicCase(c).roentgen).toEqual(c.roentgen);
   });
 
-  it("Panoramaaufnahmen haben ein einheitliches Format (ca. 2:1)", () => {
-    for (const c of anamnese.filter((c) => c.roentgen!.breite > c.roentgen!.hoehe)) {
-      expect(c.roentgen!.breite / c.roentgen!.hoehe, c.id).toBeCloseTo(2.1, 1);
+  it("wie in der Prüfung immer ein OPG im Panoramaformat (keine Einzelzahnaufnahme)", () => {
+    for (const c of anamnese) {
+      expect(c.roentgen!.art, c.id).toBe("Orthopantomogramm (OPG)");
+      const verhaeltnis = c.roentgen!.breite / c.roentgen!.hoehe;
+      expect(verhaeltnis, c.id).toBeGreaterThanOrEqual(1.9);
+      expect(verhaeltnis, c.id).toBeLessThanOrEqual(2.6);
     }
   });
 });

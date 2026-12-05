@@ -63,14 +63,25 @@ function Quelle({ roentgen }: { roentgen: Roentgen }) {
   const q = roentgen.quelle;
   return (
     <p>
-      Aufnahme:{" "}
-      <a href={q.url} target="_blank" rel="noopener noreferrer" className="link">
-        {q.text}
-      </a>
-      ,{" "}
-      <a href={q.lizenzUrl} target="_blank" rel="noopener noreferrer" className="link">
-        {q.lizenz}
-      </a>
+      {q.url ? (
+        <a href={q.url} target="_blank" rel="noopener noreferrer" className="link">
+          {q.text}
+        </a>
+      ) : (
+        q.text
+      )}
+      {q.lizenz && (
+        <>
+          ,{" "}
+          {q.lizenzUrl ? (
+            <a href={q.lizenzUrl} target="_blank" rel="noopener noreferrer" className="link">
+              {q.lizenz}
+            </a>
+          ) : (
+            q.lizenz
+          )}
+        </>
+      )}
       {q.aenderungen ? ` (${q.aenderungen})` : ""}
     </p>
   );

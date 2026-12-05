@@ -18,30 +18,22 @@ const kurz = (nachname: string) =>
   `Sie sind Zahnarzt/-ärztin in einer Praxis. Ein neuer Patient/eine neue Patientin kommt zu Ihnen. Führen Sie ein strukturiertes Anamnesegespräch durch und interpretieren Sie eine Röntgenaufnahme. Sie sprechen mit Herrn/Frau ${nachname}. Sie haben für die gesamte Situation maximal 11 Minuten Zeit.`;
 
 /*
- * Röntgenbilder: echte, anonymisierte Aufnahmen.
- * - Panoramaaufnahmen aus dem DENTEX-Datensatz (MICCAI 2023), CC BY 4.0. Die Befunde je Zahn (FDI) sind dort von
- *   Fachleuten markiert; die Bilder wurden danach ausgesucht, dass sie zum Fall passen.
- * - Zahnfilm Parodontitis: Wikimedia Commons, CC BY-SA 4.0.
- * Ansicht wie üblich: rechte Patientenseite links im Bild.
+ * Röntgenbilder: wie in der Prüfung immer ein OPG. Synthetische Übungsaufnahmen (keine echten Patientenbilder),
+ * je Fall ausgewählt und so bearbeitet, dass der Befund zum Fall passt (z. B. Karies, apikale Aufhellung,
+ * elongierter Zahn eingefügt). Ansicht wie üblich: rechte Patientenseite links im Bild.
+ * Die Befunde in roentgenBefund sind am jeweiligen Bild abgelesen (FDI).
  */
-const DENTEX = {
-  text: "DENTEX-Datensatz, Hamamci et al., MICCAI 2023",
-  url: "https://doi.org/10.5281/zenodo.7812323",
-  lizenz: "CC BY 4.0",
-  lizenzUrl: "https://creativecommons.org/licenses/by/4.0/deed.de",
-};
-
-const opg = (datei: string, breite: number, hoehe: number, aenderungen = "zugeschnitten, Kontrast angepasst"): Roentgen => ({
+const opg = (datei: string, hoehe: number): Roentgen => ({
   src: `/roentgen/${datei}.jpg`,
   art: "Orthopantomogramm (OPG)",
-  breite,
+  breite: 1600,
   hoehe,
-  quelle: { ...DENTEX, aenderungen },
+  quelle: { text: "Synthetische Übungsaufnahme, keine echte Patientenaufnahme", aenderungen: "für den Fall bearbeitet" },
 });
 
 export const perikoronitis38: CaseInput = {
   id: "anamnese-perikoronitis",
-  version: 3,
+  version: 4,
   stationType: "anamnese",
   title: "Schmerzen hinten unten links",
   untertitel: "Neuer Patient mit Schwellung und eingeschränkter Mundöffnung",
@@ -54,12 +46,13 @@ export const perikoronitis38: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 38 teilretiniert und mesioanguliert, Krone unterhalb der Okklusionsebene",
-    "sichelförmige Aufhellung distal der Krone 38 (erweiterter Follikelraum)",
+    "Zahn 38 teilretiniert und mesioanguliert, Krone unterhalb der Okklusionsebene, liegt distal an 37 an",
     "Zahn 37 ohne Karies, keine Wurzelresorption",
-    "Zahn 46 wurzelkanalbehandelt, ohne apikale Aufhellung",
+    "Zähne 16 und 17 fehlen, Zahn 18 steht isoliert",
+    "Nebenbefund: tiefe Karies an Zahn 25, pulpanah",
+    "Füllungen an 36, 37, 46 und 47",
   ],
-  roentgen: opg("opg-perikoronitis-38-v2", 2000, 952),
+  roentgen: opg("opg-perikoronitis-38", 695),
   actorCard: {
     role: "patient",
     name: "Tobias Lehmann",
@@ -76,7 +69,8 @@ export const perikoronitis38: CaseInput = {
       "Es schmeckt unangenehm im Mund, beim Kauen auf der linken Seite tut es weh.",
       "Er hat zweimal täglich Ibuprofen 400 mg genommen, das hilft nur kurz.",
       "Vor etwa einem Jahr hatte er an der gleichen Stelle schon einmal kurz Beschwerden, die von allein weggingen.",
-      "Unten rechts hat er vor einigen Jahren eine Wurzelbehandlung bekommen, der Zahn macht keine Probleme.",
+      "Oben rechts wurden ihm vor einigen Jahren zwei Backenzähne gezogen, unten hat er auf beiden Seiten Füllungen.",
+      "Oben links ist ein Zahn seit ein paar Wochen empfindlich bei Süßem und Kaltem, das hat er bisher ignoriert.",
       "Vorerkrankungen: leichtes Asthma, nutzt bei Bedarf ein Spray (Salbutamol), zuletzt vor einigen Wochen.",
       "Allergie: gegen Penicillin, bekam als Kind einen Hautausschlag.",
       "Raucht seit 10 Jahren etwa 10 Zigaretten am Tag, Alkohol nur am Wochenende ein paar Bier.",
@@ -104,8 +98,8 @@ export const perikoronitis38: CaseInput = {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
         "Auf dem Röntgenbild sieht man, dass Ihr unterer linker Weisheitszahn nur teilweise durchgebrochen ist und schräg im Kiefer liegt.",
-        "Hinter der Krone ist ein dunkler Saum zu sehen. Dort hat sich unter dem Zahnfleisch eine Tasche gebildet, in der sich Bakterien sammeln.",
-        "Der Nachbarzahn ist gesund.",
+        "Der Zahn hat nicht genug Platz. Über seinem hinteren Teil liegt noch Zahnfleisch, darunter sammeln sich Bakterien. Der Nachbarzahn ist gesund.",
+        "Außerdem sieht man oben links an einem kleinen Backenzahn ein tiefes Loch. Das passt zu Ihrer Empfindlichkeit dort und sollte bald behandelt werden.",
       ],
     },
     {
@@ -121,7 +115,7 @@ export const perikoronitis38: CaseInput = {
 
 export const abszess46: CaseInput = {
   id: "anamnese-schwellung-46",
-  version: 2,
+  version: 3,
   stationType: "anamnese",
   title: "Dicke Wange rechts",
   untertitel: "Neue Patientin mit Schwellung und Fieber",
@@ -134,12 +128,12 @@ export const abszess46: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "tiefe Karies an Zahn 46, bis in die Pulpa reichend",
-    "periapikale Aufhellung an den Wurzeln von 46",
+    "tiefe Karies distal-okklusal an Zahn 46, bis in die Pulpa reichend",
+    "periapikale Aufhellungen an beiden Wurzeln von 46",
     "Nachbarzähne 45 und 47 unauffällig",
-    "festsitzende Brücke im Unterkiefer-Frontzahnbereich",
+    "Füllungen an 34 und 35",
   ],
-  roentgen: opg("opg-karies-46-v2", 2000, 952),
+  roentgen: opg("opg-abszess-46", 800),
   actorCard: {
     role: "patient",
     name: "Elena Petrova",
@@ -154,7 +148,7 @@ export const abszess46: CaseInput = {
       "Gestern Abend 38,4 °C Fieber, heute fühlt sie sich schlapp.",
       "Mundöffnung und Schlucken sind normal möglich, keine Atemnot.",
       "In dem Zahn ist seit einigen Monaten ein Loch, es ist ein Stück abgebrochen; sie war seitdem nicht beim Zahnarzt.",
-      "Unten vorne hat sie seit fünf Jahren eine Brücke, nach einem Sturz mit dem Fahrrad.",
+      "Unten links hat sie zwei Füllungen, die vor einigen Jahren gemacht wurden und keine Probleme machen.",
       "Sie hat Ibuprofen 400 mg genommen, zuletzt heute früh, es hilft nur ein paar Stunden.",
       "Vorerkrankung: Schilddrüsenunterfunktion, nimmt morgens L-Thyroxin 50 µg.",
       "Sie nimmt die Pille. Sie ist nicht schwanger.",
@@ -177,7 +171,7 @@ export const abszess46: CaseInput = {
   },
   vocabulary: [
     "Abszess", "Schwellung", "Wange", "Ibuprofen", "L-Thyroxin", "Schilddrüsenunterfunktion", "Pille", "Fieber",
-    "Röntgenbild", "Wurzelbehandlung", "Antibiotikum", "Brücke",
+    "Röntgenbild", "Wurzelbehandlung", "Antibiotikum", "Füllung",
   ],
   beispiele: [
     {
@@ -200,9 +194,9 @@ export const abszess46: CaseInput = {
 
 export const dentitio3828: CaseInput = {
   id: "anamnese-dentitio-38-28",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
-  title: "Dentitio difficilis 38 und 28",
+  title: "Dentitio difficilis 38, retinierte Zähne 18 und 13",
   untertitel: "Neuer Patient mit Druckschmerz hinten links",
   durationSeconds: GESPRAECHSZEIT,
   sheet: {
@@ -213,13 +207,12 @@ export const dentitio3828: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 38 vollständig retiniert, mesioanguliert im Knochen, Krone liegt an der distalen Wurzel von 37 an",
-    "erweiterter Follikelraum um die Krone 38",
-    "Zahn 28 retiniert, hochstehend im Oberkiefer (Tuber maxillae)",
-    "18 und 48 nicht angelegt",
-    "kleine kariöse Läsion an 47",
+    "Zahn 38 teilretiniert und mesioanguliert, Krone liegt distal an 37 an",
+    "Zahn 18 retiniert, quer verlagert im Tuber maxillae",
+    "Zahn 13 retiniert und hoch im Oberkiefer verlagert (schräg über den Wurzeln der Nachbarzähne)",
+    "Füllung an 25",
   ],
-  roentgen: opg("opg-retiniert-38-28-v2", 2000, 953),
+  roentgen: opg("opg-dentitio-38-18", 683),
   actorCard: {
     role: "patient",
     name: "Jonas Becker",
@@ -232,7 +225,8 @@ export const dentitio3828: CaseInput = {
       "Das Zahnfleisch hinter dem letzten Backenzahn unten links ist leicht geschwollen und tut beim Kauen weh.",
       "Den Mund kann er etwas weniger weit öffnen als sonst, Schlucken geht normal.",
       "Kein Fieber, er hat gestern 37,2 °C gemessen.",
-      "Oben links hinten spürt er manchmal ein Druckgefühl, das kommt und geht.",
+      "Oben rechts hinten spürt er manchmal ein Druckgefühl, das kommt und geht.",
+      "Als Kind hat ihm ein Zahnarzt gesagt, dass oben rechts ein Eckzahn 'nicht richtig rausgekommen' ist. Eine Spange hatte er nie.",
       "Vor etwa einem Jahr hatte er schon einmal ähnliche Beschwerden, die nach ein paar Tagen weg waren.",
       "Er nimmt seit drei Tagen Ibuprofen 400 mg, zweimal täglich, das hilft ganz gut.",
       "Vorerkrankungen: keine. Er hat Heuschnupfen und nimmt im Frühjahr Cetirizin.",
@@ -250,7 +244,7 @@ export const dentitio3828: CaseInput = {
     checklist: checklisteAnamnese([
       { id: "begleitsymptome-dd", label: "Mundöffnung, Schluckbeschwerden und Fieber erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["Dentitio difficilis", "retiniert", "mesioanguliert", "Follikelraum", "Osteotomie", "Unterkiefernerv", "Orthopantomogramm"],
+    fachbegriffe: ["Dentitio difficilis", "teilretiniert", "retiniert", "mesioanguliert", "verlagert", "Tuber maxillae", "Osteotomie", "Orthopantomogramm"],
   },
   vocabulary: [
     "Weisheitszahn", "Dentitio difficilis", "retiniert", "mesioanguliert", "Orthopantomogramm", "Ibuprofen", "Cetirizin",
@@ -260,17 +254,17 @@ export const dentitio3828: CaseInput = {
     {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
-        "Auf dem Röntgenbild sieht man, dass Ihr unterer linker Weisheitszahn ganz im Knochen liegt und schräg gegen den Nachbarzahn drückt.",
-        "Auch oben links liegt ein Weisheitszahn noch im Kiefer. Auf der rechten Seite sind keine Weisheitszähne angelegt.",
-        "Am hintersten Backenzahn unten rechts ist ein kleines Loch zu sehen.",
+        "Auf dem Röntgenbild sieht man, dass Ihr unterer linker Weisheitszahn nur teilweise durchgebrochen ist und schräg gegen den Nachbarzahn drückt.",
+        "Oben rechts liegt der Weisheitszahn quer im Kiefer. Außerdem steckt oben rechts ein Eckzahn noch hoch im Knochen, er ist nie durchgebrochen.",
+        "Oben links ist eine Füllung zu sehen.",
       ],
     },
     {
       zu: "Verdachtsdiagnose und nächste Schritte",
       saetze: [
         "Ich vermute, dass Ihr Weisheitszahn keinen Platz zum Durchbrechen hat und deshalb das Zahnfleisch reizt. Das nennt man erschwerten Zahndurchbruch.",
-        "Ich empfehle, die beiden linken Weisheitszähne in einem Termin unter örtlicher Betäubung zu entfernen. Vorher klären wir Sie über die Risiken auf, zum Beispiel über den Nerv im Unterkiefer.",
-        "Das kleine Loch unten rechts versorgen wir mit einer Füllung.",
+        "Ich empfehle, den unteren linken Weisheitszahn unter örtlicher Betäubung zu entfernen. Vorher klären wir Sie über die Risiken auf, zum Beispiel über den Nerv im Unterkiefer.",
+        "Der quer liegende obere Weisheitszahn drückt und sollte ebenfalls entfernt werden. Den verlagerten Eckzahn kontrollieren wir; ob er behandelt werden muss, besprechen wir in Ruhe.",
       ],
     },
   ],
@@ -278,7 +272,7 @@ export const dentitio3828: CaseInput = {
 
 export const karies25: CaseInput = {
   id: "anamnese-karies-25",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Karies profunda 25 (Hashimoto)",
   untertitel: "Neue Patientin mit Zahnschmerzen oben links",
@@ -291,13 +285,12 @@ export const karies25: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "tiefe Karies an Zahn 25, bis in Pulpanähe reichend",
+    "tiefe Karies mesial-okklusal an Zahn 25, pulpanah",
     "keine periapikale Aufhellung an 25",
-    "Zähne 18, 28, 38 und 48 retiniert; 38 mesioanguliert im Knochen",
-    "36 wurzelkanalbehandelt, apikale Aufhellung an 36",
-    "weitere kariöse Läsionen an 14, 16 und 35",
+    "Füllungen an 44 und 45",
+    "alle Weisheitszähne durchgebrochen, übrige Zähne ohne Befund",
   ],
-  roentgen: opg("opg-karies-25-v2", 2000, 953),
+  roentgen: opg("opg-karies-25", 800),
   actorCard: {
     role: "patient",
     name: "Sabine Wagner",
@@ -317,13 +310,13 @@ export const karies25: CaseInput = {
       "Sie verhütet mit einer Kupferspirale und ist nicht schwanger.",
       "Sie raucht nicht, trinkt gelegentlich ein Glas Wein.",
       "Letzter Zahnarztbesuch vor etwa drei Jahren, vor dem Umzug.",
-      "Von ihren Weisheitszähnen weiß sie nichts, die haben nie wehgetan.",
-      "Unten links hat sie vor Jahren eine Wurzelbehandlung bekommen, der Zahn macht keine Beschwerden.",
+      "Ihre Weisheitszähne sind alle durchgebrochen und haben nie Probleme gemacht.",
+      "Unten rechts hat sie zwei ältere Füllungen, die machen keine Beschwerden.",
     ],
     followUpQuestions: [
       "Kann man den Zahn retten oder muss er raus?",
       "Ist die Behandlung mit meiner Schilddrüse ein Problem?",
-      "Und die Weisheitszähne – müssen die jetzt auch alle raus?",
+      "Brauche ich danach eine Krone auf dem Zahn?",
     ],
   },
   rubric: {
@@ -331,11 +324,11 @@ export const karies25: CaseInput = {
       { id: "pulpitis-zeichen", label: "Reiz- und Nachtschmerz (Dauer nach Kältereiz) erfragt", weight: 1 },
       { id: "schilddruese", label: "Hashimoto-Thyreoiditis und L-Thyroxin genau erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["Karies profunda", "Pulpitis", "irreversibel", "Wurzelkanalbehandlung", "Pulpa", "retiniert", "Hashimoto-Thyreoiditis", "Kofferdam"],
+    fachbegriffe: ["Karies profunda", "Pulpitis", "irreversibel", "Wurzelkanalbehandlung", "Pulpa", "approximal", "Hashimoto-Thyreoiditis", "Kofferdam"],
   },
   vocabulary: [
     "Karies", "Pulpitis", "Wurzelkanalbehandlung", "Hashimoto", "Thyreoiditis", "L-Thyroxin", "Latexallergie",
-    "Kupferspirale", "Ibuprofen", "Weisheitszähne", "retiniert", "Kofferdam", "Orthopantomogramm",
+    "Kupferspirale", "Ibuprofen", "Füllung", "Krone", "Kofferdam", "Orthopantomogramm",
   ],
   beispiele: [
     {
@@ -343,7 +336,7 @@ export const karies25: CaseInput = {
       saetze: [
         "Auf dem Röntgenbild sieht man an Ihrem zweiten kleinen Backenzahn oben links ein tiefes Loch, das schon sehr nah am Zahnnerv liegt.",
         "An der Wurzelspitze ist noch keine Entzündung im Knochen zu sehen.",
-        "Außerdem liegen alle vier Weisheitszähne noch im Kiefer, und an einigen anderen Zähnen sind kleinere Löcher zu sehen.",
+        "Die übrigen Zähne sehen gut aus. Unten rechts sind zwei ältere Füllungen zu sehen.",
       ],
     },
     {
@@ -359,7 +352,7 @@ export const karies25: CaseInput = {
 
 export const dentitio38Elongation28: CaseInput = {
   id: "anamnese-dentitio-38-elongation-28",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Dentitio difficilis 38, 27 fehlt, 28 elongiert",
   untertitel: "Neuer Patient mit Zahnfleischschwellung hinten links",
@@ -372,12 +365,12 @@ export const dentitio38Elongation28: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 38 teilretiniert, nach mesial gekippt, distal von 37",
-    "Zahn 27 fehlt; Zahn 28 ohne Gegenzahn elongiert (nach unten gewandert), Wurzeloberfläche teilweise freiliegend",
-    "Zähne 36 und 46 fehlen, 37 nach mesial gekippt",
+    "Zahn 38 teilretiniert und mesioanguliert, distal von 37",
+    "Zahn 27 fehlt; Zahn 28 elongiert (über die Okklusionsebene nach unten gewandert, Richtung 38)",
+    "kariöse Läsionen okklusal an 46 und 47 sowie an 35",
     "kein Hinweis auf eine Zyste",
   ],
-  roentgen: opg("opg-38-elongation-28-v2", 2000, 952),
+  roentgen: opg("opg-elongation-28", 685),
   actorCard: {
     role: "patient",
     name: "Stefan Krüger",
@@ -392,7 +385,7 @@ export const dentitio38Elongation28: CaseInput = {
       "Er kann den Mund etwas weniger weit öffnen, Schlucken geht.",
       "Kein Fieber.",
       "Oben links wurde vor etwa fünf Jahren ein Backenzahn gezogen. Seitdem kommt ihm der Zahn dahinter 'länger' vor, er ist am Zahnhals empfindlich bei Kaltem.",
-      "Unten links und unten rechts fehlen schon lange je ein Backenzahn, die wurden vor Jahren gezogen.",
+      "Unten rechts ist es beim Kauen manchmal etwas empfindlich, das hat er aber nicht ernst genommen.",
       "Er nimmt bei Bedarf Ibuprofen 600 mg, zuletzt gestern Abend.",
       "Vorerkrankung: Bluthochdruck, nimmt morgens Amlodipin 5 mg. Wegen Sodbrennen nimmt er Pantoprazol 20 mg.",
       "Allergien: keine bekannt.",
@@ -402,7 +395,7 @@ export const dentitio38Elongation28: CaseInput = {
     followUpQuestions: [
       "Warum soll der obere Zahn raus? Der ist doch gesund.",
       "Kann ich danach gleich wieder Lkw fahren?",
-      "Und was passiert mit den ganzen Lücken?",
+      "Und was ist mit der Lücke oben links?",
     ],
   },
   rubric: {
@@ -421,7 +414,7 @@ export const dentitio38Elongation28: CaseInput = {
       saetze: [
         "Auf dem Röntgenbild sieht man, dass Ihr unterer linker Weisheitszahn nur zum Teil durchgebrochen ist und schräg nach vorne gekippt ist.",
         "Oben links fehlt ein Backenzahn. Der Weisheitszahn dahinter hat keinen Gegenspieler mehr und ist deshalb nach unten gewachsen. Ein Teil seiner Wurzel liegt frei.",
-        "Unten fehlen auf beiden Seiten je ein Backenzahn, die Nachbarzähne sind in die Lücken gekippt.",
+        "Außerdem sind an einigen Backenzähnen unten Löcher zu sehen, unten rechts an zwei großen Backenzähnen.",
       ],
     },
     {
@@ -429,7 +422,7 @@ export const dentitio38Elongation28: CaseInput = {
       saetze: [
         "Ich vermute einen erschwerten Durchbruch des unteren Weisheitszahns mit einer Entzündung des Zahnfleisches darum.",
         "Heute reinigen und spülen wir die Zahnfleischtasche, dazu bekommen Sie eine Mundspüllösung.",
-        "Wenn die Entzündung abgeklungen ist, sollten beide linken Weisheitszähne entfernt werden. Der obere drückt auf das Zahnfleisch und ist schwer sauber zu halten. Danach besprechen wir, wie wir die Lücken versorgen.",
+        "Wenn die Entzündung abgeklungen ist, sollten beide linken Weisheitszähne entfernt werden. Der obere drückt auf das Zahnfleisch und ist schwer sauber zu halten. Die Löcher versorgen wir mit Füllungen.",
       ],
     },
   ],
@@ -437,7 +430,7 @@ export const dentitio38Elongation28: CaseInput = {
 
 export const fraktur16: CaseInput = {
   id: "anamnese-fraktur-16",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Sensitivität, abgebrochener Zahn 16",
   untertitel: "Neue Patientin mit abgebrochenem Backenzahn",
@@ -450,12 +443,12 @@ export const fraktur16: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 16: Krone weitgehend zerstört, Fraktur und Karies bis unter den Knochenrand, nicht erhaltungswürdig",
-    "Zähne 17 und 18 fehlen",
-    "festsitzende Brücken im Oberkiefer rechts und links, Pfeilerzähne teilweise wurzelkanalbehandelt",
-    "Unterkiefer: Seitenzähne beidseits fehlend (Freiendsituation), Restbezahnung im Front- und Prämolarenbereich",
+    "Zahn 16: Krone frakturiert, nur noch Wurzelrest, nicht erhaltungswürdig",
+    "tiefe Karies an Zahn 17; Zahn 18 fehlt",
+    "festsitzende Brücke im linken Oberkiefer von 24 auf 27 (Brückenglieder 25 und 26)",
+    "Zähne 44 und 45 wurzelkanalbehandelt",
   ],
-  roentgen: opg("opg-fraktur-16-v2", 2000, 952),
+  roentgen: opg("opg-fraktur-16", 652),
   actorCard: {
     role: "patient",
     name: "Helga Schmitt",
@@ -469,8 +462,9 @@ export const fraktur16: CaseInput = {
       "Der Zahn war schon seit einigen Wochen empfindlich auf Kaltes und Süßes.",
       "Auch unten vorne sind die Zahnhälse beim Zähneputzen und bei kaltem Wasser empfindlich.",
       "Keine Schwellung, kein Fieber.",
-      "Unten fehlen ihr hinten auf beiden Seiten die Backenzähne. Ihre alte herausnehmbare Prothese drückte, deshalb liegt sie seit Jahren in der Schublade.",
-      "Kauen kann sie nur noch schlecht, jetzt auf der rechten Seite gar nicht mehr.",
+      "Auch der Zahn dahinter ist seit einiger Zeit bei Süßem empfindlich.",
+      "Oben links hat sie seit etwa zehn Jahren eine Brücke, die gut hält. Unten rechts wurden vor Jahren zwei Zähne wurzelbehandelt.",
+      "Auf der rechten Seite kann sie jetzt gar nicht mehr kauen.",
       "Vorerkrankungen: Bluthochdruck, nimmt Ramipril 5 mg morgens. Vorhofflimmern, nimmt dafür das Blutverdünnungsmittel Apixaban (Eliquis) 5 mg morgens und abends.",
       "Allergie: Pflaster, davon bekommt sie gerötete Haut.",
       "Sie raucht nicht und trinkt keinen Alkohol.",
@@ -487,7 +481,7 @@ export const fraktur16: CaseInput = {
       { id: "blutverduenner", label: "Blutverdünner (Apixaban) genau erfragt und für die Extraktion berücksichtigt", weight: 2 },
       { id: "zahnersatz", label: "Bisherigen Zahnersatz und Kaufunktion erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["Kronenfraktur", "nicht erhaltungswürdig", "Extraktion", "Antikoagulation", "Dentinhypersensibilität", "Freiendsituation", "Teilprothese"],
+    fachbegriffe: ["Kronenfraktur", "Wurzelrest", "nicht erhaltungswürdig", "Extraktion", "Antikoagulation", "Dentinhypersensibilität", "Karies profunda"],
   },
   vocabulary: [
     "Kronenfraktur", "Extraktion", "Apixaban", "Eliquis", "Vorhofflimmern", "Ramipril", "Blutverdünner", "Zahnersatz",
@@ -497,8 +491,8 @@ export const fraktur16: CaseInput = {
     {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
-        "Auf dem Röntgenbild sieht man, dass von Ihrem ersten großen Backenzahn oben rechts fast die ganze Krone fehlt. Der Bruch und die Karies reichen bis unter den Knochen.",
-        "Oben haben Sie rechts und links Brücken. Unten fehlen auf beiden Seiten die Backenzähne.",
+        "Auf dem Röntgenbild sieht man, dass von Ihrem ersten großen Backenzahn oben rechts nur noch die Wurzel übrig ist.",
+        "Auch der Zahn dahinter hat ein tiefes Loch. Oben links sieht man Ihre Brücke, unten rechts zwei wurzelbehandelte Zähne.",
       ],
     },
     {
@@ -506,7 +500,7 @@ export const fraktur16: CaseInput = {
       saetze: [
         "Leider kann man den Zahn nicht mehr erhalten, er sollte gezogen werden.",
         "Wegen Ihres Blutverdünners sprechen wir vorher mit Ihrem Hausarzt oder Kardiologen. Bitte setzen Sie das Medikament nicht selbst ab. Wir sorgen nach dem Ziehen gut für die Blutstillung.",
-        "Die empfindlichen Zahnhälse behandeln wir mit einem Fluoridlack. Danach planen wir gemeinsam einen neuen Zahnersatz, damit Sie wieder gut kauen können.",
+        "Das Loch im Nachbarzahn versorgen wir, die empfindlichen Zahnhälse behandeln wir mit einem Fluoridlack. Danach planen wir gemeinsam, wie wir die Lücke schließen.",
       ],
     },
   ],
@@ -514,7 +508,7 @@ export const fraktur16: CaseInput = {
 
 export const bruxismus36: CaseInput = {
   id: "anamnese-bruxismus",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Bruxismus, insuffiziente Wurzelfüllung 36",
   untertitel: "Neuer Patient mit Kieferschmerzen am Morgen",
@@ -527,12 +521,12 @@ export const bruxismus36: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 36 mit Krone versorgt und wurzelkanalbehandelt; Wurzelfüllungen zu kurz und nicht randständig (insuffizient)",
-    "apikale Aufhellung an 36",
-    "Zahn 46 fehlt, 47 in die Lücke nach mesial gekippt",
+    "Zahn 36 mit Krone versorgt und wurzelkanalbehandelt",
+    "apikale Aufhellungen an beiden Wurzeln von 36 (Verdacht auf insuffiziente Wurzelfüllung)",
+    "übrige Bezahnung vollständig, einschließlich der Weisheitszähne",
     "Kiefergelenke ohne grobe Auffälligkeiten",
   ],
-  roentgen: opg("opg-wurzelfuellung-36-v2", 2000, 953),
+  roentgen: opg("opg-wurzelfuellung-36", 685),
   actorCard: {
     role: "patient",
     name: "Florian Weber",
@@ -549,7 +543,7 @@ export const bruxismus36: CaseInput = {
       "Das linke Kiefergelenk knackt manchmal beim Öffnen, die Mundöffnung ist aber normal.",
       "Unten links hat er beim festen Zubeißen manchmal ein dumpfes Gefühl. Der Zahn wurde vor etwa acht Jahren wurzelbehandelt und bekam eine Krone.",
       "Keine Schwellung, kein Fieber.",
-      "Unten rechts wurde ihm als Student ein Backenzahn gezogen, die Lücke wurde nie versorgt.",
+      "Seine Weisheitszähne hat er alle noch, die machen keine Probleme.",
       "Gegen die Kopfschmerzen nimmt er ab und zu Paracetamol 500 mg.",
       "Vorerkrankungen: Rückenschmerzen, dafür macht er Physiotherapie. Keine Dauermedikamente.",
       "Allergie: gegen Metamizol (Novalgin), davon bekam er Hautausschlag.",
@@ -576,8 +570,8 @@ export const bruxismus36: CaseInput = {
     {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
-        "Auf dem Röntgenbild sieht man an Ihrem Backenzahn unten links die Krone und die alte Wurzelfüllung. Die Füllung reicht nicht bis zur Wurzelspitze.",
-        "An der Wurzelspitze ist ein dunkler Bereich zu sehen. Das deutet auf eine leichte, chronische Entzündung im Knochen hin.",
+        "Auf dem Röntgenbild sieht man an Ihrem ersten großen Backenzahn unten links die Krone und die alte Wurzelfüllung.",
+        "An beiden Wurzelspitzen ist ein dunkler Bereich zu sehen. Das deutet auf eine chronische Entzündung im Knochen hin, die alte Wurzelfüllung ist vermutlich nicht mehr dicht.",
         "Die Kiefergelenke sehen auf dem Bild unauffällig aus.",
       ],
     },
@@ -594,7 +588,7 @@ export const bruxismus36: CaseInput = {
 
 export const apikal25: CaseInput = {
   id: "anamnese-apikale-parodontitis-25",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Apikale Parodontitis 25 nach Wurzelbehandlung",
   untertitel: "Neue Patientin mit Aufbissschmerz oben links",
@@ -607,12 +601,12 @@ export const apikal25: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "Zahn 25: Zustand nach Wurzelkanalbehandlung, Krone tief zerstört (Wurzelrest), Wurzelfüllung unvollständig",
-    "ausgedehnte apikale Aufhellung an 25",
-    "Zahn 48 horizontal verlagert und retiniert; 47 fehlt",
-    "Zahn 38 teilretiniert; tiefe Karies distal an 37",
+    "Zahn 25 wurzelkanalbehandelt, runde apikale Aufhellung an der Wurzelspitze",
+    "Implantat regio 11",
+    "Wurzelreste regio 48",
+    "übrige Zähne ohne auffälligen Befund",
   ],
-  roentgen: opg("opg-apikal-25-v2", 2000, 953, "zugeschnitten, Kontrast angepasst, horizontal gespiegelt"),
+  roentgen: opg("opg-apikal-25", 684),
   actorCard: {
     role: "patient",
     name: "Ayşe Demir",
@@ -623,19 +617,20 @@ export const apikal25: CaseInput = {
     facts: [
       "Seit vier Tagen Schmerzen oben links, der Zahn fühlt sich 'zu lang' an und Aufbeißen tut sehr weh.",
       "Über dem Zahn ist das Zahnfleisch geschwollen. Da ist ein kleiner 'Pickel', aus dem manchmal etwas schlecht Schmeckendes kommt.",
-      "Der Zahn wurde vor etwa sechs Jahren wurzelbehandelt. Später ist ein großes Stück abgebrochen, eine Krone wurde nie gemacht.",
+      "Der Zahn wurde vor etwa sechs Jahren wurzelbehandelt und hat eine große Füllung, eine Krone wurde nie gemacht.",
+      "Oben vorne hat sie seit acht Jahren ein Implantat, nach einem Sturz.",
       "Kein Fieber, die Wange ist nicht dick.",
       "Ibuprofen 400 mg hilft gut, sie nimmt es seit drei Tagen zwei- bis dreimal täglich.",
       "Vorerkrankung: Diabetes Typ 2 seit vier Jahren, nimmt Metformin 1000 mg morgens und abends. Der Hausarzt sagt, der Langzeitzucker (HbA1c) ist mit 7,2 'ganz gut'.",
       "Allergie: gegen Jod, sie bekam einmal Ausschlag nach einem Desinfektionsmittel.",
       "Sie raucht nicht und trinkt keinen Alkohol.",
       "Letzter Zahnarztbesuch vor etwa zwei Jahren.",
-      "Die unteren Weisheitszähne haben nie wehgetan. Ein Zahnarzt in der Türkei hat ihr gesagt, dass sie schief liegen.",
+      "Unten rechts ganz hinten ist vor Jahren ein Weisheitszahn abgebrochen. Die Reste sind noch drin, tun aber nicht weh.",
     ],
     followUpQuestions: [
-      "Warum muss der Zahn raus? Der war doch schon wurzelbehandelt!",
+      "Muss der Zahn jetzt raus? Der war doch schon wurzelbehandelt!",
       "Heilt das mit meinem Zucker überhaupt gut?",
-      "Was kommt dann in die Lücke?",
+      "Was passiert mit den Wurzelresten unten?",
     ],
   },
   rubric: {
@@ -643,27 +638,26 @@ export const apikal25: CaseInput = {
       { id: "vorbehandlung", label: "Frühere Wurzelbehandlung und Verlauf am Zahn erfragt", weight: 1 },
       { id: "diabetes", label: "Diabetes und Einstellung (HbA1c) erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["apikale Parodontitis", "Fistel", "Wurzelrest", "nicht erhaltungswürdig", "Extraktion", "retiniert", "Diabetes mellitus"],
+    fachbegriffe: ["apikale Parodontitis", "Fistel", "Revision", "Wurzelspitzenresektion", "Wurzelrest", "Implantat", "Diabetes mellitus"],
   },
   vocabulary: [
-    "apikale Parodontitis", "Fistel", "Wurzelrest", "Wurzelbehandlung", "Extraktion", "Metformin", "Diabetes",
-    "HbA1c", "Langzeitzucker", "Jodallergie", "Ibuprofen", "Implantat", "Brücke", "Weisheitszähne",
+    "apikale Parodontitis", "Fistel", "Wurzelrest", "Wurzelbehandlung", "Revision", "Wurzelspitzenresektion", "Metformin",
+    "Diabetes", "HbA1c", "Langzeitzucker", "Jodallergie", "Ibuprofen", "Implantat", "Weisheitszahn",
   ],
   beispiele: [
     {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
-        "Auf dem Röntgenbild sieht man, dass von Ihrem wurzelbehandelten Zahn oben links nur noch die Wurzel übrig ist. Die alte Wurzelfüllung reicht nicht bis zur Spitze.",
-        "An der Wurzelspitze ist ein größerer dunkler Bereich. Dort hat sich eine Entzündung im Knochen gebildet.",
-        "Außerdem liegen die beiden unteren Weisheitszähne schief im Kiefer, und am Nachbarzahn des linken Weisheitszahns ist ein tiefes Loch.",
+        "Auf dem Röntgenbild sieht man Ihren wurzelbehandelten Zahn oben links. An der Wurzelspitze ist ein runder dunkler Bereich, dort hat sich eine Entzündung im Knochen gebildet.",
+        "Oben vorne sieht man Ihr Implantat. Unten rechts ganz hinten stecken noch Wurzelreste eines Weisheitszahns.",
       ],
     },
     {
       zu: "Verdachtsdiagnose und nächste Schritte",
       saetze: [
         "Ich vermute eine chronische Entzündung an der Wurzelspitze, die sich über einen kleinen Kanal im Zahnfleisch entleert. Das nennt man Fistel.",
-        "Der Zahn kann leider nicht mehr erhalten werden, weil zu wenig Zahn übrig ist. Wir entfernen ihn unter örtlicher Betäubung und reinigen die entzündete Stelle.",
-        "Bei gut eingestelltem Diabetes heilt die Wunde in der Regel gut, wir kontrollieren sie trotzdem engmaschig. Später besprechen wir, ob ein Implantat oder eine Brücke die Lücke schließen soll.",
+        "Wir versuchen, den Zahn zu erhalten: Die alte Wurzelfüllung wird entfernt, die Kanäle werden gereinigt und neu gefüllt. Das nennt man Revision. Heilt die Entzündung danach nicht aus, kann man die Wurzelspitze operativ entfernen.",
+        "Bei gut eingestelltem Diabetes heilt das in der Regel gut, wir kontrollieren trotzdem engmaschig. Die Wurzelreste unten rechts beobachten wir und entfernen sie, falls sie Beschwerden machen.",
       ],
     },
   ],
@@ -671,7 +665,7 @@ export const apikal25: CaseInput = {
 
 export const zahnfleischbluten: CaseInput = {
   id: "anamnese-zahnfleischbluten",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Zahnfleischbluten, Parodontitis",
   untertitel: "Neuer Patient mit Zahnfleischbluten und lockeren Zähnen",
@@ -684,23 +678,11 @@ export const zahnfleischbluten: CaseInput = {
     aufgabentext: AUFGABEN_ANAMNESE,
   },
   roentgenBefund: [
-    "ausgeprägter horizontaler und vertikaler Knochenabbau, an einzelnen Zähnen bis ins apikale Wurzeldrittel",
-    "subgingivale Konkremente an den Wurzeloberflächen",
-    "kariöse Läsion an einer Zahnkrone",
+    "generalisierter horizontaler Knochenabbau im Ober- und Unterkiefer",
+    "Oberkiefer: Molaren beidseits fehlend, Frontzähne teilweise wurzelkanalbehandelt",
+    "Unterkiefer: zahlreiche Zähne fehlen, Restbezahnung mit deutlich reduziertem Knochenhalt",
   ],
-  roentgen: {
-    src: "/roentgen/zahnfilm-knochenabbau-v2.jpg",
-    art: "Einzelzahnaufnahme",
-    breite: 620,
-    hoehe: 950,
-    quelle: {
-      text: "Shaimaa Abdellatif, Wikimedia Commons",
-      url: "https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg",
-      lizenz: "CC BY-SA 4.0",
-      lizenzUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
-      aenderungen: "zugeschnitten, Kontrast angepasst",
-    },
-  },
+  roentgen: opg("opg-parodontitis", 684),
   actorCard: {
     role: "patient",
     name: "Klaus Neumann",
@@ -713,6 +695,7 @@ export const zahnfleischbluten: CaseInput = {
       "Seit ein paar Wochen merkt er, dass unten vorne Zähne wackeln und die Lücken zwischen den Zähnen größer werden.",
       "Essensreste bleiben zwischen den Zähnen hängen. Seine Frau beschwert sich über Mundgeruch.",
       "Starke Schmerzen hat er nicht, das Zahnfleisch ist manchmal geschwollen und gerötet.",
+      "Oben hinten fehlen ihm auf beiden Seiten die Backenzähne, unten auch mehrere Zähne. Die sind über die Jahre locker geworden und wurden gezogen.",
       "Er putzt einmal am Tag mit einer Handzahnbürste, Zahnseide benutzt er nicht.",
       "Er raucht seit 40 Jahren etwa zwei Schachteln, also 40 Zigaretten, am Tag.",
       "Vorerkrankungen: Diabetes Typ 2, nimmt Metformin 500 mg morgens und abends; der Zucker ist 'nicht so gut eingestellt'. Bluthochdruck, nimmt Candesartan 8 mg.",
@@ -733,7 +716,7 @@ export const zahnfleischbluten: CaseInput = {
       { id: "parodontitis-risiko", label: "Rauchen, Diabetes und Familienanamnese als Risikofaktoren erfragt", weight: 2 },
       { id: "mundhygiene", label: "Mundhygienegewohnheiten erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["Parodontitis", "Knochenabbau", "Konkremente", "Zahnfleischtasche", "Parodontalbehandlung", "Zahnlockerung", "Einzelzahnaufnahme"],
+    fachbegriffe: ["Parodontitis", "horizontaler Knochenabbau", "Konkremente", "Zahnfleischtasche", "Parodontalbehandlung", "Zahnlockerung", "Orthopantomogramm"],
   },
   vocabulary: [
     "Parodontitis", "Parodontose", "Zahnfleischbluten", "Knochenabbau", "Konkremente", "Zahnstein", "Zahnfleischtasche",
@@ -743,8 +726,8 @@ export const zahnfleischbluten: CaseInput = {
     {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
-        "Auf dem Röntgenbild sieht man, dass sich der Knochen um Ihre Zähne stark zurückgebildet hat. An manchen Zähnen hält nur noch das untere Drittel der Wurzel im Knochen.",
-        "An den Wurzeln sind harte Beläge zu sehen, sogenannter Zahnstein unter dem Zahnfleisch. Darin sitzen Bakterien, die die Entzündung unterhalten.",
+        "Auf dem Röntgenbild sieht man, dass sich der Knochen um alle Zähne gleichmäßig stark zurückgebildet hat. Die Zähne stecken nur noch zum Teil im Knochen.",
+        "Oben fehlen hinten auf beiden Seiten die Backenzähne, unten fehlen schon viele Zähne. Die übrigen Zähne haben weniger Halt und werden deshalb locker.",
       ],
     },
     {
@@ -760,7 +743,7 @@ export const zahnfleischbluten: CaseInput = {
 
 export const uebungstest4748: CaseInput = {
   id: "anamnese-uebungstest-47-48",
-  version: 1,
+  version: 2,
   stationType: "anamnese",
   title: "Übungstest: Karies profunda 47, Dentitio difficilis 48",
   untertitel: "Neue Patientin mit Zahnschmerzen unten rechts",
@@ -774,11 +757,11 @@ export const uebungstest4748: CaseInput = {
   },
   roentgenBefund: [
     "tiefe Karies distal an Zahn 47, pulpanah",
-    "Zahn 48 horizontal verlagert und retiniert, Krone liegt dem Zahnhals von 47 an",
-    "Zähne 36 und 46 überkront und wurzelkanalbehandelt",
-    "Zahn 38 teilretiniert",
+    "Zahn 48 durchgebrochen, distal dicht am aufsteigenden Unterkieferast (wenig Platz)",
+    "implantatgetragene Brücke im linken Unterkiefer-Seitenzahnbereich",
+    "übrige Zähne ohne auffälligen Befund",
   ],
-  roentgen: opg("opg-karies-47-retiniert-48-v2", 2000, 953),
+  roentgen: opg("opg-karies-47", 800),
   actorCard: {
     role: "patient",
     name: "Katarina Nowak",
@@ -794,6 +777,7 @@ export const uebungstest4748: CaseInput = {
       "Ganz hinten unten rechts ist das Zahnfleisch manchmal geschwollen und drückt. Vor einem halben Jahr war es dort schon einmal entzündet.",
       "Kein Fieber, Mundöffnung und Schlucken sind normal.",
       "Sie nimmt seit drei Tagen Ibuprofen 600 mg, dreimal täglich.",
+      "Unten links hat sie nach einem Fahrradunfall vor fünf Jahren eine Brücke auf einem Implantat bekommen.",
       "Vorerkrankungen: Migräne, nimmt bei Bedarf Sumatriptan. Wegen Eisenmangel nimmt sie Eisentabletten.",
       "Sie nimmt die Pille und ist nicht schwanger.",
       "Allergie: gegen Hausstaubmilben, keine Medikamentenallergien.",
@@ -811,7 +795,7 @@ export const uebungstest4748: CaseInput = {
       { id: "pulpitis-zeichen", label: "Reiz- und Nachtschmerz (Dauer nach Kältereiz) erfragt", weight: 1 },
       { id: "schwangerschaft", label: "Schwangerschaft vor dem Röntgen bzw. vor Medikamenten erfragt", weight: 1 },
     ]),
-    fachbegriffe: ["Karies profunda", "irreversible Pulpitis", "Wurzelkanalbehandlung", "Trepanation", "Dentitio difficilis", "horizontal verlagert", "retiniert"],
+    fachbegriffe: ["Karies profunda", "irreversible Pulpitis", "Wurzelkanalbehandlung", "Trepanation", "Dentitio difficilis", "Perikoronitis", "Implantat"],
   },
   vocabulary: [
     "Karies profunda", "Pulpitis", "Wurzelkanalbehandlung", "Trepanation", "Weisheitszahn", "Dentitio difficilis",
@@ -822,7 +806,7 @@ export const uebungstest4748: CaseInput = {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
         "Auf dem Röntgenbild sieht man am zweiten großen Backenzahn unten rechts ein tiefes Loch an der Rückseite, das bis kurz vor den Zahnnerv reicht.",
-        "Der Weisheitszahn dahinter liegt quer im Knochen und drückt genau an diese Stelle. Dort sammeln sich Speisereste und Bakterien.",
+        "Der Weisheitszahn dahinter ist durchgebrochen, hat nach hinten aber wenig Platz. Zwischen den beiden Zähnen und unter dem Zahnfleisch darüber sammeln sich Speisereste und Bakterien.",
       ],
     },
     {
@@ -830,7 +814,7 @@ export const uebungstest4748: CaseInput = {
       saetze: [
         "Ihre Beschwerden sprechen für eine nicht mehr umkehrbare Entzündung des Zahnnervs.",
         "Heute öffnen wir den Zahn unter örtlicher Betäubung und entfernen den entzündeten Nerv, damit die Schmerzen nachlassen. Danach folgt die vollständige Wurzelkanalbehandlung.",
-        "Der quer liegende Weisheitszahn sollte später entfernt werden, sonst entsteht das Problem am Nachbarzahn wieder.",
+        "Der Weisheitszahn sollte später entfernt werden, sonst entsteht das Problem am Nachbarzahn wieder.",
       ],
     },
   ],

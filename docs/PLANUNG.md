@@ -245,9 +245,10 @@ Im Original gibt es ein gefilmtes Anamnesegespräch. Wir erzeugen stattdessen mi
 - Quellen: offene Datensätze mit CC-BY-Lizenz. Der Übungstest selbst nutzt einen veröffentlichten Panorama-Datensatz. Lizenz je Bild prüfen und Quelle angeben. Alternativ: eigene, anonymisierte Aufnahmen mit Einwilligung.
 - Je Bild hinterlegen wir einen **Referenzbefund** (z. B. „tiefe Karies 46 mit periapikaler Aufhellung“), gegen den die gesprochene Interpretation bewertet wird. Bewertet wird die *sprachliche* Beschreibung.
 - **Umgesetzt (05.12.2026):** Jeder Anamnesefall hat eine echte Aufnahme (`public/roentgen/`, Angabe im Feld `roentgen` des Falls), angezeigt im Aufgabenblatt mit Vollbild, Zoom und Quellenangabe. Seit 05.12.2026 abends wie im Übungstest: im Aufgabenblatt nur die Aufnahme mit R/L-Markierung, kein schriftlicher Befund („Interpretieren Sie die Aufnahme“); der Befund steht im Feld `roentgenBefund` und geht nur in den Bewertungsprompt. Alle Panoramaaufnahmen einheitlich aufbereitet (Rahmen/Logos entfernt, Format 2,1:1, Kontrast angeglichen; Dateien mit Endung `-v2`).
-  - 9 OPGs aus dem **DENTEX-Datensatz** (Hamamci et al., MICCAI 2023, CC BY 4.0, https://doi.org/10.5281/zenodo.7812323). Ausgewählt anhand der Experten-Labels (Quadrant, Zahn, Diagnose), Befundtext nach dem tatsächlich sichtbaren Bild geschrieben. Verkleinert auf 2400 px Breite; ein Bild horizontal gespiegelt, damit der Befund auf der richtigen Seite liegt (in der Quellenangabe vermerkt).
-  - 1 Einzelzahnaufnahme (Knochenabbau) von Wikimedia Commons, Shaimaa Abdellatif, CC BY-SA 4.0.
-  - Tests prüfen Datei, Format, Größe und dass es zu jeder Aufnahme einen Befundabschnitt gibt.
+  - **Stand 05.12.2026 spät:** Wie in der Prüfung kommt **immer ein OPG** vor, keine Einzelzahnaufnahme. Alle 10 Fälle nutzen jetzt synthetische Übungs-OPGs (vom Nutzer bereitgestellt, keine echten Patientenbilder), je Fall ausgewählt und bearbeitet: Beschriftungen entfernt, Befunde eingefügt (z. B. tiefe Karies 25/46/47, apikale Aufhellungen 36/46, 28 elongiert), teils gespiegelt. 1600 px breit, Format ca. 2:1 bis 2,5:1.
+  - `roentgenBefund` je Fall am Bild abgelesen (FDI); Fakten der Patientenrolle an das Bild angepasst (z. B. fehlende Zähne, Füllungen, Implantate).
+  - Tests prüfen Datei, Format, Größe, dass jede Aufnahme ein OPG ist und dass der Befund nur in den Bewertungsprompt geht.
+  - Frühere Quellen (DENTEX, Wikimedia-Zahnfilm) werden nicht mehr verwendet.
 
 ---
 
@@ -355,7 +356,7 @@ Erst beim öffentlichen Start (Phase 4) entstehen Kosten: bezahlte Gemini-Stufe 
 | Free Tier: Google nutzt Daten | nur für Entwicklung und Tests; vor dem Start bezahlte Stufe oder Einwilligung (Abschnitt 6) |
 | KI-Bewertung weicht von echten Prüfern ab | Kalibrierung mit DaF-Lehrkraft, feste Rubrik, strukturierte Ausgabe |
 | KI-Patient verrät zu viel oder fällt aus der Rolle | klare Rollenkarte, Testset, Regeln, kurze Antworten |
-| Urheber-/Markenrecht | eigene Fälle, eigener Name, Disclaimer, lizenzierte Röntgenbilder |
+| Urheber-/Markenrecht | eigene Fälle, eigener Name, Disclaimer, synthetische Röntgenbilder |
 | Datenschutz Sprachdaten | EU-Verarbeitung, Einwilligung, AVV, lokale Speicherung |
 
 ---
@@ -377,4 +378,4 @@ Erst beim öffentlichen Start (Phase 4) entstehen Kosten: bezahlte Gemini-Stufe 
 - FaMed-Übungstest Humanmedizin (zum Vergleich): https://famed-test.de/uebungstest/
 - Gemini API Preise / Free Tier: https://aistudio.google.com/docs/pricing
 - Gemini Live API: https://aistudio.google.com/docs/live-api
-- Röntgenbilder: DENTEX (CC BY 4.0) https://doi.org/10.5281/zenodo.7812323 · Wikimedia Commons „Bone loss in periapical xray“ (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg
+- Röntgenbilder: synthetische Übungs-OPGs (vom Nutzer bereitgestellt, für die Fälle bearbeitet)

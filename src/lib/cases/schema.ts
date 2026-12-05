@@ -96,21 +96,20 @@ export const sheetSchema = z.object({
 export type Sheet = z.infer<typeof sheetSchema>;
 
 /**
- * Röntgenbild mit Quellenangabe (Lizenz verlangt Namensnennung und Hinweis auf Änderungen).
- * Ansicht wie üblich: rechte Patientenseite links im Bild.
+ * Röntgenbild zum Fall – wie in der Prüfung immer ein OPG. Ansicht wie üblich: rechte Patientenseite links im Bild.
+ * Quellenangabe: bei synthetischen Übungsbildern nur Text; bei fremden Bildern mit Link und Lizenz.
  */
 export const roentgenSchema = z.object({
   /** Pfad unter public/, z. B. "/roentgen/opg-karies-25.jpg" */
   src: z.string().regex(/^\/roentgen\/[a-z0-9-]+\.jpg$/),
-  /** z. B. "Orthopantomogramm (OPG)" oder "Einzelzahnaufnahme" */
-  art: z.string().min(1),
+  art: z.literal("Orthopantomogramm (OPG)"),
   breite: z.number().int().positive(),
   hoehe: z.number().int().positive(),
   quelle: z.object({
     text: z.string().min(1),
-    url: z.url(),
-    lizenz: z.string().min(1),
-    lizenzUrl: z.url(),
+    url: z.url().optional(),
+    lizenz: z.string().min(1).optional(),
+    lizenzUrl: z.url().optional(),
     /** z. B. "verkleinert, horizontal gespiegelt" */
     aenderungen: z.string().optional(),
   }),
