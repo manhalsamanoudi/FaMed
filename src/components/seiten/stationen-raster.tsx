@@ -1,11 +1,23 @@
 import Link from "next/link";
 import { listCasesByStation } from "@/content/cases";
-import { STATIONS, type StationType } from "@/lib/cases/schema";
+import { STATIONS, stationTypeSchema } from "@/lib/cases/schema";
 import { IconArrowRight, IconClock } from "../icons";
 import { Reveal } from "../reveal";
 import { STATION_ICON, STATION_TONE } from "../station-icon";
 
-export const REIHENFOLGE: StationType[] = ["anamnese", "aufklaerung", "vorstellung", "arztbrief"];
+/** Reihenfolge wie in der Prüfung (= Reihenfolge im Schema). */
+export const REIHENFOLGE = stationTypeSchema.options;
+
+export const faelleText = (n: number) => `${n} ${n === 1 ? "Fall" : "Fälle"}`;
+
+/** Runder Pfeil auf Karten; färbt sich beim Überfahren im Ton der Karte. */
+export function PfeilKreis() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-all duration-300 group-hover:bg-[var(--tone)] group-hover:text-white">
+      <IconArrowRight className="h-4 w-4" />
+    </span>
+  );
+}
 
 /** Große Karten der vier Prüfungssituationen mit Beschreibung und Schwerpunkten. */
 export function StationenRaster() {
@@ -46,7 +58,7 @@ export function StationenRaster() {
                 <div className="flex items-center justify-between border-t border-border pt-4">
                   <span className="flex items-center gap-1.5 text-muted">
                     <IconClock className="h-4 w-4" />
-                    {s.minuten} Minuten · {anzahl} {anzahl === 1 ? "Fall" : "Fälle"}
+                    {s.minuten} Minuten · {faelleText(anzahl)}
                   </span>
                   <span className="flex items-center gap-1.5 rounded-full bg-[var(--tone-soft)] px-3 py-1.5 text-[13px] font-semibold text-[var(--tone)] transition-all duration-300 group-hover:gap-2.5">
                     Fälle ansehen
@@ -80,14 +92,12 @@ export function Schnellstart() {
                 <span className="icon-tile h-11 w-11 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-muted transition-all duration-300 group-hover:bg-[var(--tone)] group-hover:text-white">
-                  <IconArrowRight className="h-4 w-4" />
-                </span>
+                <PfeilKreis />
               </div>
               <p className="mt-4 text-[12px] font-semibold text-[var(--tone)]">Situation {s.nr}</p>
               <h3 className="text-[17px] font-bold leading-6">{s.label}</h3>
               <p className="mt-1 text-[13px] text-muted">
-                {s.minuten} Min. · {anzahl} {anzahl === 1 ? "Fall" : "Fälle"}
+                {s.minuten} Min. · {faelleText(anzahl)}
               </p>
             </Link>
           </Reveal>

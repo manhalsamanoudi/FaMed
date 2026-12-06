@@ -122,13 +122,13 @@ export default function SoFunktioniertsSeite() {
 
         {/* Vor dem Start */}
         <section className="card relative overflow-hidden p-6 sm:p-8">
-          <span className="blob -right-10 -top-16 h-56 w-56" style={{ background: "var(--glow-2)" }} />
+          <span className="blob blob-2 -right-10 -top-16 h-72 w-72" />
           <div className="relative grid gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
             <div>
-              <h2 className="text-[22px] font-bold leading-8 sm:text-[26px]">Vor dem Start</h2>
-              <p className="mt-1.5 text-[15px] leading-6 text-muted">
-                Vier Dinge, dann kann es losgehen. Die Vorbereitungszeit können Sie nutzen oder überspringen.
-              </p>
+              <Abschnittstitel
+                titel="Vor dem Start"
+                text="Vier Dinge, dann kann es losgehen. Die Vorbereitungszeit können Sie nutzen oder überspringen."
+              />
               <Link href="/pruefungssituationen" className="btn btn-primary btn-lg group mt-6">
                 Situation auswählen
                 <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

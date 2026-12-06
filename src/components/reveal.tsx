@@ -1,6 +1,23 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cssVars } from "@/lib/css-vars";
+
+/** Ein gemeinsamer Beobachter für alle <Reveal>-Elemente der Seite. */
+let beobachter: IntersectionObserver | null = null;
+function gemeinsamerBeobachter() {
+  beobachter ??= new IntersectionObserver(
+    (entries, io) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("is-visible");
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+  );
+  return beobachter;
+}
 
 /** Blendet den Inhalt sanft ein, sobald er ins Bild scrollt. */
 export function Reveal({
@@ -20,27 +37,13 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-visible");
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
-    );
+    const io = gemeinsamerBeobachter();
     io.observe(el);
-    return () => io.disconnect();
+    return () => io.unobserve(el);
   }, []);
 
   return (
-    <Tag
-      ref={ref as React.Ref<never>}
-      className={`reveal ${className}`}
-      style={{ "--delay": `${delay}s` } as React.CSSProperties}
-    >
+    <Tag ref={ref as React.Ref<never>} className={`reveal ${className}`} style={cssVars({ delay: `${delay}s` })}>
       {children}
     </Tag>
   );

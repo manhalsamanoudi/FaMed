@@ -1,4 +1,6 @@
 /** Marke FitFürFaMed: Bildzeichen (Zahn mit Häkchen) und Schriftzug. */
+export { MARKE } from "@/lib/marke";
+
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
@@ -18,12 +20,11 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+/** Schriftzug; `inverse` für dunkle Flächen. */
+export function Wordmark({ className = "", inverse = false }: { className?: string; inverse?: boolean }) {
   return (
     <span className={`font-bold tracking-[-0.02em] ${className}`}>
-      FitFür<span className="text-gradient">FaMed</span>
+      FitFür<span className={inverse ? "text-[var(--on-inverse-accent)]" : "text-gradient"}>FaMed</span>
     </span>
   );
 }
-
-export const MARKE = "FitFürFaMed";

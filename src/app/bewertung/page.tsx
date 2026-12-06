@@ -11,6 +11,7 @@ import {
   IconTarget,
 } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
+import { cssVars } from "@/lib/css-vars";
 import { Abschnittstitel, SeitenKopf } from "@/components/seiten/seiten-kopf";
 
 export const metadata = { title: "Bewertung" };
@@ -55,12 +56,8 @@ const INHALT = [
   "Beim Arztbrief: ein Musterbrief zum Vergleich",
 ];
 
-const BEISPIEL = [
-  { label: "Angemessenheit der Textsorte", wert: 78 },
-  { label: "Sozio-/pragmalinguistische Angemessenheit", wert: 84 },
-  { label: "Strukturelle Korrektheit", wert: 69 },
-  { label: "Globale Gesamtbewertung", wert: 81 },
-];
+/** Beispielwerte je Cluster (Mittel 78 %). */
+const BEISPIEL: Record<ClusterKey, number> = { textsorte: 78, pragmatik: 84, strukturell: 69, global: 81 };
 
 export default function BewertungSeite() {
   return (
@@ -99,7 +96,7 @@ export default function BewertungSeite() {
           <div>
             <Abschnittstitel
               titel={`Bestanden ab ${PASS_THRESHOLD} %`}
-              text="Jede Station muss mindestens 60 % erreichen. Ein Ausgleich zwischen den Stationen ist nicht möglich – eine schwache Station kann also nicht durch eine starke ausgeglichen werden."
+              text={`Jede Station muss mindestens ${PASS_THRESHOLD} % erreichen. Ein Ausgleich zwischen den Stationen ist nicht möglich – eine schwache Station kann also nicht durch eine starke ausgeglichen werden.`}
             />
             <p className="mt-4 flex items-start gap-2.5 text-[14px] text-muted">
               <IconShield className="mt-0.5 h-5 w-5 shrink-0 text-accent-2" />
@@ -115,7 +112,9 @@ export default function BewertungSeite() {
             </div>
             <div className="relative mt-1 h-5 text-[11px] font-semibold text-muted">
               <span className="absolute left-0">0</span>
-              <span className="absolute left-[60%] -translate-x-1/2 text-foreground">60</span>
+              <span className="absolute -translate-x-1/2 text-foreground" style={{ left: `${PASS_THRESHOLD}%` }}>
+                {PASS_THRESHOLD}
+              </span>
               <span className="absolute right-0">100</span>
             </div>
             <ul className="mt-4 space-y-2.5">
@@ -150,7 +149,6 @@ export default function BewertungSeite() {
           </div>
 
           <Reveal delay={0.1} className="relative">
-            <span className="blob -right-6 top-6 h-48 w-48" style={{ background: "var(--glow-2)" }} />
             <div className="card relative p-6 shadow-[var(--shadow-8)]">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -162,16 +160,16 @@ export default function BewertungSeite() {
                 </span>
               </div>
               <ul className="mt-6 space-y-4">
-                {BEISPIEL.map((k, i) => (
-                  <li key={k.label}>
+                {(Object.keys(CLUSTERS) as ClusterKey[]).map((k, i) => (
+                  <li key={k}>
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px]">
-                      <span className="font-medium">{k.label}</span>
-                      <span className="font-semibold tabular-nums text-muted">{k.wert} %</span>
+                      <span className="font-medium">{CLUSTERS[k]}</span>
+                      <span className="font-semibold tabular-nums text-muted">{BEISPIEL[k]} %</span>
                     </div>
                     <div className="meter h-2">
                       <div
                         className="grow-bar h-full rounded-full bg-[linear-gradient(90deg,var(--accent),var(--accent-2))]"
-                        style={{ "--w": `${k.wert}%`, "--delay": `${0.2 + i * 0.12}s` } as React.CSSProperties}
+                        style={cssVars({ w: `${BEISPIEL[k]}%`, delay: `${0.2 + i * 0.12}s` })}
                       />
                     </div>
                   </li>

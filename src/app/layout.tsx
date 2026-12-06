@@ -3,27 +3,28 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 import { AppBar, SessionBar } from "@/components/session-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { MARKE } from "@/lib/marke";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "FitFürFaMed – Prüfungstraining Zahnmedizin",
-    template: "%s – FitFürFaMed",
+    default: `${MARKE} – Prüfungstraining Zahnmedizin`,
+    template: `%s – ${MARKE}`,
   },
   description:
-    "FitFürFaMed: realistisches Training für die FaMed Zahnmedizin – Anamnesegespräch, Aufklärungsgespräch, Patientenvorstellung und Arztbrief mit KI-Gesprächspartnern und Auswertung.",
+    `${MARKE}: realistisches Training für die FaMed Zahnmedizin – Anamnesegespräch, Aufklärungsgespräch, Patientenvorstellung und Arztbrief mit KI-Gesprächspartnern und Auswertung.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${jakarta.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col overflow-x-clip">
+      <body className="flex min-h-full flex-col">
         <Suspense fallback={<AppBar />}>
           <SessionBar />
         </Suspense>

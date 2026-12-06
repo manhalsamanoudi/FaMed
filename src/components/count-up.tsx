@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Zählt beim ersten Sichtbarwerden von 0 auf den Zielwert hoch. */
-export function CountUp({ value, suffix = "", dauer = 1200 }: { value: number; suffix?: string; dauer?: number }) {
+const DAUER_MS = 1200;
+
+export function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [wert, setWert] = useState(value);
 
@@ -18,7 +20,7 @@ export function CountUp({ value, suffix = "", dauer = 1200 }: { value: number; s
         io.disconnect();
         const start = performance.now();
         const schritt = (t: number) => {
-          const p = Math.min(1, (t - start) / dauer);
+          const p = Math.min(1, (t - start) / DAUER_MS);
           setWert(Math.round(value * (1 - Math.pow(1 - p, 3))));
           if (p < 1) frame = requestAnimationFrame(schritt);
         };
@@ -32,7 +34,7 @@ export function CountUp({ value, suffix = "", dauer = 1200 }: { value: number; s
       io.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [value, dauer]);
+  }, [value]);
 
   return (
     <span ref={ref} className="tabular-nums">

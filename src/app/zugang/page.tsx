@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AccessForm } from "@/components/access-form";
 import { LogoMark, Wordmark } from "@/components/brand";
+import { cssVars } from "@/lib/css-vars";
 import { IconCheck, IconMic, IconStethoscope, IconTooth, IconXray } from "@/components/icons";
 
 export const metadata = { title: "Zugang" };
@@ -11,18 +12,13 @@ export default function ZugangPage() {
   return (
     <main className="flex w-full flex-1 items-start justify-center px-4 py-10 sm:items-center sm:py-16">
       <div className="card grid w-full max-w-[920px] overflow-hidden p-0 shadow-[var(--shadow-8)] md:min-h-[480px] md:grid-cols-[1fr_1.05fr]">
-        <div className="relative hidden overflow-hidden bg-[#0b1324] p-10 text-white md:block">
-          <span className="blob -left-16 -top-16 h-72 w-72" style={{ background: "rgb(37 99 235 / 0.6)" }} />
-          <span
-            className="blob -bottom-24 -right-10 h-72 w-72"
-            style={{ background: "rgb(13 148 136 / 0.5)", animationDelay: "-8s" }}
-          />
+        <div className="relative hidden overflow-hidden surface-inverse p-10 text-white md:block">
+          <span className="blob blob-kraeftig-1 -left-16 -top-16 h-80 w-80" />
+          <span className="blob blob-kraeftig-2 -bottom-24 -right-10 h-80 w-80" />
           <div className="relative flex h-full flex-col">
             <div className="flex items-center gap-2.5">
               <LogoMark className="h-9 w-9" />
-              <span className="text-[19px] font-bold tracking-[-0.02em]">
-                FitFür<span className="text-[#5eead4]">FaMed</span>
-              </span>
+              <Wordmark inverse className="text-[19px]" />
             </div>
             <h2 className="mt-10 text-[28px] font-extrabold leading-9">Ihr Training für die Fachsprachenprüfung.</h2>
             <ul className="mt-6 space-y-3">
@@ -45,7 +41,7 @@ export default function ZugangPage() {
                 <span
                   key={l}
                   className="animate-float absolute flex h-12 w-12 items-center justify-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur"
-                  style={{ left: l, top: t, "--delay": d, "--dur": "6s", "--rot": "5deg" } as React.CSSProperties}
+                  style={cssVars({ delay: d, dur: "6s", rot: "5deg" }, { left: l, top: t })}
                 >
                   <Icon className="h-6 w-6 text-white" />
                 </span>

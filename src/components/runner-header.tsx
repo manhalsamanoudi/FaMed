@@ -1,5 +1,6 @@
 import { STATIONS, type StationType } from "@/lib/cases/schema";
 import { Breadcrumb } from "./breadcrumb";
+import { KopfFlaeche } from "./kopf-flaeche";
 import { IconClock } from "./icons";
 import { STATION_ICON, STATION_TONE } from "./station-icon";
 
@@ -28,12 +29,8 @@ export function RunnerHeader({
   const station = STATIONS[stationType];
   const Icon = STATION_ICON[stationType];
   return (
-    <section className={`${STATION_TONE[stationType]} relative overflow-hidden border-b border-border bg-card`}>
-      <span
-        className="blob -right-16 -top-28 h-64 w-64"
-        style={{ background: "color-mix(in srgb, var(--tone) 18%, transparent)" }}
-      />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pb-6 pt-4">
+    <KopfFlaeche className={STATION_TONE[stationType]}>
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pb-6 pt-4">
         <div>
           <Breadcrumb
             teile={[
@@ -71,6 +68,6 @@ export function RunnerHeader({
           </span>
         </div>
       </div>
-    </section>
+    </KopfFlaeche>
   );
 }

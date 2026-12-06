@@ -27,6 +27,25 @@ function istAktiv(pfad: string, n: (typeof NAV)[number]) {
   return [n.href, ...n.auch].some((p) => pfad === p || pfad.startsWith(`${p}/`));
 }
 
+/** Hauptnavigation – breit mit vollen Namen, auf dem Handy als Pillenzeile mit Kurznamen. */
+function NavLinks({ pfad, kompakt }: { pfad: string; kompakt: boolean }) {
+  return NAV.map((n) => {
+    const aktiv = istAktiv(pfad, n);
+    const stil = kompakt
+      ? `truncate rounded-full px-1.5 py-1.5 text-center text-[13px] font-semibold transition-colors ${
+          aktiv ? "bg-accent text-accent-foreground" : "text-muted hover:bg-subtle"
+        }`
+      : `relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-colors ${
+          aktiv ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-subtle hover:text-foreground"
+        }`;
+    return (
+      <Link key={n.href} href={n.href} aria-current={aktiv ? "page" : undefined} className={stil}>
+        {kompakt ? n.kurz : n.label}
+      </Link>
+    );
+  });
+}
+
 /** Kopfzeile: glasig, bleibt beim Scrollen oben; auf dem Handy mit eigener Navigationszeile. */
 export function AppBar({ children, ohneNavigation = false }: { children?: React.ReactNode; ohneNavigation?: boolean }) {
   const pfad = usePathname();
@@ -46,21 +65,7 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
         </Link>
         {!ohneNavigation && (
           <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center gap-1 md:flex">
-            {NAV.map((n) => {
-              const aktiv = istAktiv(pfad, n);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={aktiv ? "page" : undefined}
-                  className={`relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-colors ${
-                    aktiv ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-subtle hover:text-foreground"
-                  }`}
-                >
-                  {n.label}
-                </Link>
-              );
-            })}
+            <NavLinks pfad={pfad} kompakt={false} />
           </nav>
         )}
         {children}
@@ -68,21 +73,7 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
       {!ohneNavigation && (
         <nav aria-label="Hauptnavigation" className="border-t border-border/80 md:hidden">
           <div className="mx-auto grid w-full max-w-6xl grid-cols-3 gap-1 px-2 py-1.5">
-            {NAV.map((n) => {
-              const aktiv = istAktiv(pfad, n);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={aktiv ? "page" : undefined}
-                  className={`truncate rounded-full px-1.5 py-1.5 text-center text-[13px] font-semibold transition-colors ${
-                    aktiv ? "bg-accent text-accent-foreground" : "text-muted hover:bg-subtle"
-                  }`}
-                >
-                  {n.kurz}
-                </Link>
-              );
-            })}
+            <NavLinks pfad={pfad} kompakt />
           </div>
         </nav>
       )}

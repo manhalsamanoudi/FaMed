@@ -8,6 +8,7 @@ import { CaseSheet } from "./case-sheet";
 import { EvaluationReport } from "./evaluation-report";
 import { IconForward, IconHeadphones, IconPause, IconPlay, IconRewind } from "./icons";
 import { RunnerHeader, formatTime } from "./runner-header";
+import { cssVars } from "@/lib/css-vars";
 
 type Phase = "bereit" | "laeuft" | "abgegeben";
 
@@ -168,7 +169,7 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
                   if (audioRef.current) audioRef.current.currentTime = Number(e.target.value);
                 }}
                 className="fluent-slider mt-3 w-full"
-                style={{ "--fortschritt": `${fortschritt}%` } as React.CSSProperties}
+                style={cssVars({ fortschritt: `${fortschritt}%` })}
                 aria-label="Position im Gespräch"
               />
             </div>

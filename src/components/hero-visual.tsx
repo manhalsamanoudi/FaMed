@@ -1,30 +1,27 @@
-"use client";
-
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { cssVars } from "@/lib/css-vars";
+import { PASS_THRESHOLD } from "@/lib/evaluation/schema";
+import { Symbol, Uhr } from "./hero-interaktiv";
 import { IconDrag, IconHeadphones, IconMic, IconSparkle, IconStethoscope, IconTooth, IconXray } from "./icons";
 
 /**
  * Bewegte Illustration auf der Startseite: ein laufendes Prüfungsgespräch,
  * schwebende Karten (Auswertung, Röntgenbild) und Symbole, die man mit Maus oder Finger verschieben kann.
- * Rein dekorativ – für Screenreader ausgeblendet.
+ * Rein dekorativ – für Screenreader ausgeblendet. Server-Komponente; nur Uhr und Symbole laufen im Browser.
  */
 export function HeroVisual() {
   return (
     <div className="relative mx-auto h-[400px] w-full max-w-[560px] select-none sm:h-[500px]" aria-hidden>
-      <span className="blob left-[8%] top-[10%] h-56 w-56" style={{ background: "var(--glow-1)" }} />
-      <span
-        className="blob bottom-[6%] right-[4%] h-64 w-64"
-        style={{ background: "var(--glow-2)", animationDelay: "-6s" }}
-      />
-      <span className="blob right-[30%] top-[40%] h-40 w-40" style={{ background: "var(--glow-3)", animationDelay: "-11s" }} />
+      <span className="blob blob-1 left-[4%] top-[4%] h-72 w-72" />
+      <span className="blob blob-2 bottom-0 right-0 h-80 w-80" />
+      <span className="blob blob-3 right-[26%] top-[34%] h-56 w-56" />
 
       <GespraechsFenster />
 
       {/* Auswertung */}
       <div
         className="animate-float absolute -top-[2%] right-0 z-10 w-[188px] sm:-right-3"
-        style={{ "--dur": "7s", "--rot": "1.5deg" } as React.CSSProperties}
+        style={cssVars({ dur: "7s", rot: "1.5deg" })}
       >
         <div className="card flex items-center gap-3 p-3.5 shadow-[var(--shadow-8)]">
           <Ring prozent={82} />
@@ -32,7 +29,7 @@ export function HeroVisual() {
             <p className="text-[12px] text-muted">Auswertung</p>
             <p className="text-[15px] font-bold leading-5">Bestanden</p>
             <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-success">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" /> über 60 %
+              <span className="h-1.5 w-1.5 rounded-full bg-success" /> ab {PASS_THRESHOLD} %
             </p>
           </div>
         </div>
@@ -41,7 +38,7 @@ export function HeroVisual() {
       {/* Röntgenbild */}
       <div
         className="animate-float absolute bottom-[1%] left-0 hidden w-[230px] sm:-left-3 sm:block"
-        style={{ "--dur": "8s", "--delay": "-2s", "--rot": "-1.5deg" } as React.CSSProperties}
+        style={cssVars({ dur: "8s", delay: "-2s", rot: "-1.5deg" })}
       >
         <div className="card overflow-hidden p-2 shadow-[var(--shadow-8)]">
           <div className="relative overflow-hidden rounded-[10px] bg-black">
@@ -88,13 +85,6 @@ export function HeroVisual() {
 }
 
 function GespraechsFenster() {
-  const [rest, setRest] = useState(9 * 60 - 19);
-  useEffect(() => {
-    const t = setInterval(() => setRest((r) => (r <= 1 ? 9 * 60 : r - 1)), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const zeit = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
-
   return (
     <div className="card absolute left-[3%] right-[6%] top-[24%] sm:left-[6%] sm:right-[9%] sm:top-[17%] overflow-hidden shadow-[var(--shadow-8)]">
       <div className="flex items-center justify-between border-b border-border bg-subtle/70 px-4 py-2.5">
@@ -106,7 +96,7 @@ function GespraechsFenster() {
         <span className="text-[12px] font-semibold text-muted">Fall 3 · Anamnesegespräch</span>
         <span className="flex items-center gap-1.5 rounded-full bg-card px-2 py-0.5 font-mono text-[12px] font-semibold tabular-nums shadow-[var(--shadow-2)]">
           <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-          {zeit}
+          <Uhr start={9 * 60 - 19} />
         </span>
       </div>
 
@@ -127,10 +117,10 @@ function GespraechsFenster() {
           <Blase seite="links" verz={0}>
             Seit drei Tagen tut es hinten unten links weh.
           </Blase>
-          <Blase seite="rechts" verz={0} oben={44}>
+          <Blase seite="rechts" verz={0.8} oben={44}>
             Haben Sie auch Fieber oder eine Schwellung bemerkt?
           </Blase>
-          <Blase seite="links" verz={0} oben={88} spaet>
+          <Blase seite="links" verz={1.6} oben={88}>
             Ja, seit gestern ist die Wange dick.
           </Blase>
         </div>
@@ -167,18 +157,16 @@ function Wellenform() {
 function Blase({
   children,
   seite,
+  verz,
   oben = 0,
-  spaet = false,
 }: {
   children: React.ReactNode;
   seite: "links" | "rechts";
   verz: number;
   oben?: number;
-  spaet?: boolean;
 }) {
   const rechts = seite === "rechts";
-  // Drei Blasen erscheinen nacheinander und verschwinden gemeinsam – dann beginnt die Schleife neu.
-  const verzoegerung = oben === 0 ? 0 : spaet ? 1.6 : 0.8;
+  // Drei Blasen erscheinen nacheinander (verz) und verschwinden – dann beginnt die Schleife neu.
   return (
     <p
       className={`animate-bubble absolute max-w-[80%] rounded-2xl px-3 py-1.5 text-[12.5px] leading-[18px] ${
@@ -186,7 +174,7 @@ function Blase({
           ? "right-0 rounded-br-md bg-accent text-accent-foreground"
           : "left-0 rounded-bl-md border border-border bg-subtle"
       }`}
-      style={{ top: oben, "--dur": "9s", "--delay": `${verzoegerung}s` } as React.CSSProperties}
+      style={cssVars({ dur: "9s", delay: `${verz}s` }, { top: oben })}
     >
       {children}
     </p>
@@ -217,85 +205,10 @@ function Ring({ prozent }: { prozent: number }) {
           strokeDasharray={umfang}
           strokeDashoffset={umfang * (1 - prozent / 100)}
           className="animate-ring"
-          style={{ "--ring-len": `${umfang}` } as React.CSSProperties}
+          style={cssVars({ "ring-len": umfang })}
         />
       </svg>
       <span className="relative text-[13px] font-bold tabular-nums">{prozent} %</span>
-    </span>
-  );
-}
-
-/** Schwebendes Symbol, das sich mit Maus oder Finger verschieben lässt. */
-function Symbol({
-  x,
-  y,
-  ton,
-  dauer,
-  verz,
-  rot,
-  klein = false,
-  nurGross = false,
-  children,
-}: {
-  x: number;
-  y: number;
-  ton: string;
-  dauer: number;
-  verz: number;
-  rot: number;
-  klein?: boolean;
-  /** auf kleinen Bildschirmen ausblenden */
-  nurGross?: boolean;
-  children: React.ReactNode;
-}) {
-  const [versatz, setVersatz] = useState({ x: 0, y: 0 });
-  const [zieht, setZieht] = useState(false);
-  const start = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
-
-  return (
-    <span
-      className={`absolute touch-none ${nurGross ? "hidden sm:block" : ""} ${zieht ? "z-30 cursor-grabbing" : "z-20 cursor-grab"}`}
-      style={{ left: `${x}%`, top: `${y}%`, transform: `translate(${versatz.x}px, ${versatz.y}px)` }}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        start.current = { px: e.clientX, py: e.clientY, ox: versatz.x, oy: versatz.y };
-        setZieht(true);
-      }}
-      onPointerMove={(e) => {
-        const s = start.current;
-        if (!s) return;
-        setVersatz({ x: s.ox + e.clientX - s.px, y: s.oy + e.clientY - s.py });
-      }}
-      onPointerUp={() => {
-        start.current = null;
-        setZieht(false);
-      }}
-      onPointerCancel={() => {
-        start.current = null;
-        setZieht(false);
-      }}
-      onDoubleClick={() => setVersatz({ x: 0, y: 0 })}
-    >
-      <span
-        className="animate-float block"
-        style={
-          {
-            "--dur": `${dauer}s`,
-            "--delay": `${verz}s`,
-            "--rot": `${rot}deg`,
-            animationPlayState: zieht ? "paused" : "running",
-          } as React.CSSProperties
-        }
-      >
-        <span
-          className={`icon-tile ${ton} border border-border bg-card shadow-[var(--shadow-8)] transition-transform duration-200 ${
-            klein ? "h-11 w-11 rounded-[13px]" : "h-14 w-14 rounded-[16px]"
-          } ${zieht ? "scale-110" : "hover:scale-105"}`}
-          style={{ background: "var(--card)" }}
-        >
-          {children}
-        </span>
-      </span>
     </span>
   );
 }

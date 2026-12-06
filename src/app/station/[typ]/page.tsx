@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { listCasesByStation } from "@/content/cases";
 import { STATIONS, stationTypeSchema, type StationType } from "@/lib/cases/schema";
 import { Breadcrumb } from "@/components/breadcrumb";
-import { IconArrowRight, IconClock } from "@/components/icons";
+import { IconClock } from "@/components/icons";
+import { KopfFlaeche } from "@/components/kopf-flaeche";
+import { PfeilKreis, faelleText } from "@/components/seiten/stationen-raster";
 import { Reveal } from "@/components/reveal";
 import { STATION_ICON, STATION_TONE } from "@/components/station-icon";
 
@@ -34,10 +36,8 @@ function StationListe({ typ }: { typ: string }) {
 
   return (
     <main className={`${tone} flex-1`}>
-      <section className="relative overflow-hidden border-b border-border bg-card">
-        <span className="blob -right-10 -top-24 h-72 w-72" style={{ background: "color-mix(in srgb, var(--tone) 22%, transparent)" }} />
-        <div className="bg-dots pointer-events-none absolute inset-0 [mask-image:linear-gradient(90deg,transparent,black_60%,transparent)] opacity-60" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-10 pt-6">
+      <KopfFlaeche>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6">
           <Breadcrumb
             teile={[
               { label: "Startseite", href: "/" },
@@ -65,9 +65,7 @@ function StationListe({ typ }: { typ: string }) {
                     </span>
                   )}
                 </span>
-                <span className="badge bg-card py-1">
-                  {faelle.length} {faelle.length === 1 ? "Fall" : "Fälle"}
-                </span>
+                <span className="badge bg-card py-1">{faelleText(faelle.length)}</span>
               </div>
               <p className="mt-4 flex flex-wrap items-center gap-1.5 text-[13px]">
                 <span className="font-semibold">Worauf es ankommt:</span>
@@ -80,7 +78,7 @@ function StationListe({ typ }: { typ: string }) {
             </div>
           </header>
         </div>
-      </section>
+      </KopfFlaeche>
 
       <div className="mx-auto w-full max-w-6xl px-4 py-10">
         <h2 className="text-[20px] font-bold">Fall auswählen</h2>
@@ -98,9 +96,7 @@ function StationListe({ typ }: { typ: string }) {
                   <span className="block font-bold leading-5">{f.title}</span>
                   <span className="mt-0.5 block truncate text-[13px] text-muted">{f.untertitel}</span>
                 </span>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-all duration-300 group-hover:bg-[var(--tone)] group-hover:text-white">
-                  <IconArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </span>
+                <PfeilKreis />
               </Link>
             </Reveal>
           ))}

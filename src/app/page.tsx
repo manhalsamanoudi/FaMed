@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { listCasesByStation } from "@/content/cases";
+import { listCases } from "@/content/cases";
+import { STATIONS } from "@/lib/cases/schema";
+import { cssVars } from "@/lib/css-vars";
+import { PASS_THRESHOLD } from "@/lib/evaluation/schema";
 import { CountUp } from "@/components/count-up";
 import { HeroVisual, ZiehHinweis } from "@/components/hero-visual";
 import {
@@ -14,7 +17,7 @@ import {
 } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { Abschnittstitel } from "@/components/seiten/seiten-kopf";
-import { REIHENFOLGE, Schnellstart } from "@/components/seiten/stationen-raster";
+import { Schnellstart } from "@/components/seiten/stationen-raster";
 
 const MEHR = [
   {
@@ -32,31 +35,28 @@ const MEHR = [
 ];
 
 export default function Home() {
-  const anzahlFaelle = REIHENFOLGE.reduce((n, typ) => n + listCasesByStation(typ).length, 0);
 
   return (
-    <main className="flex-1 overflow-x-clip">
-      {/* Einstieg */}
-      <section className="relative">
+    <main className="flex-1">
+      {/* Einstieg – beschnitten, weil die Illustration über den Rand schweben darf */}
+      <section className="relative overflow-x-clip">
         <div className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
           <div>
             <h1
-              className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52px]"
-              style={{ "--delay": "0s" } as React.CSSProperties}
-            >
+className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52px]">
               Werden Sie <span className="text-gradient">fit</span> für die FaMed Zahnmedizin.
             </h1>
             <p
               className="animate-fade-up mt-5 max-w-xl text-[17px] leading-7 text-muted"
-              style={{ "--delay": "0.08s" } as React.CSSProperties}
+              style={cssVars({ delay: "0.08s" })}
             >
               Üben Sie alle vier Prüfungssituationen wie am Prüfungstag – mit Aufgabenblatt, echter Zeitvorgabe und
               KI-Gesprächspartnern, mit denen Sie per Mikrofon sprechen.
             </p>
             <div
               className="animate-fade-up mt-8 flex flex-wrap items-center gap-3"
-              style={{ "--delay": "0.16s" } as React.CSSProperties}
+              style={cssVars({ delay: "0.16s" })}
             >
               <Link href="/pruefungssituationen" className="btn btn-primary btn-lg group">
                 Training starten
@@ -68,7 +68,7 @@ export default function Home() {
             </div>
             <ul
               className="animate-fade-up mt-8 grid gap-2.5 text-[14px] sm:grid-cols-3 sm:gap-4"
-              style={{ "--delay": "0.24s" } as React.CSSProperties}
+              style={cssVars({ delay: "0.24s" })}
             >
               {["Sprechen per Mikrofon", "Echtes Prüfungstiming", "Auswertung nach Kriterien"].map((t) => (
                 <li key={t} className="flex items-center gap-2 font-medium">
@@ -81,7 +81,7 @@ export default function Home() {
             </ul>
           </div>
 
-          <div className="animate-fade-up" style={{ "--delay": "0.2s" } as React.CSSProperties}>
+          <div className="animate-fade-up" style={cssVars({ delay: "0.2s" })}>
             <HeroVisual />
             <ZiehHinweis />
           </div>
@@ -93,9 +93,9 @@ export default function Home() {
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { wert: 4, suffix: "", label: "Prüfungssituationen", icon: IconTarget },
-            { wert: anzahlFaelle, suffix: "", label: "Übungsfälle", icon: IconClipboard },
-            { wert: 11, suffix: " Min.", label: "je mündliche Situation", icon: IconClock },
-            { wert: 60, suffix: " %", label: "zum Bestehen", icon: IconShield },
+            { wert: listCases().length, suffix: "", label: "Übungsfälle", icon: IconClipboard },
+            { wert: STATIONS.anamnese.minuten, suffix: " Min.", label: "je mündliche Situation", icon: IconClock },
+            { wert: PASS_THRESHOLD, suffix: " %", label: "zum Bestehen", icon: IconShield },
           ].map((e, i) => (
             <Reveal key={e.label} delay={i * 0.06} className="card flex items-center gap-4 p-4 sm:p-5">
               <span className="icon-tile hidden h-11 w-11 sm:flex">
