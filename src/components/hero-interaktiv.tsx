@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cssVars } from "@/lib/css-vars";
-import { formatTime } from "./runner-header";
+import { formatTime } from "@/lib/zeit";
 
 /** Tickende Gesprächsuhr der Illustration – nur dieses kleine Element rendert jede Sekunde neu. */
 export function Uhr({ start }: { start: number }) {

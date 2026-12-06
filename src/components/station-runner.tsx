@@ -9,7 +9,8 @@ import { formatTranscript, sichtbarerText } from "@/lib/live/transcript";
 import { useLiveConversation } from "@/lib/live/use-live-conversation";
 import { EvaluationReport } from "./evaluation-report";
 import { IconHeadphones, IconMic } from "./icons";
-import { formatTime, RunnerHeader } from "./runner-header";
+import { RunnerHeader } from "./runner-header";
+import { formatTime } from "@/lib/zeit";
 
 /** Ablauf wie in der Prüfung: erst Vorbereitung (Aufgabenblatt lesen), dann automatisch das Gespräch. */
 type Phase = "bereit" | "vorbereitung" | "gespraech";

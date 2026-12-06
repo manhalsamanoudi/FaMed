@@ -7,7 +7,8 @@ import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { CaseSheet } from "./case-sheet";
 import { EvaluationReport } from "./evaluation-report";
 import { IconForward, IconHeadphones, IconPause, IconPlay, IconRewind } from "./icons";
-import { RunnerHeader, formatTime } from "./runner-header";
+import { RunnerHeader } from "./runner-header";
+import { formatTime } from "@/lib/zeit";
 import { cssVars } from "@/lib/css-vars";
 
 type Phase = "bereit" | "laeuft" | "abgegeben";

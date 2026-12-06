@@ -418,12 +418,12 @@
   .blob-tone {
     --blob: color-mix(in srgb, var(--tone, var(--accent)) 22%, transparent);
   }
-  /* Kräftige Flecken auf der dunklen Fläche (--surface-inverse) */
+  /* Kräftige Flecken auf der dunklen Fläche (--surface-inverse) – feste Farben, in beiden Modi gleich */
   .blob-kraeftig-1 {
-    --blob: color-mix(in srgb, var(--tone-blue) 60%, transparent);
+    --blob: rgb(37 99 235 / 0.6);
   }
   .blob-kraeftig-2 {
-    --blob: color-mix(in srgb, var(--tone-teal) 50%, transparent);
+    --blob: rgb(13 148 136 / 0.5);
     animation-delay: -8s;
   }
   .surface-inverse {

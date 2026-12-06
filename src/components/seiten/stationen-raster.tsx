@@ -14,7 +14,7 @@ export const faelleText = (n: number) => `${n} ${n === 1 ? "Fall" : "Fälle"}`;
 export function PfeilKreis() {
   return (
     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-all duration-300 group-hover:bg-[var(--tone)] group-hover:text-white">
-      <IconArrowRight className="h-4 w-4" />
+      <IconArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
     </span>
   );
 }

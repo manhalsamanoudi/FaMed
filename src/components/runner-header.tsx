@@ -3,12 +3,8 @@ import { Breadcrumb } from "./breadcrumb";
 import { KopfFlaeche } from "./kopf-flaeche";
 import { IconClock } from "./icons";
 import { STATION_ICON, STATION_TONE } from "./station-icon";
+import { formatTime } from "@/lib/zeit";
 
-export function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
 
 /** Kopfbereich einer Station: Navigationspfad, Titel und Restzeit. */
 export function RunnerHeader({

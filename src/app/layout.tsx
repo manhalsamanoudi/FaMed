@@ -7,7 +7,7 @@ import { MARKE } from "@/lib/marke";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"], // latin-ext für Namen wie Yılmaz, Ayşe
   variable: "--font-jakarta",
   display: "swap",
 });
