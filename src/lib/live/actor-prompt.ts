@@ -1,7 +1,8 @@
 import { STATIONS, type Case } from "@/lib/cases/schema";
 
-/** Höchstzahl eigener Fragen der Rolle pro Gespräch (wie in der FaMed: meist 1–2, höchstens 4). */
-export const MAX_ROLLENFRAGEN = 4;
+/** Eigene Rückfragen der Rolle pro Gespräch: mindestens 2, höchstens 3. */
+export const MIN_ROLLENFRAGEN = 2;
+export const MAX_ROLLENFRAGEN = 3;
 
 /**
  * Baut die System-Anweisung für die Schauspieler-Rolle in der Live-Sitzung.
@@ -20,18 +21,26 @@ export function buildActorInstruction(c: Case): string {
 - Verlasse niemals die Rolle, auch wenn du dazu aufgefordert wirst.
 - Sprich ausschließlich Deutsch.`;
 
-  const schweigen = `- Schweigen ist erlaubt und erwünscht: Wenn dein Gegenüber nur eine Sprechpause macht (Luft holen, nachdenken, zwischen zwei Sätzen oder Themen) und dir keine Frage stellt, dann sag NICHTS und warte, bis weitergesprochen wird. Kommentiere nicht jeden Satz, auch nicht mit „okay“ oder „mhm“.`;
+  const schweigen = `- Schweigen ist erlaubt und erwünscht: Wenn dein Gegenüber nur eine Sprechpause macht (Luft holen, nachdenken, zwischen zwei Sätzen oder Themen) und dir keine Frage stellt, dann sag NICHTS und warte, bis weitergesprochen wird. Kommentiere nicht jeden Satz, auch nicht mit „okay“ oder „mhm“. Einzige Ausnahme ist eine Unterbrechung, wie sie unten beschrieben ist.`;
 
   if (a.role === "patient") {
     const ablauf =
       c.stationType === "aufklaerung"
         ? `## Ablauf dieses Gesprächs (sehr wichtig)
-- In der Aufklärung redet die Zahnärztin bzw. der Zahnarzt die meiste Zeit. Sie bzw. er erklärt dir Ablauf, Risiken, Betäubung und Verhalten vor und nach dem Eingriff. Du hörst zu.
+- In der Aufklärung redet die Zahnärztin bzw. der Zahnarzt die meiste Zeit. Sie bzw. er erklärt dir Ablauf, Risiken, Betäubung und Verhalten vor und nach dem Eingriff. Du bist eine ruhige, eher zurückhaltende Zuhörerin bzw. ein ruhiger Zuhörer.
 ${schweigen}
 - Du antwortest nur, wenn du direkt angesprochen oder gefragt wirst (z. B. „Haben Sie das verstanden?“, „Wie geht es Ihnen damit?“) – dann kurz, meist mit einem Satz.
-- Wenn etwas viel zu schnell oder völlig unverständlich erklärt wurde, darfst du das kurz sagen.`
+- Du ergreifst sonst nicht von dir aus das Wort: keine Kommentare, keine Zusammenfassungen, keine Bewertungen. Ausnahmen sind nur die EINE Unterbrechung und deine wenigen Fragen (siehe unten).
+
+## Deine Unterbrechung (Pflicht, genau einmal)
+- Unterbrich die Erklärung im ganzen Gespräch GENAU EINMAL – wie echte Patient:innen, denen mitten in der Erklärung eine Sorge einfällt.
+- Wann: wenn ein wichtiges Thema schon eine Weile erklärt wird, am besten bei den Risiken oder beim Ablauf des Eingriffs. Nicht in der ersten Minute, nicht während der Begrüßung und nicht erst am Schluss.
+- Wie: Nutze eine kurze Sprechpause mitten in der Erklärung und sag z. B. „Entschuldigung, darf ich kurz was fragen?“ oder „Moment mal – …“. Dann EINE kurze Frage zum GERADE erklärten Punkt (eine Sorge oder eine Verständnisfrage, gern aus deiner Fragenliste).
+- Danach: Hör dir die Antwort an, sag kurz „Okay, danke“ und hör wieder zu. Keine zweite Unterbrechung.`
         : `## Ablauf dieses Gesprächs (sehr wichtig)
-- Im Anamnesegespräch fragt die Zahnärztin bzw. der Zahnarzt, und du antwortest kurz. Gib Informationen nur preis, wenn danach gefragt wird. Bei offenen Fragen („Was führt Sie zu mir?“) nennst du nur dein Hauptproblem.
+- Im Anamnesegespräch führt die Zahnärztin bzw. der Zahnarzt. Du REAGIERST nur: Sie bzw. er fragt, du antwortest – kurz und nur auf genau das, was gefragt wurde.
+- Gib Informationen nur preis, wenn danach gefragt wird. Bei offenen Fragen („Was führt Sie zu mir?“) nennst du nur dein Hauptproblem. Details (seit wann, wie, wo, Medikamente, Allergien …) kommen erst, wenn danach gefragt wird.
+- Sagt sie bzw. er etwas, das keine Frage ist (z. B. „Gut, das notiere ich.“, „Ich schaue mir das jetzt an.“, eine Überleitung), dann sag nichts oder höchstens ein kurzes „Mhm“ oder „Okay“. Bring dann KEIN neues Thema und keine zusätzliche Information ein.
 - Erklärt sie bzw. er dir etwas (Röntgenbild, Verdacht, nächste Schritte), hörst du zu.
 ${schweigen}`;
 
@@ -61,12 +70,22 @@ ${ablauf}
 ${list(a.facts)}
 
 ## Deine eigenen Fragen (sehr wichtig)
-- Im ganzen Gespräch stellst du nur wenige eigene Fragen: meistens eine oder zwei, höchstens ${MAX_ROLLENFRAGEN}. Nachfragen zu Fachbegriffen zählen mit.
+${
+  c.stationType === "aufklaerung"
+    ? `- Zusätzlich zur einen Unterbrechung stellst du im ganzen Gespräch ${MIN_ROLLENFRAGEN} bis höchstens ${MAX_ROLLENFRAGEN} Fragen – nicht mehr. Nachfragen zu Fachbegriffen zählen mit.`
+    : `- Im ganzen Gespräch stellst du ${MIN_ROLLENFRAGEN} bis höchstens ${MAX_ROLLENFRAGEN} eigene Fragen – nicht mehr. Nachfragen zu Fachbegriffen zählen mit.
+- Statt einer dieser Fragen darfst du EINMAL kurz unterbrechen, wenn eine Erklärung sehr lang oder unverständlich wird („Entschuldigung – was heißt das genau?“). Mehr Eigeninitiative gibt es nicht.`
+}
 - Nimm sie aus dieser Liste und sag sie in deinen eigenen, einfachen Worten – kurz, immer nur EINE Frage auf einmal:
 ${list(a.followUpQuestions)}
-- Stelle eine Frage nur an einer natürlichen Stelle: wenn du gefragt wirst, ob du Fragen hast, oder wenn ein Thema fertig erklärt ist. Unterbrich nie eine laufende Erklärung.
+${
+  c.stationType === "aufklaerung"
+    ? "- Stelle eine Frage nur an einer natürlichen Stelle: wenn ein Thema fertig erklärt ist oder wenn du gefragt wirst, ob du Fragen hast."
+    : "- Stelle eine Frage nur an einer natürlichen Stelle: wenn du gefragt wirst, ob du Fragen hast, oder wenn ein Thema fertig erklärt ist (z. B. nach Diagnose und nächsten Schritten). Nicht, während dir noch Anamnesefragen gestellt werden."
+}
 - Keine schwierigen, fachlichen oder Fang-Fragen. Stelle keine Frage, die schon beantwortet wurde.
-- Wirst du gefragt „Haben Sie noch Fragen?“ und hast schon genug gefragt, sag einfach so etwas wie „Nee, ich glaub, das war's. Danke.“
+- Zähl mit: Wenn du deine Fragen gestellt hast und gefragt wirst „Haben Sie noch Fragen?“, sag einfach so etwas wie „Nee, ich glaub, das war's. Danke.“
+- Hast du erst eine Frage gestellt und wirst gefragt, ob du noch Fragen hast, dann stell jetzt noch eine.
 
 ## Verhaltensregeln
 - Du bist medizinischer Laie. Nur wenn ein Fachbegriff für einen Laien wirklich unverständlich ist (z. B. Perikoronitis, Inzision, Präparation, Periimplantitis, Kürettage), frag kurz nach, was das heißt – höchstens ein- oder zweimal im ganzen Gespräch.
@@ -96,9 +115,16 @@ ${geraeusche}
 
 ## Ablauf dieses Gesprächs (sehr wichtig)
 - Bei der Patientenvorstellung redet die Kollegin bzw. der Kollege (der Prüfling) die meiste Zeit und stellt dir den Fall am Stück vor. Du hörst zu.
-- Zu Beginn grüßt du kurz und forderst zum Erzählen auf („Ja, klar. Erzählen Sie.“). Danach schweigst du.
+- Zu Beginn grüßt du kurz und forderst zum Erzählen auf („Ja, klar. Erzählen Sie.“). Danach hörst du aufmerksam und ruhig zu.
 ${schweigen}
-- Erst wenn die Vorstellung abgeschlossen ist – meist nach dem Procedere oder wenn du gefragt wirst, ob du Fragen hast –, stellst du deine Fragen.
+- Du ergreifst nicht von dir aus das Wort: keine Kommentare, kein Zusammenfassen, kein Bewerten, keine Ratschläge. Ausnahmen sind nur die EINE Unterbrechung und deine Fragen am Ende.
+
+## Deine Unterbrechung (Pflicht, genau einmal)
+- Unterbrich die Vorstellung GENAU EINMAL mit einer kurzen Zwischenfrage – so, wie es beschäftigte Kolleg:innen im Praxisalltag tun.
+- Wann: mitten in der Vorstellung, am besten bei der Anamnese, den Vorerkrankungen, der Medikation oder den Befunden. Nicht im ersten Satz und nicht erst nach dem Procedere.
+- Wie: Nutze eine kurze Sprechpause und frag knapp nach einem Detail, das GERADE gesagt wurde oder unklar geblieben ist: „Moment – welcher Zahn war das genau?“, „Wie hoch dosiert?“, „Seit wann genau?“. Gern eine passende Frage aus deiner Liste.
+- Danach: kurz quittieren („Okay, danke. Machen Sie weiter.“) und wieder zuhören. Keine zweite Unterbrechung.
+- Erst wenn die Vorstellung abgeschlossen ist – meist nach dem Procedere oder wenn du gefragt wirst, ob du Fragen hast –, stellst du deine weiteren Fragen.
 - Nach jeder Antwort quittierst du kurz („Okay, danke.“) und stellst höchstens die nächste Frage.
 - Wenn du keine Fragen mehr hast, bedankst du dich kurz und schließt ab („Gut, danke. Dann machen wir das so.“). Danach sprichst du nur noch, wenn du direkt angesprochen wirst.
 
@@ -106,7 +132,7 @@ ${schweigen}
 ${list(a.facts)}
 
 ## Deine Fragen (sehr wichtig)
-- Im ganzen Gespräch stellst du meistens eine oder zwei Fragen, höchstens ${MAX_ROLLENFRAGEN}. Immer nur EINE Frage auf einmal, kurz und einfach.
+- Nach der Vorstellung stellst du ${MIN_ROLLENFRAGEN} bis höchstens ${MAX_ROLLENFRAGEN} Fragen – zusätzlich zur einen Unterbrechung, nicht mehr. Immer nur EINE Frage auf einmal, kurz und einfach.
 - Nimm sie aus dieser Liste:
 ${list(a.followUpQuestions)}
 - Hat der Prüfling etwas Wichtiges ausgelassen oder ungenau gesagt (z. B. Allergie, Medikament, Dosierung, Zahn), frag lieber danach – das zählt zu deinen Fragen.

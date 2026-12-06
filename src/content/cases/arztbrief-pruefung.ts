@@ -183,19 +183,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Kowalski, 63 Jahre alt, 
 
 Der Patient berichtete, seit fünf Tagen unter zunächst leichten, dann zunehmend starken Schmerzen im rechten Unterkiefer zu leiden. Die Schmerzen seien pochend, verstärkten sich beim Aufbeißen sowie bei Druck und seien nachts am stärksten. Wärme verschlimmere die Beschwerden. Seit zwei Tagen bestehe zudem eine ausgeprägte Wangenschwellung, wodurch das Sprechen erschwert sei. Schluckbeschwerden oder eine eingeschränkte Mundöffnung wurden verneint; es habe eine leicht erhöhte Temperatur von 37,8 °C bestanden. Vor einem halben Jahr sei eine Entzündung an der Wurzelspitze festgestellt, jedoch nicht behandelt worden.
 
-Vorerkrankungen:
-Es bestehe ein Diabetes mellitus Typ 2, der mit Metformin 500 mg (1-0-0) behandelt werde. Zudem leide der Patient an einer arteriellen Hypertonie, gegen die er Ramipril (1-0-1) einnehme; die Dosierung sei ihm nicht bekannt. Darüber hinaus bestehe eine Osteoporose; eine antiresorptive Therapie sei bisher nicht erfolgt. Vor drei Jahren sei ein Kolonkarzinom operiert und mit einer Chemotherapie behandelt worden. Es bestünden Allergien gegen Katzenhaare und Haselnüsse. Der Patient rauche eine Zigarette täglich und trinke gelegentlich am Wochenende Bier.
+An Vorerkrankungen bestehe ein Diabetes mellitus Typ 2, der mit Metformin 500 mg (1-0-0) behandelt werde. Zudem leide der Patient an einer arteriellen Hypertonie, gegen die er Ramipril (1-0-1) einnehme; die Dosierung sei ihm nicht bekannt. Darüber hinaus bestehe eine Osteoporose; eine antiresorptive Therapie sei bisher nicht erfolgt. Vor drei Jahren sei ein Kolonkarzinom operiert und mit einer Chemotherapie behandelt worden. Es bestünden Allergien gegen Katzenhaare und Haselnüsse. Der Patient rauche eine Zigarette täglich und trinke gelegentlich am Wochenende Bier.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine druckdolente Schwellung der rechten Wange; die Körpertemperatur betrug 37,8 °C. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 46. Der Zahn 46 wies eine insuffiziente Füllung auf; die Vitalitätsprobe war negativ, der Perkussionstest positiv.
+Bei der klinischen Untersuchung zeigte sich extraoral eine druckdolente Schwellung der rechten Wange; die Körpertemperatur betrug 37,8 °C. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 46. Der Zahn 46 wies eine insuffiziente Füllung auf; die Vitalitätsprobe war negativ, der Perkussionstest positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich eine periapikale Aufhellung an Zahn 46.
+In der Einzelzahnaufnahme zeigte sich eine periapikale Aufhellung an Zahn 46.
 
-Therapie:
 In Lokalanästhesie wurde der Abszess inzidiert und eine Drainage eingelegt. Zur Entlastung wurde der Zahn 46 trepaniert. Zudem wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet.
 
-Procedere:
 Eine Kontrolle ist für morgen geplant. Anschließend ist eine Wurzelkanalbehandlung des Zahns 46 vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -299,19 +294,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Brückner, 46 Jahre alt,
 
 Der Patient gab an, seit zwei Wochen unter Schmerzen im linken Unterkiefer zu leiden. Anfangs seien die Beschwerden leicht gewesen, seit zwei Tagen seien sie jedoch stark. Das Kauen auf der linken Seite sei kaum noch möglich; nachts verstärkten sich die Schmerzen. Die Einnahme von Ibuprofen habe keine Wirkung gezeigt. Zusätzlich bestehe eine Schwellung der linken Wange; der Mund könne nicht richtig geöffnet werden und das Sprechen sei schmerzhaft. Schluckbeschwerden und Fieber wurden verneint. Der Patient gehe nicht regelmäßig zum Zahnarzt.
 
-Vorerkrankungen:
-Es bestehe eine Hypothyreose, die mit L-Thyroxin Henning 75 µg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Es bestehe eine Pollenallergie. Der Patient konsumiere seit seinem 16. Lebensjahr regelmäßig Alkohol. Er habe früher lange geraucht, sei inzwischen jedoch Nichtraucher.
+An Vorerkrankungen bestehe eine Hypothyreose, die mit L-Thyroxin Henning 75 µg (1-0-0) behandelt werde. Weitere Medikamente nehme der Patient nicht ein. Es bestehe eine Pollenallergie. Der Patient konsumiere seit seinem 16. Lebensjahr regelmäßig Alkohol. Er habe früher lange geraucht, sei inzwischen jedoch Nichtraucher.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine druckdolente Schwellung der linken Wange bei eingeschränkter Mundöffnung mit einer Schneidekantendistanz von 25 mm. Intraoral zeigte sich ein tief kariöser Zahn 36 mit einer vestibulären, fluktuierenden Schwellung regio 36. Die Vitalitätsprobe an Zahn 36 war negativ, der Perkussionstest positiv.
+Bei der klinischen Untersuchung zeigte sich extraoral eine druckdolente Schwellung der linken Wange bei eingeschränkter Mundöffnung mit einer Schneidekantendistanz von 25 mm. Intraoral zeigte sich ein tief kariöser Zahn 36 mit einer vestibulären, fluktuierenden Schwellung regio 36. Die Vitalitätsprobe an Zahn 36 war negativ, der Perkussionstest positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich eine apikale Aufhellung an Zahn 36.
+In der Einzelzahnaufnahme zeigte sich eine apikale Aufhellung an Zahn 36.
 
-Therapie:
 In Lokalanästhesie wurde der Abszess inzidiert und mit Kochsalzlösung gespült. Anschließend wurde eine Gummilasche als Drainage eingelegt.
 
-Procedere:
 Eine Kontrolle ist für morgen geplant. Danach wird über eine Wurzelkanalbehandlung oder die Extraktion des Zahns 36 entschieden.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -411,19 +401,14 @@ wir berichten über unsere gemeinsame Patientin Frau Albrecht, 51 Jahre alt, die
 
 Die Patientin berichtete, seit mehreren Tagen unter Schmerzen im Bereich des Zahns 16 zu leiden. Die Schmerzen seien dauerhaft vorhanden und pochend; das Kauen sei auf dieser Seite kaum möglich. Unter dem rechten Auge sei eine starke Schwellung aufgetreten; Schmerzen und Schwellung hätten sich inzwischen etwas gebessert. Zudem könne sie den Mund nicht richtig öffnen und habe Schluckbeschwerden. Fieber habe sie nicht, sie fühle sich jedoch abgeschlagen; aufgrund der Schmerzen schlafe sie schlecht. Bei einer Kontrolluntersuchung vor zwei Monaten sei eine Entzündung an der Wurzelspitze festgestellt worden; da keine Beschwerden bestanden hätten, sei keine Behandlung erfolgt.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Vor drei Jahren sei ein Kolonkarzinom behandelt worden. Allergien seien nicht bekannt. Die Patientin rauche gelegentlich eine Zigarre; seit der Tumorbehandlung trinke sie keinen Alkohol.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Vor drei Jahren sei ein Kolonkarzinom behandelt worden. Allergien seien nicht bekannt. Die Patientin rauche gelegentlich eine Zigarre; seit der Tumorbehandlung trinke sie keinen Alkohol.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine druckdolente Schwellung der rechten Wange, die bis zum Unterlid reichte; die Mundöffnung war eingeschränkt. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 16. Die Vitalitätsprobe an Zahn 16 war negativ, der Perkussionstest positiv.
+Bei der klinischen Untersuchung zeigte sich extraoral eine druckdolente Schwellung der rechten Wange, die bis zum Unterlid reichte; die Mundöffnung war eingeschränkt. Intraoral zeigte sich eine vestibuläre, fluktuierende Schwellung regio 16. Die Vitalitätsprobe an Zahn 16 war negativ, der Perkussionstest positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich eine periapikale Aufhellung an Zahn 16.
+In der Einzelzahnaufnahme zeigte sich eine periapikale Aufhellung an Zahn 16.
 
-Therapie:
 In Lokalanästhesie wurde der Abszess inzidiert und eine Drainage eingelegt. Zudem wurde Amoxicillin 1000 mg (1-1-1) für sieben Tage verordnet.
 
-Procedere:
 Eine Kontrolle ist für morgen geplant. Nach Abklingen der akuten Entzündung ist eine Wurzelkanalbehandlung des Zahns 16 vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -529,19 +514,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Krause, 44 Jahre alt, de
 
 Der Patient berichtete, heute Morgen zu Hause gestolpert und mit den oberen Schneidezähnen aufgeschlagen zu sein. Dabei sei an einem oberen linken Schneidezahn ein kleines Stück abgebrochen. Unmittelbar nach dem Unfall habe er starke Schmerzen gehabt, die zwischenzeitlich abgeklungen seien. Aktuell bestünden Schmerzen beim Beißen und Kauen, in Ruhe sei er beschwerdefrei. Schmerzmittel habe er nicht eingenommen. Bewusstlosigkeit und Erbrechen wurden verneint. Der letzte Zahnarztbesuch vor einem Jahr sei unauffällig gewesen.
 
-Vorerkrankungen:
 Der Patient leide seit der Kindheit an Asthma bronchiale, das bei Bedarf mit Salbutamol behandelt werde. Allergien seien nicht bekannt. Er rauche fünf bis sechs Zigaretten täglich und trinke gelegentlich Alkohol.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine leichte Schwellung der Oberlippe ohne Wunden. Intraoral zeigte sich an Zahn 21 eine mesioinzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung. Der Sensibilitätstest war positiv, die Perkussion leicht positiv.
+Bei der klinischen Untersuchung zeigte sich extraoral eine leichte Schwellung der Oberlippe ohne Wunden. Intraoral zeigte sich an Zahn 21 eine mesioinzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung. Der Sensibilitätstest war positiv, die Perkussion leicht positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich weder eine Wurzelfraktur noch eine Alveolarfortsatzfraktur.
+In der Einzelzahnaufnahme zeigten sich weder eine Wurzelfraktur noch eine Alveolarfortsatzfraktur.
 
-Therapie:
 Nach Dentinschutz wurde der Zahn 21 mit einer Kompositfüllung aufgebaut.
 
-Procedere:
 Eine Sensibilitätskontrolle des Zahns 21 ist in vier Wochen geplant.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -644,19 +624,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Weiß, 38 Jahre alt, der
 
 Der Patient berichtete, heute Vormittag beim Spielen mit seinem Sohn ausgerutscht und mit den oberen Schneidezähnen aufgeschlagen zu sein. Dabei sei an einem oberen rechten Schneidezahn ein Stück abgebrochen. Seitdem bestünden starke Schmerzen im Oberkieferfrontzahnbereich, die sich beim Kauen und Beißen deutlich verstärkten; in Ruhe seien die Schmerzen gering. Schmerzmittel habe er bisher nicht eingenommen. Bewusstlosigkeit, Erbrechen und Schwindel wurden verneint. Bei der letzten Kontrolle vor etwa zwei Monaten sei der Befund unauffällig gewesen.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril (1-0-0) behandelt werde; die Dosierung sei dem Patienten nicht bekannt. Es bestehe eine Katzenhaarallergie. Der Patient sei Nichtraucher und trinke selten Alkohol.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril (1-0-0) behandelt werde; die Dosierung sei dem Patienten nicht bekannt. Es bestehe eine Katzenhaarallergie. Der Patient sei Nichtraucher und trinke selten Alkohol.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine Schwellung der Oberlippe. Intraoral zeigte sich an Zahn 11 eine inzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung bei positiver Sensibilität.
+Bei der klinischen Untersuchung zeigte sich extraoral eine Schwellung der Oberlippe. Intraoral zeigte sich an Zahn 11 eine inzisale Schmelz-Dentin-Fraktur ohne Pulpaeröffnung bei positiver Sensibilität.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich keine Wurzelfraktur; der Parodontalspalt war unauffällig.
+In der Einzelzahnaufnahme zeigte sich keine Wurzelfraktur; der Parodontalspalt war unauffällig.
 
-Therapie:
 Der Zahn 11 wurde in Säure-Ätz-Technik mit einer Kompositfüllung aufgebaut.
 
-Procedere:
 Eine Sensibilitätskontrolle des Zahns 11 ist in vier Wochen geplant. Bis dahin wurde dem Patienten weiche Kost empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -762,19 +737,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Richter, 45 Jahre alt, d
 
 Der Patient berichtete, seit einigen Tagen wiederholt unter Zahnfleischbluten zu leiden, das auch schmerzhaft sei. Anfangs seien die Beschwerden gering gewesen, hätten sich jedoch zunehmend verstärkt. Beim Essen und Zähneputzen trete eine stärkere Blutung auf. Zudem bestünden Schmerzen bei Druck, und einige Zähne seien gelockert. Schmerzmittel habe er bisher nicht eingenommen. Außerdem sei ihm ein Foetor ex ore aufgefallen. Seit einigen Tagen bestünden zusätzlich leichte Schmerzen an einem Molaren im linken Oberkiefer, die beim Kauen und Aufbeißen aufträten und in Ruhe kaum spürbar seien. Das Zahnfleisch blute dort gelegentlich beim Zähneputzen und fühle sich gereizt an. Der letzte Zahnarztbesuch liege mindestens fünf Jahre zurück.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren zehn Zigaretten täglich und konsumiere gelegentlich am Wochenende Alkohol.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren zehn Zigaretten täglich und konsumiere gelegentlich am Wochenende Alkohol.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigten sich eine generalisierte Rötung der Gingiva, eine deutliche Blutungsneigung sowie mehrere Konkremente. Zudem lag eine Zahnlockerung Grad III vor.
 
-Röntgenbefund (Orthopantomogramm):
-Röntgenologisch zeigte sich ein horizontaler Knochenabbau im Sinne einer chronischen Parodontitis.
+Im Orthopantomogramm zeigte sich ein horizontaler Knochenabbau im Sinne einer chronischen Parodontitis.
 
-Therapie:
 Es wurden eine professionelle Zahnreinigung sowie eine Mundhygieneunterweisung durchgeführt. Anschließend erfolgt eine antiinfektiöse Therapie.
 
-Procedere:
 Regelmäßige Kontrolltermine sind vorgesehen. Dem Patienten wurde ein Rauchverzicht empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -881,19 +851,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Zimmermann, 36 Jahre alt
 
 Der Patient berichtete, dass ihm vor fünf Tagen ein zerstörter Molar im rechten Unterkiefer extrahiert worden sei. Seit zwei Tagen bestünden zunächst leichte, dann zunehmende Schmerzen, die überwiegend ziehend und teilweise stechend seien; eine Ausstrahlung wurde verneint. Seit heute blute die Wunde erneut leicht. Zudem bestehe ein unangenehmer Geschmack im Mund. Fieber wurde verneint. Die Einnahme von Ibuprofen 600 mg zwei- bis dreimal täglich habe kaum Linderung gebracht.
 
-Vorerkrankungen:
-Es bestehe ein Diabetes mellitus, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen Hautausschlag äußere. Der Patient rauche eine Packung Zigaretten täglich, auch nach der Extraktion; Alkohol konsumiere er selten.
+An Vorerkrankungen bestehe ein Diabetes mellitus, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen Hautausschlag äußere. Der Patient rauche eine Packung Zigaretten täglich, auch nach der Extraktion; Alkohol konsumiere er selten.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich eine leere Alveole 46 ohne Blutkoagel mit freiliegendem Knochen und geröteten Wundrändern.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich regio 46 keine Wurzelreste.
+In der Einzelzahnaufnahme zeigten sich regio 46 keine Wurzelreste.
 
-Therapie:
 Die Alveole wurde mit Kochsalzlösung gespült. Anschließend wurde eine medikamentöse Einlage mit Alveogyl eingebracht.
 
-Procedere:
 Eine Kontrolle ist in zwei Tagen geplant. Dem Patienten wurde ein Rauchverzicht empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -998,19 +963,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Neumann, 36 Jahre alt, d
 
 Der Patient berichtete, dass ihm vor drei Tagen ein kariös zerstörter Molar im rechten Oberkiefer extrahiert worden sei. Seit der vergangenen Nacht bestünden plötzlich aufgetretene, zunehmende Schmerzen. Diese seien pochend und dauerhaft, verstärkten sich bei kalten Getränken und strahlten ins rechte Ohr aus. Seit heute blute die Wunde erneut. Zudem bestünden ein unangenehmer Geschmack im Mund sowie ein Foetor ex ore. Fieber wurde verneint. Die Einnahme von Ibuprofen 600 mg habe kaum Linderung gebracht; aufgrund der Schmerzen könne er nicht schlafen.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Es bestehe eine Allergie gegen Bienenstiche mit ausgeprägter Schwellung; er führe stets ein Notfallset mit sich. Der Patient sei Nichtraucher und trinke täglich ein Feierabendbier.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Es bestehe eine Allergie gegen Bienenstiche mit ausgeprägter Schwellung; er führe stets ein Notfallset mit sich. Der Patient sei Nichtraucher und trinke täglich ein Feierabendbier.
 
-Klinische Untersuchung:
-Extraoral zeigte sich eine leichte Schwellung der rechten Wange. Intraoral zeigte sich eine leere Alveole 16 ohne Blutkoagel mit geröteten Wundrändern.
+Bei der klinischen Untersuchung zeigte sich extraoral eine leichte Schwellung der rechten Wange. Intraoral zeigte sich eine leere Alveole 16 ohne Blutkoagel mit geröteten Wundrändern.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich periapikale Entzündungszeichen regio 16; Wurzelreste waren nicht nachweisbar.
+In der Einzelzahnaufnahme zeigten sich periapikale Entzündungszeichen regio 16; Wurzelreste waren nicht nachweisbar.
 
-Therapie:
 Die Alveole wurde mit Kochsalzlösung gespült und gereinigt. Anschließend wurde eine medikamentöse Einlage mit Alveogyl eingebracht. Zur Analgesie wurde Ibuprofen 600 mg bei Bedarf empfohlen.
 
-Procedere:
 Eine klinische Verlaufskontrolle ist in zwei Tagen geplant.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -1117,19 +1077,14 @@ wir berichten über unsere gemeinsame Patientin Frau Vogel, 48 Jahre alt, die si
 
 Die Patientin berichtete, gestern Nachmittag auf eine Nussschale gebissen und dabei ein Knacken gehört zu haben. Sofort seien Schmerzen an einem Molaren im linken Unterkiefer aufgetreten. Diese seien zunächst pochend gewesen und mit der Zeit abgeklungen; aktuell bestünden Schmerzen nur noch beim Essen und Kauen auf dieser Seite. Schmerzmittel habe sie nicht eingenommen. Zudem habe sie das Gefühl, dass sich ein Teil des Zahns bewege. Beschwerden bei der Mundöffnung oder beim Schlucken wurden verneint. Bei der letzten Kontrolluntersuchung vor einem Jahr sei der Befund unauffällig gewesen.
 
-Vorerkrankungen:
-Es bestehe seit etwa drei Jahren ein Vorhofflimmern, das mit Apixaban 2,5 mg (1-0-1) behandelt werde; die heutige Morgendosis habe sie eingenommen. Es bestehe eine Katzenhaarallergie. Die Patientin sei Nichtraucherin und trinke ab und zu abends ein Glas Wein.
+An Vorerkrankungen bestehe seit etwa drei Jahren ein Vorhofflimmern, das mit Apixaban 2,5 mg (1-0-1) behandelt werde; die heutige Morgendosis habe sie eingenommen. Es bestehe eine Katzenhaarallergie. Die Patientin sei Nichtraucherin und trinke ab und zu abends ein Glas Wein.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich an Zahn 37 eine große mod-Füllung mit einer Fraktur der lingualen Wand bis unter den Gingivarand; das Fragment war beweglich.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich eine Frakturlinie bis subgingival; der Zahn 37 ist nicht erhaltungswürdig.
+In der Einzelzahnaufnahme zeigte sich eine Frakturlinie bis subgingival; der Zahn 37 ist nicht erhaltungswürdig.
 
-Therapie:
 Der Zahn 37 wurde in Lokalanästhesie unter fortgeführter Apixaban-Einnahme extrahiert. Zur lokalen Blutstillung wurden ein Kollagenvlies eingebracht und die Wunde vernäht.
 
-Procedere:
 Eine Kontrolle ist für morgen geplant, die Nahtentfernung nach sieben bis zehn Tagen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -1236,19 +1191,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Becker, 45 Jahre alt, de
 
 Der Patient berichtete über seit einigen Tagen bestehende leichte Schmerzen an einem Molaren im linken Oberkiefer. Die Beschwerden träten hauptsächlich beim Kauen bzw. Zubeißen auf; in Ruhe bestünden kaum Beschwerden. Zusätzlich habe er das Gefühl, dass der Zahn etwas locker sei. Beim Zähneputzen blute das Zahnfleisch in diesem Bereich gelegentlich und fühle sich gereizt an. Er putze zweimal täglich mit der Zahnbürste, reinige die Zahnzwischenräume jedoch nicht. Bisher habe er nichts gegen die Beschwerden unternommen. Der letzte Zahnarztbesuch liege drei bis vier Jahre zurück.
 
-Vorerkrankungen:
-Es bestehe eine gut eingestellte arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren ca. zehn Zigaretten täglich und trinke gelegentlich am Wochenende Alkohol.
+An Vorerkrankungen bestehe eine gut eingestellte arterielle Hypertonie, die mit Ramipril 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit etwa 20 Jahren ca. zehn Zigaretten täglich und trinke gelegentlich am Wochenende Alkohol.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich an Zahn 26 eine gerötete Gingiva mit Sondierungstiefen bis 6 mm und positiver Blutung auf Sondierung. Der Zahn wies einen Lockerungsgrad I auf; die Vitalitätsprobe war positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich regio 26 ein horizontaler Knochenabbau von ca. 30 %.
+In der Einzelzahnaufnahme zeigte sich regio 26 ein horizontaler Knochenabbau von ca. 30 %.
 
-Therapie:
 Es wurden eine supragingivale Reinigung sowie eine Mundhygieneunterweisung durchgeführt. Zudem wurde eine Spülung mit Chlorhexidin-Lösung 0,12 % zweimal täglich für eine Woche empfohlen.
 
-Procedere:
 In zwei Wochen ist die Erhebung eines Parodontalbefundes geplant, im Anschluss eine antiinfektiöse Therapie. Dem Patienten wurde ein Rauchverzicht empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -1353,16 +1303,12 @@ wir berichten über unseren gemeinsamen Patienten Herrn Wagner, 58 Jahre alt, de
 
 Der Patient berichtete, seit etwa zwei Jahren eine weiße, raue Stelle am seitlichen Zungenrand links zu bemerken. Diese sei anfangs klein gewesen und lange unverändert geblieben. Seit etwa zwei Monaten habe er jedoch das Gefühl, dass die Stelle größer und dicker werde. Schmerzen bestünden nicht, etwa einmal pro Woche komme es jedoch zu einer leichten Blutung. Beschwerden beim Essen, Sprechen oder Schlucken wurden verneint. Eine Behandlung sei bisher nicht erfolgt. Der Patient sei seit mehreren Jahren nicht beim Zahnarzt gewesen.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Amlodipin 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit seinem 20. Lebensjahr eine Packung Zigaretten täglich; zwei Rauchstoppversuche seien erfolglos geblieben. Abends trinke er meist ein Glas Schnaps.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Amlodipin 5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Der Patient rauche seit seinem 20. Lebensjahr eine Packung Zigaretten täglich; zwei Rauchstoppversuche seien erfolglos geblieben. Abends trinke er meist ein Glas Schnaps.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich am linken Zungenrand eine weißliche, nicht abwischbare, raue und verdickte Läsion von ca. 15 x 10 mm, die bei Berührung leicht blutete.
 
-Therapie:
 Der Befund wurde fotodokumentiert. Der Patient wurde zur Probeexzision in die Mund-, Kiefer- und Gesichtschirurgie überwiesen.
 
-Procedere:
 Eine zeitnahe histologische Abklärung ist erforderlich. Dem Patienten wurde ein Rauch- und Alkoholverzicht dringend empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -1466,16 +1412,12 @@ wir berichten über unsere gemeinsame Patientin Frau Schulz, 53 Jahre alt, die s
 
 Die Patientin berichtete, seit etwa vier Wochen eine weiße, raue Stelle an der rechten Wangeninnenseite zu bemerken. Die Größe habe sich bisher nicht verändert, die Stelle sehe jedoch auffällig verändert aus. Eine mechanische Reizung, etwa durch Wangenbeißen oder scharfe Kanten, sei ihr nicht bekannt. Schmerzen oder Brennen bestünden nicht. Beschwerden beim Sprechen oder Schlucken, eine Gewichtsabnahme sowie Fieber wurden verneint. Bei der letzten Kontrolluntersuchung vor einem Jahr sei der Befund unauffällig gewesen.
 
-Vorerkrankungen:
-Es bestehe ein gut eingestellter Diabetes mellitus Typ 2, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen generalisierten Hautausschlag äußere. Die Patientin rauche seit etwa 35 Jahren ca. zehn Zigaretten täglich und trinke am Wochenende Bier.
+An Vorerkrankungen bestehe ein gut eingestellter Diabetes mellitus Typ 2, der mit Metformin 1000 mg (1-0-1) behandelt werde. Es bestehe eine Penicillinallergie, die sich durch einen generalisierten Hautausschlag äußere. Die Patientin rauche seit etwa 35 Jahren ca. zehn Zigaretten täglich und trinke am Wochenende Bier.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich an der rechten Wangenschleimhaut eine weißliche, nicht abwischbare, raue Läsion von ca. 10 x 8 mm, die nicht druckdolent war und keine Ulzeration aufwies.
 
-Therapie:
 Der Befund wurde fotodokumentiert, und es wurde eine Bürstenbiopsie entnommen.
 
-Procedere:
 Eine Kontrolle mit Besprechung des Befundes ist in zwei Wochen geplant. Der Patientin wurde ein Rauchverzicht empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -1578,19 +1520,14 @@ wir berichten über unsere gemeinsame Patientin Frau Lange, 46 Jahre alt, die si
 
 Die Patientin berichtete, sie habe das Gefühl, dass der Zahn 36 länger geworden sei. Der Zahn sei stark gelockert; die Lockerung habe über Monate zugenommen. Weitere gelockerte Zähne seien ihr nicht aufgefallen. Seit etwa drei Monaten bestünden Schmerzen beim Aufbeißen und Kauen, in Ruhe sei sie beschwerdefrei. Die Patientin sei seit längerer Zeit nicht mehr beim Zahnarzt gewesen.
 
-Vorerkrankungen:
-Es bestehe seit der Kindheit ein gut eingestellter Diabetes mellitus Typ 1, der mit Insulin behandelt werde. Weitere Medikamente nehme die Patientin nicht ein. Es bestehe eine Katzenhaarallergie. Die Patientin rauche etwa vier Zigaretten täglich und versuche, das Rauchen aufzugeben; Alkohol trinke sie nicht.
+An Vorerkrankungen bestehe seit der Kindheit ein gut eingestellter Diabetes mellitus Typ 1, der mit Insulin behandelt werde. Weitere Medikamente nehme die Patientin nicht ein. Es bestehe eine Katzenhaarallergie. Die Patientin rauche etwa vier Zigaretten täglich und versuche, das Rauchen aufzugeben; Alkohol trinke sie nicht.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich ein elongierter Zahn 36 mit einem Lockerungsgrad III, Sondierungstiefen bis 8 mm und positiver Blutung auf Sondierung. Zudem lag ein Furkationsbefall Grad III vor.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich ein ausgeprägter Knochenabbau im Furkationsbereich des Zahns 36, der bis ins apikale Drittel reichte.
+In der Einzelzahnaufnahme zeigte sich ein ausgeprägter Knochenabbau im Furkationsbereich des Zahns 36, der bis ins apikale Drittel reichte.
 
-Therapie:
 Der nicht erhaltungswürdige Zahn 36 wurde in Lokalanästhesie extrahiert und die Wunde mit einer Naht versorgt.
 
-Procedere:
 Die Nahtentfernung ist nach zehn Tagen geplant. Anschließend ist eine systematische Parodontitistherapie vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,

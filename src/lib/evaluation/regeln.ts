@@ -122,11 +122,12 @@ type Kontext = {
 };
 
 /**
- * Kulanz: Die Bewertung ist insgesamt etwa 5 % lockerer. Die Punkte des Modells
- * werden um 5 % angehoben, und die Schwellen der festen Regeln greifen etwa 5 %
- * später. Die Bestehensgrenze (60 %) und die Deckel selbst bleiben unverändert.
+ * Kulanz: Die Bewertung ist insgesamt etwa 10 % lockerer als die strenge Grundbewertung
+ * (05.12.2026: 5 %, 06.12.2026: weitere 5 %). Die Punkte des Modells werden um 10 %
+ * angehoben, und die Schwellen der festen Regeln greifen etwa 10 % später.
+ * Die Bestehensgrenze (60 %) und die Deckel selbst bleiben unverändert.
  */
-export const KULANZ = 1.05;
+export const KULANZ = 1.1;
 const lockerer = (grenze: number) => grenze / KULANZ; // Mindestwerte: etwas niedriger
 const toleranter = (grenze: number) => grenze * KULANZ; // Höchstwerte: etwas höher
 

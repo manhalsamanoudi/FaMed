@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { listCases, listCasesByStation } from "@/content/cases";
 import { buildEvaluationPrompt, buildLetterEvaluationPrompt, ohneRegie } from "@/lib/evaluation/prompt";
+import { briefKennzahlen, wendeRegelnAn, zaehleWoerter } from "@/lib/evaluation/regeln";
+import type { Evaluation } from "@/lib/evaluation/schema";
 import { buildActorInstruction } from "@/lib/live/actor-prompt";
 import { STATIONS, stationTypeSchema, toPublicCase } from "./schema";
 
@@ -85,6 +87,17 @@ describe("Gesprächsfälle", () => {
     expect(prompt).toContain("## So sprichst du");
     expect(prompt).toContain("NIEMALS Regieanweisungen");
     expect(prompt).toMatch(/nicht überdeutlich/i);
+  });
+
+  it.each(gespraeche)("$id: Rolle stellt 2–3 Fragen; Aufklärung und Vorstellung mit genau einer Unterbrechung", (c) => {
+    const prompt = buildActorInstruction(c);
+    expect(prompt).toContain("2 bis höchstens 3");
+    if (c.stationType === "anamnese") {
+      expect(prompt).toContain("Du REAGIERST nur");
+      expect(prompt).not.toContain("Unterbrechung (Pflicht");
+    } else {
+      expect(prompt).toContain("## Deine Unterbrechung (Pflicht, genau einmal)");
+    }
   });
 
   it("verschiedene Rollen einer Station haben verschiedene Stimmen", () => {
@@ -196,10 +209,28 @@ describe("Arztbrief", () => {
     const m = c.arztbrief!.musterbrief;
     expect(m).toMatch(/^Sehr geehrte/);
     expect(m).toMatch(/wir berichten über/);
-    for (const abschnitt of ["Vorerkrankungen:", "Klinische Untersuchung:", "Therapie:", "Procedere:"]) {
-      expect(m).toContain(abschnitt);
-    }
+    // Gliederung nur über Absätze – Zwischenüberschriften sind nicht nötig und stehen nicht im Muster.
+    expect(m).not.toMatch(/^(Vorerkrankungen|Klinische Untersuchung|Röntgenbefund[^\n]*|Therapie|Procedere):\s*$/m);
+    expect(m.split(/\n\s*\n/).length).toBeGreaterThanOrEqual(6);
     expect(m.trim()).toMatch(/Grüßen$/);
+  });
+
+  it.each(briefe)("$id: Brief ohne Zwischenüberschriften verliert durch die festen Regeln keine Punkte", (c) => {
+    const m = c.arztbrief!.musterbrief;
+    const c80 = { punkte: 80, begruendung: "" };
+    const e = {
+      cluster: { textsorte: { ...c80 }, pragmatik: { ...c80 }, strukturell: { ...c80 }, global: { ...c80 } },
+      faktenfehler: [],
+      fehlerAnzahl: 0,
+    } as unknown as Evaluation;
+    const r = wendeRegelnAn(e, {
+      station: "arztbrief",
+      coverage: 100,
+      kennzahlen: briefKennzahlen(m),
+      musterWoerter: zaehleWoerter(m),
+    });
+    expect(r.hinweise).toEqual([]);
+    expect(r.bestanden).toBe(true);
   });
 
   it.each(briefe)("$id: Gespräch hat Sprechweisen für natürliche Stimmen", (c) => {

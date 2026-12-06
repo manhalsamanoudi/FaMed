@@ -8,7 +8,7 @@ import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/en
 
 /** Stille (ms), nach der ein Redebeitrag des Prüflings als beendet gilt. */
 const STILLE_MS: Record<StationType, number> = {
-  anamnese: 1000,
+  anamnese: 1200, // etwas Geduld: Denkpausen des Prüflings nicht als Einladung zum Reden verstehen
   aufklaerung: 1600,
   vorstellung: 1600,
   arztbrief: 1000,

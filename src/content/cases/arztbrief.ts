@@ -114,19 +114,14 @@ wir berichten über unseren gemeinsamen Patienten Herrn Rami Haddad, 41 Jahre al
 
 Der Patient berichtete, dass ihm vor vier Tagen der Zahn 38 extrahiert worden sei. Die ersten zwei Tage seien weitgehend beschwerdefrei gewesen; seit zwei Tagen leide er jedoch unter starken, pochenden Schmerzen, die bis ins linke Ohr ausstrahlten und nachts am stärksten seien. Darüber hinaus gab er einen unangenehmen Geschmack sowie Mundgeruch an. Fieber oder eine Schwellung habe er nicht bemerkt. Die Einnahme von Paracetamol 500 mg dreimal täglich habe kaum Wirkung gezeigt.
 
-Vorerkrankungen:
 Der Patient leide unter Asthma bronchiale, das mit einem Kombinationspräparat aus Budesonid und Formoterol (1-0-1) sowie bei Bedarf mit Salbutamol behandelt werde. Zudem bestehe seit zwei Jahren eine arterielle Hypertonie, die medikamentös mit Bisoprolol 5 mg (1-0-0) behandelt werde. Es bestehe eine Allergie gegen Acetylsalicylsäure, die sich durch Atemnot äußere. Der Patient rauche ca. 15 Zigaretten täglich und habe auch nach der Extraktion weitergeraucht; Alkohol konsumiere er gelegentlich am Wochenende.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich eine leere Alveole 38 ohne Blutkoagel mit freiliegendem Alveolarknochen sowie eine gerötete Gingiva regio 38. Zudem fiel ein Foetor ex ore auf.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigten sich regio 38 weder Wurzelreste noch Fremdkörper.
+In der Einzelzahnaufnahme zeigten sich regio 38 weder Wurzelreste noch Fremdkörper.
 
-Therapie:
 Unter dem Verdacht einer Alveolitis sicca wurde die Alveole mit Kochsalzlösung gespült und anschließend eine Alveolitis-Tamponade eingelegt. Zur Analgesie wurde Paracetamol 1000 mg bei Bedarf, maximal dreimal täglich, empfohlen.
 
-Procedere:
 Eine Kontrolle mit Wechsel der Tamponade ist in zwei Tagen in Ihrer Praxis empfohlen.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -275,19 +270,14 @@ wir berichten über unsere gemeinsame Patientin Frau Kassis, 40 Jahre alt, die s
 
 Die Patientin gab an, seit einigen Tagen unter zunächst leichten Schmerzen im Seitenzahnbereich des linken Unterkiefers zu leiden, die seit gestern Nachmittag deutlich progredient seien. Die Schmerzen seien pochend und nicht eindeutig einem Zahn zuzuordnen; betroffen sei vermutlich der letzte oder vorletzte Molar. Wärme verstärke die Beschwerden. Die nächtliche Einnahme von Ibuprofen 600 mg habe keine ausreichende Linderung gebracht. Bei der letzten Kontrolluntersuchung vor einem halben Jahr sei der Befund unauffällig gewesen; seitdem sei keine zahnärztliche Behandlung erfolgt.
 
-Vorerkrankungen:
-Es bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Die Patientin sei Nichtraucherin und konsumiere täglich ein Bier.
+An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Allergien seien nicht bekannt. Die Patientin sei Nichtraucherin und konsumiere täglich ein Bier.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigten sich unauffällige Schleimhautverhältnisse sowie ein stark kariös zerstörter Zahn 37. Die Vitalitätsprobe an Zahn 37 fiel negativ aus, die Perkussionsprüfung war leicht positiv.
 
-Röntgenbefund (Einzelzahnaufnahme):
-Röntgenologisch zeigte sich an Zahn 37 eine deutliche koronale Radioluzenz, die bis an die Pulpa reichte. Darüber hinaus war der Parodontalspalt leicht verbreitert.
+In der Einzelzahnaufnahme zeigte sich an Zahn 37 eine deutliche koronale Radioluzenz, die bis an die Pulpa reichte. Darüber hinaus war der Parodontalspalt leicht verbreitert.
 
-Therapie:
 Nach der Kariesexkavation wurde ein endodontischer Zugang geschaffen. Anschließend erfolgte die initiale Aufbereitung der Wurzelkanäle bis ISO 15. Abschließend wurde eine medikamentöse Einlage mit Ledermix eingebracht und der Zahn provisorisch mit Cavit verschlossen.
 
-Procedere:
 Eine Kontrolle sowie die Fortführung der endodontischen Behandlung des Zahns 37 sind in einer Woche geplant.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -406,16 +396,12 @@ wir berichten über unsere gemeinsame Patientin Frau Siebler, 62 Jahre alt, die 
 
 Die Patientin berichtete, dass ihr vor drei Tagen eine neue Oberkieferprothese eingegliedert worden sei. Seit zwei Tagen leide sie unter starken, brennenden Schmerzen am Gaumen dorsal rechts. Beim Tragen der Prothese bestünden die Schmerzen dauerhaft, beim Essen und Sprechen verstärkten sie sich deutlich; nach dem Herausnehmen der Prothese bessere sich die Symptomatik sofort. Zudem habe sie den Eindruck, dass die Schleimhaut in diesem Bereich geschwollen sei. Zur Schmerzlinderung habe sie ein in der Apotheke gekauftes Gel (Kamistad) lokal aufgetragen. Der letzte Zahnarztbesuch sei vor drei Tagen zur Eingliederung der Prothese erfolgt.
 
-Vorerkrankungen:
 Die Patientin leide an Morbus Parkinson, der mit Madopar 100 (1-1-1) behandelt werde. Allergien seien nicht bekannt. Sie rauche drei bis vier Zigaretten täglich und konsumiere selten Alkohol.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig. Intraoral zeigte sich palatinal rechts am dorsalen Rand der Oberkieferprothese (regio 17) eine ca. 5 mm große, gerötete und ödematös geschwollene Druckstelle. Die übrige Mundschleimhaut war unauffällig.
 
-Therapie:
 Die Druckstelle wurde mit Druckstellenpaste lokalisiert. Anschließend wurde die Prothesenbasis in diesem Bereich beschliffen und poliert. Zusätzlich wurde eine Spülung mit Chlorhexidin-Lösung 0,12 % zweimal täglich empfohlen.
 
-Procedere:
 Die Patientin wurde angewiesen, die Prothese nachts herauszunehmen und zu reinigen. Eine Kontrolle ist in drei Tagen geplant.
 
 Mit freundlichen kollegialen Grüßen`,
@@ -529,16 +515,12 @@ wir berichten über unsere gemeinsame Patientin Frau Siebler, 64 Jahre alt, die 
 
 Die Patientin berichtete, dass ihr vor einer Woche eine neue Unterkieferprothese eingegliedert worden sei. Seit vier Tagen leide sie unter starken Schmerzen sublingual im linken Seitenzahnbereich. Die Schmerzen seien brennend und drückend und bestünden beim Tragen der Prothese dauerhaft; die Nahrungsaufnahme sei nicht möglich. Aus diesem Grund habe sie die Prothese in den letzten Tagen nicht mehr getragen. Zudem habe sie den Eindruck, dass die Schleimhaut in diesem Bereich geschwollen sei. Auf Empfehlung einer Nachbarin habe sie mehrmals täglich mit Kamillentee gespült. Der letzte Zahnarztbesuch sei vor einer Woche zur Eingliederung der Prothese erfolgt.
 
-Vorerkrankungen:
 Vor einigen Jahren sei bei der Patientin ein Schilddrüsentumor aufgetreten. Sie nehme L-Thyroxin 175 µg (1-0-0) ein. Es bestehe eine Haselnussallergie. Die Patientin rauche nicht und trinke keinen Alkohol.
 
-Klinische Untersuchung:
 Die extraorale Untersuchung war unauffällig; die Lymphknoten waren nicht tastbar. Intraoral zeigte sich am lingualen Rand der Unterkieferprothese regio 36/37 ein ca. 6 mm großes, fibrinbelegtes Druckulkus mit geröteter und geschwollener Umgebung. Der linguale Prothesenrand war in diesem Bereich überextendiert.
 
-Therapie:
 Der linguale Prothesenrand wurde regio 36/37 gekürzt und geglättet, anschließend wurde die Prothese poliert. Zudem wurde eine Spülung mit Chlorhexidin-Lösung 0,12 % zweimal täglich für eine Woche empfohlen.
 
-Procedere:
 Die Patientin soll die Prothese bis zur Kontrolle nur stundenweise tragen. Eine Kontrolle ist in einer Woche geplant. Sollte das Ulkus innerhalb von zwei Wochen nicht abheilen, ist eine Überweisung zur histologischen Abklärung vorgesehen.
 
 Mit freundlichen kollegialen Grüßen`,
