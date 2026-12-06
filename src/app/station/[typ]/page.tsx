@@ -38,7 +38,13 @@ function StationListe({ typ }: { typ: string }) {
         <span className="blob -right-10 -top-24 h-72 w-72" style={{ background: "color-mix(in srgb, var(--tone) 22%, transparent)" }} />
         <div className="bg-dots pointer-events-none absolute inset-0 [mask-image:linear-gradient(90deg,transparent,black_60%,transparent)] opacity-60" />
         <div className="relative mx-auto w-full max-w-6xl px-4 pb-10 pt-6">
-          <Breadcrumb teile={[{ label: "Startseite", href: "/" }, { label: s.label }]} />
+          <Breadcrumb
+            teile={[
+              { label: "Startseite", href: "/" },
+              { label: "Prüfungssituationen", href: "/pruefungssituationen" },
+              { label: s.label },
+            ]}
+          />
           <header className="animate-fade-up mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
             <span className="icon-tile h-16 w-16 rounded-[20px]">
               <Icon className="h-8 w-8" />

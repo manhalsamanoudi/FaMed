@@ -37,7 +37,7 @@ export function RunnerHeader({
         <div>
           <Breadcrumb
             teile={[
-              { label: "Startseite", href: "/" },
+              { label: "Prüfungssituationen", href: "/pruefungssituationen" },
               { label: station.label, href: `/station/${stationType}` },
               { label: title },
             ]}

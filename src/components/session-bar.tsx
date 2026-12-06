@@ -18,13 +18,18 @@ const LEISTEN_KNOPF =
   "flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground";
 
 const NAV = [
-  { href: "/#stationen", label: "Prüfungssituationen" },
-  { href: "/#ablauf", label: "So funktioniert’s" },
-  { href: "/#bewertung", label: "Bewertung" },
+  { href: "/pruefungssituationen", label: "Prüfungssituationen", kurz: "Situationen", auch: ["/station", "/training"] },
+  { href: "/so-funktionierts", label: "So funktioniert’s", kurz: "Ablauf", auch: [] },
+  { href: "/bewertung", label: "Bewertung", kurz: "Bewertung", auch: [] },
 ];
 
-/** Kopfzeile: glasig, bleibt beim Scrollen oben. */
+function istAktiv(pfad: string, n: (typeof NAV)[number]) {
+  return [n.href, ...n.auch].some((p) => pfad === p || pfad.startsWith(`${p}/`));
+}
+
+/** Kopfzeile: glasig, bleibt beim Scrollen oben; auf dem Handy mit eigener Navigationszeile. */
 export function AppBar({ children, ohneNavigation = false }: { children?: React.ReactNode; ohneNavigation?: boolean }) {
+  const pfad = usePathname();
   return (
     <header className="glass sticky top-0 z-40 border-b border-border/80">
       <div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
@@ -39,19 +44,48 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
             <span className="text-[11px] font-medium leading-4 text-muted">Prüfungstraining Zahnmedizin</span>
           </span>
         </Link>
-        <nav aria-label="Hauptnavigation" className={ohneNavigation ? "hidden" : "hidden flex-1 items-center gap-1 md:flex"}>
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className="rounded-[10px] px-3 py-2 text-[14px] font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground"
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        {!ohneNavigation && (
+          <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center gap-1 md:flex">
+            {NAV.map((n) => {
+              const aktiv = istAktiv(pfad, n);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={aktiv ? "page" : undefined}
+                  className={`relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-colors ${
+                    aktiv ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-subtle hover:text-foreground"
+                  }`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         {children}
       </div>
+      {!ohneNavigation && (
+        <nav aria-label="Hauptnavigation" className="border-t border-border/80 md:hidden">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-3 gap-1 px-2 py-1.5">
+            {NAV.map((n) => {
+              const aktiv = istAktiv(pfad, n);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={aktiv ? "page" : undefined}
+                  className={`truncate rounded-full px-1.5 py-1.5 text-center text-[13px] font-semibold transition-colors ${
+                    aktiv ? "bg-accent text-accent-foreground" : "text-muted hover:bg-subtle"
+                  }`}
+                >
+                  {n.kurz}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

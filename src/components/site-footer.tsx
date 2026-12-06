@@ -11,6 +11,17 @@ export function SiteFooter() {
             <Wordmark className="text-[17px]" />
           </Link>
           <p className="mt-2 text-[13px] text-muted">Prüfungstraining für die Fachsprachenprüfung Zahnmedizin.</p>
+          <nav aria-label="Fußzeile" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium">
+            <Link href="/pruefungssituationen" className="link">
+              Prüfungssituationen
+            </Link>
+            <Link href="/so-funktionierts" className="link">
+              So funktioniert’s
+            </Link>
+            <Link href="/bewertung" className="link">
+              Bewertung
+            </Link>
+          </nav>
         </div>
         <p className="text-[12px] leading-5 text-muted md:pt-1">
           Unabhängiges Trainingsangebot zur Vorbereitung auf die FaMed Zahnmedizin. Nicht offiziell und nicht verbunden
