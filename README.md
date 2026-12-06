@@ -1,4 +1,4 @@
-# FaMed Zahnmedizin – Prüfungstraining
+# FitFürFaMed – Prüfungstraining Zahnmedizin
 
 Web-App zur Vorbereitung auf die FaMed Zahnmedizin (Fachsprachenprüfung): alle vier Prüfungssituationen wie im offiziellen Übungstest, Gespräche per Mikrofon mit KI-Gesprächspartnern, echtes Prüfungstiming, Auswertung nach den Bewertungskriterien.
 

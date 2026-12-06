@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LOGGED_OUT_EVENT, formatDateTime } from "@/lib/access/client-events";
-import { IconSettings, IconSignOut, IconTooth } from "./icons";
+import { LogoMark, MARKE, Wordmark } from "./brand";
+import { IconSettings, IconSignOut } from "./icons";
 
 type SessionInfo =
   | { rolle: "nutzer"; name: string; ablauf: string }
@@ -14,25 +15,41 @@ type SessionInfo =
 const CHECK_INTERVAL_MS = 60_000;
 
 const LEISTEN_KNOPF =
-  "flex items-center gap-1.5 rounded-[4px] px-2 py-1.5 text-white hover:bg-white/15 focus-visible:outline-white";
+  "flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground";
 
-/** Blaue App-Leiste wie in Microsoft-365-Anwendungen. */
-export function AppBar({ children }: { children?: React.ReactNode }) {
+const NAV = [
+  { href: "/#stationen", label: "Prüfungssituationen" },
+  { href: "/#ablauf", label: "So funktioniert’s" },
+  { href: "/#bewertung", label: "Bewertung" },
+];
+
+/** Kopfzeile: glasig, bleibt beim Scrollen oben. */
+export function AppBar({ children, ohneNavigation = false }: { children?: React.ReactNode; ohneNavigation?: boolean }) {
   return (
-    <header className="bg-appbar text-white">
-      <div className="mx-auto flex min-h-12 w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5">
+    <header className="glass sticky top-0 z-40 border-b border-border/80">
+      <div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-[4px] py-1 focus-visible:outline-white"
-          aria-label="FaMed Zahnmedizin – Startseite"
+          className="group flex items-center gap-2.5 rounded-[10px] py-1"
+          aria-label={`${MARKE} – Startseite`}
         >
-          <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-white text-[#0f6cbd]">
-            <IconTooth className="h-[18px] w-[18px]" />
+          <LogoMark className="h-9 w-9 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+          <span className="flex flex-col">
+            <Wordmark className="text-[18px] leading-5" />
+            <span className="text-[11px] font-medium leading-4 text-muted">Prüfungstraining Zahnmedizin</span>
           </span>
-          <span className="text-[16px] font-semibold leading-5">FaMed Zahnmedizin</span>
-          <span aria-hidden className="hidden h-4 w-px bg-white/50 sm:block" />
-          <span className="hidden leading-5 text-white/90 sm:block">Prüfungstraining</span>
         </Link>
+        <nav aria-label="Hauptnavigation" className={ohneNavigation ? "hidden" : "hidden flex-1 items-center gap-1 md:flex"}>
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className="rounded-[10px] px-3 py-2 text-[14px] font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground"
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
         {children}
       </div>
     </header>
@@ -95,18 +112,22 @@ export function SessionBar() {
   const showSession = !onLoginPage && info && info.rolle !== "offen";
 
   return (
-    <AppBar>
+    <AppBar ohneNavigation={onLoginPage}>
       {showSession && (
         <div className="flex flex-wrap items-center gap-x-1 text-[13px]">
-          <span className="mr-2 text-white/90">
+          <span className="mr-1 flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-muted">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping-ring absolute inset-0 rounded-full bg-success" />
+              <span className="relative h-2 w-2 rounded-full bg-success" />
+            </span>
             {info.rolle === "master" ? (
               <>
-                Angemeldet mit <strong className="font-semibold text-white">Master-Code</strong>
+                Angemeldet mit <strong className="font-semibold text-foreground">Master-Code</strong>
               </>
             ) : (
               <>
-                <strong className="font-semibold text-white">{info.name}</strong> · gültig bis{" "}
-                {formatDateTime(info.ablauf)}
+                <strong className="font-semibold text-foreground">{info.name}</strong>
+                <span className="hidden sm:inline">· gültig bis {formatDateTime(info.ablauf)}</span>
               </>
             )}
           </span>

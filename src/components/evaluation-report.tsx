@@ -33,7 +33,7 @@ export function EvaluationReport({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[20px] font-semibold leading-7">Auswertung (KI-Schätzung)</h2>
           <span
-            className={`flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-semibold ${
+            className={`flex items-center gap-2 rounded-[10px] border px-3 py-1.5 font-semibold ${
               passed ? "border-success/40 bg-success-soft text-success" : "border-danger/40 bg-danger-soft text-danger"
             }`}
           >

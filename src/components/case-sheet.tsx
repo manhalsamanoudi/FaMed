@@ -23,7 +23,7 @@ function Punkte({ punkte, tiefe = 0 }: { punkte: Punkt[]; tiefe?: number }) {
 function Titel({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="flex items-center gap-2 border-b border-border pb-1.5 text-[16px] font-semibold leading-6">
-      <span aria-hidden className="h-4 w-1 shrink-0 rounded-[2px] bg-accent" />
+      <span aria-hidden className="h-4 w-1 shrink-0 rounded-full bg-[linear-gradient(180deg,var(--accent),var(--accent-2))]" />
       {children}
     </h3>
   );
@@ -36,7 +36,7 @@ function Titel({ children }: { children: React.ReactNode }) {
 export function CaseSheet({ sheet, roentgen }: { sheet: Sheet; roentgen?: Roentgen | null }) {
   return (
     <div className="space-y-6 text-[15px] leading-6">
-      <section aria-label="Kurzbeschreibung" className="rounded-[4px] border border-border bg-subtle px-4 py-3">
+      <section aria-label="Kurzbeschreibung" className="rounded-[12px] border border-border bg-subtle px-4 py-3">
         <p className="label-caption">Kurzbeschreibung</p>
         <p className="mt-1">{sheet.kurzbeschreibung}</p>
         <p className="mt-2 border-t border-border pt-2">

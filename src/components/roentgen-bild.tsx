@@ -35,7 +35,7 @@ export function RoentgenBild({ roentgen }: { roentgen: Roentgen }) {
           className={panorama ? "block h-auto w-full" : "block h-[420px] w-auto"}
         />
         {panorama && <SeitenMarken />}
-        <span className="absolute right-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/60 px-2 py-1 text-[12px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="absolute right-2 top-2 flex items-center gap-1.5 rounded-[8px] bg-black/60 px-2 py-1 text-[12px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           <IconExpand className="h-4 w-4" />
           Vergrößern
         </span>
@@ -297,7 +297,7 @@ function WerkzeugKnopf({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="flex h-8 w-8 items-center justify-center rounded-[4px] text-white/90 transition hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent"
+      className="flex h-8 w-8 items-center justify-center rounded-[8px] text-white/90 transition hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent"
     >
       {children}
     </button>

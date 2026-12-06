@@ -200,3 +200,76 @@ export const IconFit = (p: IconProps) => (
     <path d="M8 9.5h-1.5V11M16 9.5h1.5V11M8 14.5H6.5V13M16 14.5h1.5V13" />
   </Svg>
 );
+
+export const IconArrowRight = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4.5 12h15M13.5 6l6 6-6 6" />
+  </Svg>
+);
+
+export const IconCheck = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);
+
+export const IconSparkle = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z" />
+    <path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5Z" />
+  </Svg>
+);
+
+export const IconChart = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 20h16" />
+    <rect x="5.5" y="12" width="3" height="5.5" rx="1" />
+    <rect x="10.5" y="8" width="3" height="9.5" rx="1" />
+    <rect x="15.5" y="4.5" width="3" height="13" rx="1" />
+  </Svg>
+);
+
+export const IconClipboard = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="4.5" width="14" height="16.5" rx="2.5" />
+    <path d="M9 4.5V4a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4v.5" />
+    <path d="M8.5 10h7M8.5 13.5h7M8.5 17h4" />
+  </Svg>
+);
+
+export const IconStethoscope = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 3.5H5a1 1 0 0 0-1 1V9a5 5 0 0 0 10 0V4.5a1 1 0 0 0-1-1h-1" />
+    <path d="M9 14v1.5a5 5 0 0 0 10 0v-2" />
+    <circle cx="19" cy="11.5" r="2" />
+  </Svg>
+);
+
+export const IconXray = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M7 10.5c1.5 1.3 3.2 2 5 2s3.5-.7 5-2" />
+    <path d="M8 12.5v2.5M10.5 13.3v2.7M13.5 13.3v2.7M16 12.5v2.5" />
+  </Svg>
+);
+
+export const IconShield = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z" />
+    <path d="m9 12 2.2 2.2L15.5 10" />
+  </Svg>
+);
+
+export const IconTarget = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1.5" />
+  </Svg>
+);
+
+export const IconDrag = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5" />
+  </Svg>
+);
