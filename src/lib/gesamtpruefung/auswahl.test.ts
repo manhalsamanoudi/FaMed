@@ -14,6 +14,21 @@ describe("Gesamtprüfung: Reihenfolge", () => {
     }
   });
 
+  it("die zwei Patientenvorstellungen kommen immer direkt hintereinander", () => {
+    let n = 0;
+    const zufall = () => ((n = (n * 7 + 3) % 11) / 11);
+    const reihenfolgen = new Set<string>();
+    for (let k = 0; k < 60; k++) {
+      for (const letzte of [undefined, "anamnese", "aufklaerung", "vorstellung"] as const) {
+        const r = mischeReihenfolge(zufall, letzte);
+        const erste = r.indexOf("vorstellung");
+        expect(r[erste + 1]).toBe("vorstellung");
+        reihenfolgen.add(r.join(","));
+      }
+    }
+    expect(reihenfolgen.size).toBe(6); // alle Anordnungen der drei Blöcke kommen vor
+  });
+
   it("beginnt mal mit der einen, mal mit der anderen Situation", () => {
     let n = 0;
     const zufall = () => ((n = (n * 7 + 3) % 11) / 11);

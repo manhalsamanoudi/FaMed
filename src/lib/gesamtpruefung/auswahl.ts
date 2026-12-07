@@ -15,20 +15,27 @@ function spielbar(c: Case): boolean {
 }
 
 /**
- * Reihenfolge: die vier Gespräche zufällig gemischt, der Arztbrief immer zuletzt.
+ * Reihenfolge: Anamnese, Aufklärung und der Block aus beiden Patientenvorstellungen zufällig gemischt –
+ * die zwei Patientenvorstellungen kommen immer direkt hintereinander, der Arztbrief immer zuletzt.
  * Mit `nichtZuerst` beginnt die Prüfung nicht mit derselben Situation wie beim letzten Mal.
  */
 export function mischeReihenfolge(zufall: () => number = Math.random, nichtZuerst?: StationType): StationType[] {
-  const gespraeche = GESAMTPRUEFUNG_AUFGABEN.filter((s) => s !== "arztbrief");
-  for (let i = gespraeche.length - 1; i > 0; i--) {
+  const bloecke: StationType[][] = [];
+  for (const s of GESAMTPRUEFUNG_AUFGABEN) {
+    if (s === "arztbrief") continue;
+    const block = bloecke.find((b) => b[0] === s);
+    if (block) block.push(s);
+    else bloecke.push([s]);
+  }
+  for (let i = bloecke.length - 1; i > 0; i--) {
     const j = Math.min(i, Math.floor(zufall() * (i + 1)));
-    [gespraeche[i], gespraeche[j]] = [gespraeche[j], gespraeche[i]];
+    [bloecke[i], bloecke[j]] = [bloecke[j], bloecke[i]];
   }
-  if (nichtZuerst && gespraeche[0] === nichtZuerst) {
-    const k = gespraeche.findIndex((s) => s !== nichtZuerst);
-    if (k > 0) [gespraeche[0], gespraeche[k]] = [gespraeche[k], gespraeche[0]];
+  if (nichtZuerst && bloecke[0][0] === nichtZuerst) {
+    const k = bloecke.findIndex((b) => b[0] !== nichtZuerst);
+    if (k > 0) [bloecke[0], bloecke[k]] = [bloecke[k], bloecke[0]];
   }
-  return [...gespraeche, "arztbrief"];
+  return [...bloecke.flat(), "arztbrief"];
 }
 
 /**

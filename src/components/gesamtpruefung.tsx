@@ -248,7 +248,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
           <IconClock className="h-5 w-5 text-accent-text" /> Ablauf · etwa {GESAMT_MINUTEN} Minuten
         </h2>
         <p className="mt-2 text-[14px] text-muted">
-          Die Reihenfolge der vier Gespräche wird jedes Mal neu gemischt – der Arztbrief kommt immer zum Schluss.
+          Die Reihenfolge wird jedes Mal neu gemischt – die zwei Patientenvorstellungen kommen direkt hintereinander, der Arztbrief immer zum Schluss.
         </p>
         <ul className="mt-4 space-y-3">
           {GESAMTPRUEFUNG_AUFGABEN.map((s, i) => {
@@ -287,7 +287,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
           </h2>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-6">
             <li>Die Fälle werden zufällig gezogen – bevorzugt solche, die Sie noch nicht geübt haben.</li>
-            <li>Die Vorbereitungszeit läuft ganz, das Gespräch startet automatisch.</li>
+            <li>Nach der Vorbereitung startet das Gespräch automatisch – wer fertig ist, kann die Vorbereitung überspringen.</li>
             <li>Kein Live-Transkript, keine Beispielsätze, keine Zwischenergebnisse.</li>
             <li>Jede Aufgabe muss mindestens {PASS_THRESHOLD} Punkte erreichen – ein Ausgleich ist nicht möglich.</li>
           </ul>
