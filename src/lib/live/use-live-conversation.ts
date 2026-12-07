@@ -59,8 +59,7 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
 
   const r = useRef<Internals>(freshInternals());
 
-  const teardown = useCallback(async () => {
-    const i = r.current;
+  const teardown = useCallback(async (i: Internals = r.current) => {
     if (i.interval) clearInterval(i.interval);
     i.interval = null;
     try {
@@ -221,8 +220,12 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
         }
       });
       await connect();
+      // Während des Verbindens abgebrochen (Beenden, Seite verlassen): Verbindung gleich wieder schließen.
+      if (i.endedByUser) return void (await teardown(i));
       await i.mic.start();
+      if (i.endedByUser) return void (await teardown(i));
     } catch (err) {
+      if (i.endedByUser) return void (await teardown(i));
       const isPermission = err instanceof DOMException && err.name === "NotAllowedError";
       await fail(
         isPermission

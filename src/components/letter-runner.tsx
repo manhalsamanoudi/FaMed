@@ -87,6 +87,17 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
     if (a) a.currentTime = Math.min(Math.max(0, a.currentTime + delta), a.duration || 0);
   }
 
+  /** Zurück zum Anfang: Zeit, Aufnahme und Text zurücksetzen. */
+  function zuruecksetzen() {
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    abgegeben.current = false;
+    setText("");
+    setEvalState({ kind: "none" });
+    setPhase("bereit");
+    setRemaining(caseData.durationSeconds);
+  }
+
   async function evaluate() {
     setEvalState({ kind: "loading" });
     try {
@@ -232,6 +243,23 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
                     Brief abgeben
                   </button>
                 )}
+                {phase === "laeuft" && !pruefung && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (words > 0 && !window.confirm("Station abbrechen? Ihr Text wird verworfen.")) return;
+                      zuruecksetzen();
+                    }}
+                    className="btn btn-secondary btn-lg"
+                  >
+                    Abbrechen
+                  </button>
+                )}
+                {pruefung && phase === "laeuft" && (
+                  <button type="button" onClick={pruefung.onAbbrechen} className="btn btn-subtle btn-lg">
+                    Gesamtprüfung abbrechen
+                  </button>
+                )}
                 {phase === "abgegeben" && !pruefung && evalState.kind !== "loading" && (
                   <>
                     <button
@@ -242,17 +270,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
                     >
                       {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setText("");
-                        setEvalState({ kind: "none" });
-                        setPhase("bereit");
-                        setRemaining(caseData.durationSeconds);
-                        if (audioRef.current) audioRef.current.currentTime = 0;
-                      }}
-                      className="btn btn-secondary btn-lg"
-                    >
+                    <button type="button" onClick={zuruecksetzen} className="btn btn-secondary btn-lg">
                       Neu beginnen
                     </button>
                   </>

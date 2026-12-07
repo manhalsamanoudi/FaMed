@@ -25,11 +25,13 @@ const STATUS_TEXT = {
 } as const;
 
 /**
- * Prüfungsmodus (Gesamtprüfung): Station startet sofort, ohne Überspringen, ohne Transkript und ohne
- * eigene Auswertung – nach dem Gespräch geht die Abgabe an onAbgabe.
+ * Prüfungsmodus (Gesamtprüfung): Station startet sofort, ohne Transkript und ohne eigene Auswertung –
+ * nach dem Gespräch geht die Abgabe an onAbgabe. Die Vorbereitung darf übersprungen werden.
  */
 export type Pruefungsmodus = {
   onAbgabe: (a: Abgabe) => void;
+  /** ganze Gesamtprüfung abbrechen (fragt selbst nach) */
+  onAbbrechen: () => void;
   /** steht über dem Titel, z. B. „Gesamtprüfung · Aufgabe 2 von 5“ */
   fortschritt: string;
 };
@@ -148,6 +150,13 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
     gebeAb();
   }
 
+  /** Training: Vorbereitung abbrechen – zurück zum Anfang, es läuft noch nichts. */
+  function vorbereitungAbbrechen() {
+    setPhase("bereit");
+    setVorbereitungRest(vorbereitungSekunden);
+    setMikrofonHinweis(null);
+  }
+
   function gespraechBeenden() {
     if (pruefung && !window.confirm("Gespräch jetzt beenden? Die Station wird dann abgegeben.")) return;
     void conv.stop();
@@ -246,25 +255,36 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
                       Zur nächsten Station
                     </button>
                   </>
+                ) : inVorbereitung ? (
+                  <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                    Vorbereitung überspringen
+                  </button>
                 ) : (
                   (isRunning || conv.status === "connecting") && (
                     <button
                       type="button"
                       onClick={gespraechBeenden}
-                      disabled={conv.status === "connecting"}
                       className="btn btn-danger btn-lg"
                     >
                       Gespräch beenden
                     </button>
                   )
                 )}
+                <button type="button" onClick={pruefung.onAbbrechen} className="btn btn-subtle btn-lg">
+                  Gesamtprüfung abbrechen
+                </button>
               </div>
             ) : (
               <div className="mt-5 flex flex-wrap gap-2">
                 {inVorbereitung ? (
-                  <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
-                    Vorbereitung überspringen
-                  </button>
+                  <>
+                    <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                      Vorbereitung überspringen
+                    </button>
+                    <button type="button" onClick={vorbereitungAbbrechen} className="btn btn-secondary btn-lg">
+                      Abbrechen
+                    </button>
+                  </>
                 ) : conv.status === "error" && phase === "gespraech" ? (
                   <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
                     Gespräch erneut starten
@@ -284,7 +304,6 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
                   <button
                     type="button"
                     onClick={() => void conv.stop()}
-                    disabled={conv.status === "connecting"}
                     className="btn btn-danger btn-lg"
                   >
                     Gespräch beenden

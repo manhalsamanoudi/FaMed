@@ -161,6 +161,7 @@ export function Gesamtpruefung() {
     const pruefung = {
       fortschritt: `Gesamtprüfung · Aufgabe ${i + 1} von ${probe.faelle.length}`,
       onAbgabe: (a: Abgabe) => abgegeben(i, a),
+      onAbbrechen: abbrechen,
     };
     return fall.stationType === "arztbrief" ? (
       <LetterRunner key={fall.id} caseData={fall} pruefung={pruefung} />
