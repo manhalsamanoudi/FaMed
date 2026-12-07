@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KULANZ, belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, modusZaehlung, wendeRegelnAn } from "./regeln";
-import type { Evaluation } from "./schema";
+import { overallScore, type Evaluation } from "./schema";
 
 function bewertung(punkte: number, extra: Partial<Evaluation> = {}): Evaluation {
   const c = { punkte, begruendung: "" };
@@ -83,16 +83,46 @@ describe("Prüfungsregeln", () => {
   it("wertet mehrere Faktenfehler in der Patientenvorstellung als nicht bestanden", () => {
     const e = bewertung(80, { faktenfehler: [{ zitat: "a", richtig: "b" }, { zitat: "c", richtig: "d" }] });
     const r = wendeRegelnAn(e, { station: "vorstellung", coverage: 90, kennzahlen: gespraech(900) });
-    expect(r.evaluation.cluster.textsorte.punkte).toBe(50);
-    expect(r.evaluation.cluster.global.punkte).toBe(55);
+    expect(r.overall).toBeLessThanOrEqual(55);
     expect(r.bestanden).toBe(false);
+  });
+
+  it("nie hohe Punkte und trotzdem nicht bestanden – Fall aus der Praxis (Arztbrief, 2 falsche Angaben)", () => {
+    const brief = { art: "brief" as const, woerter: 202, stichpunktZeilen: 0, hatAnrede: true, hatGruss: true, konjunktiv: 8, indikativ: 0 };
+    const zwei = bewertung(85, { faktenfehler: [{ zitat: "a", richtig: "b" }, { zitat: "c", richtig: "d" }] });
+    const r = wendeRegelnAn(zwei, { station: "arztbrief", coverage: 93, kennzahlen: brief, musterWoerter: 250 });
+    expect(r.bestanden).toBe(false);
+    expect(r.overall).toBeLessThanOrEqual(55);
+    expect(r.overall).toBe(overallScore(r.evaluation)); // Bereiche und Gesamtpunkte passen zusammen
+    expect(r.hinweise.some((h) => h.includes("höchstens 55"))).toBe(true);
+
+    const eine = bewertung(85, { faktenfehler: [{ zitat: "a", richtig: "b" }] });
+    const r1 = wendeRegelnAn(eine, { station: "arztbrief", coverage: 93, kennzahlen: brief, musterWoerter: 250 });
+    expect(r1.bestanden).toBe(true); // eine falsche Angabe: Punkte weg, bestehen bleibt möglich
+  });
+
+  it("Ergebnis und Punkte passen immer zusammen: ab 60 bestanden, darunter nicht", () => {
+    const brief = { art: "brief" as const, woerter: 250, stichpunktZeilen: 0, hatAnrede: true, hatGruss: true, konjunktiv: 8, indikativ: 0 };
+    for (const punkte of [40, 55, 60, 70, 85, 100]) {
+      for (const fehler of [0, 1, 2, 3]) {
+        for (const coverage of [30, 50, 70, 95]) {
+          for (const station of ["arztbrief", "vorstellung", "anamnese"] as const) {
+            const e = bewertung(punkte, { faktenfehler: Array.from({ length: fehler }, () => ({ zitat: "a", richtig: "b" })) });
+            const kennzahlen = station === "arztbrief" ? brief : gespraech(600);
+            const r = wendeRegelnAn(e, { station, coverage, kennzahlen, musterWoerter: 250 });
+            expect(r.bestanden).toBe(r.overall >= 60);
+          }
+        }
+      }
+    }
   });
 
   it("verlangt im Arztbrief ganze Sätze, Briefform und genug Inhalt", () => {
     const k = { art: "brief" as const, woerter: 300, stichpunktZeilen: 5, hatAnrede: false, hatGruss: true, konjunktiv: 8, indikativ: 1 };
     // 50 % liegt auch mit Kulanz (Grenze ca. 55 %) unter der Mindestabdeckung.
     const r = wendeRegelnAn(bewertung(80), { station: "arztbrief", coverage: 50, kennzahlen: k, musterWoerter: 320 });
-    expect(r.evaluation.cluster.textsorte.punkte).toBe(50);
+    expect(r.evaluation.cluster.textsorte.punkte).toBeLessThanOrEqual(50);
+    expect(r.overall).toBeLessThanOrEqual(55);
     expect(r.bestanden).toBe(false);
     expect(r.hinweise.length).toBeGreaterThanOrEqual(3);
   });

@@ -131,6 +131,9 @@ export const KULANZ = 1.1;
 const lockerer = (grenze: number) => grenze / KULANZ; // Mindestwerte: etwas niedriger
 const toleranter = (grenze: number) => grenze * KULANZ; // Höchstwerte: etwas höher
 
+/** Höchste Gesamtpunktzahl nach einer K.-o.-Regel – deutlich unter der Bestehensgrenze. */
+export const KO_HOECHSTENS = 55;
+
 export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
   const e = structuredClone(eingabe);
   const hinweise: string[] = [];
@@ -228,6 +231,14 @@ export function wendeRegelnAn(eingabe: Evaluation, k: Kontext): RegelErgebnis {
     }
   }
 
-  const overall = overallScore(e);
+  // Nicht bestanden muss man auch an den Punkten sehen: Nach einer K.-o.-Regel werden alle Bereiche
+  // gleichmäßig gesenkt, bis die Gesamtpunktzahl höchstens KO_HOECHSTENS beträgt. Nie „68 Punkte, nicht bestanden“.
+  let overall = overallScore(e);
+  if (ko && overall > KO_HOECHSTENS) {
+    const faktor = KO_HOECHSTENS / overall;
+    for (const key of alle) e.cluster[key].punkte = Math.floor(e.cluster[key].punkte * faktor);
+    overall = overallScore(e);
+    hinweise.push(`Wegen dieses schweren Mangels ist die Aufgabe nicht bestanden – die Punkte wurden auf höchstens ${KO_HOECHSTENS} gesenkt.`);
+  }
   return { evaluation: e, overall, bestanden: overall >= PASS_THRESHOLD && !ko, hinweise };
 }
