@@ -24,7 +24,10 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.redirect(target);
   // Ungültigen Cookie entfernen, damit das alte Gerät sauber abgemeldet ist
   // (nicht bei einer kurzen Störung – dann bleibt die Anmeldung erhalten).
-  if (!result.ok && result.reason !== "stoerung" && request.cookies.has(ACCESS_COOKIE)) {
+  // Nie bei Vorlade-Anfragen im Hintergrund: Deren Antwort kann nach einer frischen Anmeldung eintreffen
+  // und würde sonst den neuen Cookie löschen.
+  const vorladen = request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
+  if (!result.ok && result.reason !== "stoerung" && !vorladen && request.cookies.has(ACCESS_COOKIE)) {
     response.cookies.delete(ACCESS_COOKIE);
   }
   return response;

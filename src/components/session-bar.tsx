@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LOGGED_OUT_EVENT, formatDateTime } from "@/lib/access/client-events";
 import {
@@ -92,17 +92,16 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
  */
 export function SessionBar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [info, setInfo] = useState<SessionInfo | null>(null);
   const onLoginPage = pathname.startsWith("/zugang");
 
-  const goToLogin = useCallback(
-    (grund: string) => {
-      setInfo(null);
-      router.replace(`/zugang?grund=${encodeURIComponent(grund)}`);
-    },
-    [router],
-  );
+  // Vollständig neu laden statt weich navigieren: So bleibt nichts vom Konto im Browser zurück
+  // (vorgeladene Seiten, versteckt gehaltene Seitenzustände) – wichtig, wenn danach jemand anderes
+  // am selben Gerät arbeitet.
+  const goToLogin = useCallback((grund: string) => {
+    setInfo(null);
+    window.location.replace(`/zugang?grund=${encodeURIComponent(grund)}`);
+  }, []);
 
   const check = useCallback(async () => {
     try {

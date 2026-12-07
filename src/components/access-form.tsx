@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { REASON_MESSAGES } from "@/lib/access/client-events";
 import { merkeAktivitaet } from "@/lib/access/inaktivitaet";
 
 export function AccessForm() {
-  const router = useRouter();
   const grund = useSearchParams().get("grund");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,8 +29,10 @@ export function AccessForm() {
         return;
       }
       merkeAktivitaet(); // frisch angemeldet zählt als aktiv
-      router.replace(data.rolle === "master" ? "/admin" : "/");
-      router.refresh();
+      // Vollständig neu laden: Vor der Anmeldung hat die Seite Links im Hintergrund vorgeladen und dabei
+      // „bitte anmelden“ als Antwort gemerkt. Mit weicher Navigation führte der erste Klick deshalb
+      // zurück zur Anmeldung – als wäre man abgemeldet.
+      window.location.replace(data.rolle === "master" ? "/admin" : "/");
     } catch {
       setError("Keine Verbindung. Bitte erneut versuchen.");
     } finally {
