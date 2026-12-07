@@ -10,6 +10,7 @@ export function AccessForm() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sichtbar, setSichtbar] = useState(false);
   const notice = !error && grund ? REASON_MESSAGES[grund] : null;
 
   async function submit(e: React.FormEvent) {
@@ -48,20 +49,43 @@ export function AccessForm() {
           {notice}
         </p>
       )}
-      <label className="block">
+      {/* Browser speichern Passwörter nur zusammen mit einem Benutzernamen – daher dieses unsichtbare Feld. */}
+      <input
+        type="text"
+        name="username"
+        autoComplete="username"
+        value="FitFürFaMed"
+        readOnly
+        hidden
+      />
+      <label className="block" htmlFor="zugangscode">
         <span className="font-semibold">Zugangscode</span>
+      </label>
+      <div className="relative mt-1.5">
         <input
-          type="text"
+          id="zugangscode"
+          name="password"
+          type={sichtbar ? "text" : "password"}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          autoComplete="off"
+          autoComplete="current-password"
           autoCapitalize="none"
           spellCheck={false}
           required
           placeholder="z. B. Molar-1234-Krone"
-          className="input mt-1.5 text-base"
+          className="input pr-12 text-base"
         />
-      </label>
+        <button
+          type="button"
+          onClick={() => setSichtbar((s) => !s)}
+          aria-label={sichtbar ? "Code verbergen" : "Code anzeigen"}
+          aria-pressed={sichtbar}
+          title={sichtbar ? "Code verbergen" : "Code anzeigen"}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+        >
+          <AugeSymbol offen={!sichtbar} />
+        </button>
+      </div>
       {error && (
         <p className="msg msg-error text-danger" role="alert">
           {error}
@@ -76,8 +100,20 @@ export function AccessForm() {
       </button>
       <p className="label-caption">
         Ein Code gilt immer nur auf einem Gerät. Meldest du dich woanders an, wirst du hier
-        abgemeldet.
+        abgemeldet. Deine Ergebnisse (Punkte und Hinweise, keine Texte oder Aufnahmen) werden
+        gespeichert, damit dein Fortschritt ausgewertet werden kann.
       </p>
     </form>
+  );
+}
+
+/** Auge zum Anzeigen; durchgestrichenes Auge zum Verbergen. */
+function AugeSymbol({ offen }: { offen: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {!offen && <path d="M3 3l18 18" />}
+    </svg>
   );
 }

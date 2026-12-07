@@ -1,6 +1,7 @@
 import { FileState, createPartFromUri, type GoogleGenAI } from "@google/genai";
 import { getCase } from "@/content/cases";
-import { requireAccess } from "@/lib/access/session";
+import { checkAccess } from "@/lib/access/session";
+import { merkeErgebnis } from "@/lib/ergebnisse/merken";
 import { buildEvaluationPrompt } from "@/lib/evaluation/prompt";
 import { InvalidEvaluationError, runEvaluation } from "@/lib/evaluation/run";
 import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/env";
@@ -13,7 +14,7 @@ const MAX_AUDIO_BYTES = 40 * 1024 * 1024;
 /** Bewertung eines mündlichen Gesprächs (Aufnahme + Live-Transkript). */
 export async function POST(request: Request) {
   // Vor dem Lesen des (großen) Bodys prüfen.
-  const denied = await requireAccess(request);
+  const { access, denied } = await checkAccess(request);
   if (denied) return denied;
 
   const form = await request.formData().catch(() => null);
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
       [createPartFromUri(file.uri, "audio/wav"), buildEvaluationPrompt(c, transkript)],
       { art: "gespraech", transkript },
     );
+    merkeErgebnis(access, c.id, result);
     return Response.json(result);
   } catch (err) {
     if (err instanceof InvalidEvaluationError) {

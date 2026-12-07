@@ -98,10 +98,17 @@ function denied(reason: AccessReason): Response {
   );
 }
 
+/** Für API-Routen, die wissen müssen, wer angemeldet ist: Zugang oder fertige 401-Antwort. */
+export async function checkAccess(
+  request: Request,
+): Promise<{ access: Access; denied: null } | { access: null; denied: Response }> {
+  const r = await resolveAccess(readAccessCookie(request));
+  return r.ok ? { access: r.access, denied: null } : { access: null, denied: denied(r.reason) };
+}
+
 /** Für API-Routen: 401-Antwort, wenn kein gültiger Zugang besteht. */
 export async function requireAccess(request: Request): Promise<Response | null> {
-  const r = await resolveAccess(readAccessCookie(request));
-  return r.ok ? null : denied(r.reason);
+  return (await checkAccess(request)).denied;
 }
 
 /** Für Verwaltungs-APIs: nur Master (bzw. lokal offen). */

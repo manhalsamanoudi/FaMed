@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getCase } from "@/content/cases";
-import { requireAccess } from "@/lib/access/session";
+import { checkAccess } from "@/lib/access/session";
+import { merkeErgebnis } from "@/lib/ergebnisse/merken";
 import { buildLetterEvaluationPrompt } from "@/lib/evaluation/prompt";
 import { InvalidEvaluationError, runEvaluation } from "@/lib/evaluation/run";
 import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/env";
@@ -14,7 +15,7 @@ const bodySchema = z.object({
 
 /** Bewertung des schriftlichen Arztbriefs. */
 export async function POST(request: Request) {
-  const denied = await requireAccess(request);
+  const { access, denied } = await checkAccess(request);
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       art: "brief",
       brief,
     });
+    merkeErgebnis(access, c.id, result);
     return Response.json(result);
   } catch (err) {
     if (err instanceof InvalidEvaluationError) {

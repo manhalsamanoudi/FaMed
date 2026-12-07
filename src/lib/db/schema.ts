@@ -18,6 +18,25 @@ export const SCHEMA_STATEMENTS = [
     login_count integer not null default 0
   )`,
   `create unique index if not exists access_codes_code_lower on access_codes (lower(code))`,
+  // Nur Ergebnisse – keine Texte, Transkripte oder Aufnahmen. Mit dem Code gelöscht.
+  `create table if not exists ergebnisse (
+    id uuid primary key default gen_random_uuid(),
+    code_id uuid not null references access_codes(id) on delete cascade,
+    case_id text not null,
+    station text not null,
+    erstellt_at timestamptz not null default now(),
+    gesamt integer not null,
+    bestanden boolean not null,
+    abdeckung integer not null,
+    textsorte integer not null,
+    pragmatik integer not null,
+    strukturell integer not null,
+    global integer not null,
+    fehler_anzahl integer not null,
+    hinweise jsonb not null default '[]'::jsonb,
+    empfehlungen jsonb not null default '[]'::jsonb
+  )`,
+  `create index if not exists ergebnisse_code_zeit on ergebnisse (code_id, erstellt_at)`,
 ];
 
 const ready = new WeakMap<Db, Promise<void>>();

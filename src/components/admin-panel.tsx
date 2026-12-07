@@ -15,7 +15,7 @@ const STATUS_STYLE: Record<AdminCode["status"], { label: string; cls: string }> 
 
 type Filter = "alle" | "aktiv" | "neu" | "beendet";
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
+export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
