@@ -44,3 +44,4 @@ next-env.d.ts
 
 # Stimmproben (scripts/stimmprobe.mjs)
 .stimmproben
+/.gespraechstests

@@ -361,8 +361,8 @@ export const krone46 = aufklaerungsFall({
     name: "Monika Fischer",
     voice: "Pulcherrima",
     sprechweise:
-      "Frau, 49, Friseurin aus Berlin, gesprächig und ungeduldig: redet schnell, springt im Satz, leicht berlinerisch („nee“, „wat“, „icke“ nur gelegentlich). Lacht nervös, sobald es ums Bohren geht, und unterbricht sich selbst.",
-    persona: `49 Jahre, Friseurin. Gesprächig und etwas ungeduldig, fragt nach Aussehen und Kosten-Nebensachen nur kurz. Hat Angst vor dem Bohren. ${PATIENT_REGELN_AUFKLAERUNG}`,
+      "Frau, 49, Friseurin aus Berlin, ungeduldig: redet schnell, springt im Satz, leicht berlinerisch („nee“, „wat“, „icke“ nur gelegentlich). Lacht nervös, sobald es ums Bohren geht, und unterbricht sich selbst.",
+    persona: `49 Jahre, Friseurin. Etwas ungeduldig; fragt nach Aussehen und Kosten-Nebensachen nur kurz. Hat Angst vor dem Bohren. ${PATIENT_REGELN_AUFKLAERUNG}`,
     facts: [
       "Beim Essen ist vor zwei Wochen ein Stück vom Zahn unten rechts abgebrochen, der Zahn hat schon eine große Füllung.",
       "Sie hat Asthma (Spray bei Bedarf) und eine Schilddrüsenunterfunktion (L-Thyroxin morgens).",
@@ -660,7 +660,7 @@ export const weisheitszaehne3848 = aufklaerungsFall({
     name: "Julia Hoffmann",
     voice: "Laomedeia",
     sprechweise:
-      "Junge Frau, 31, Grafikdesignerin, sehr nervös: redet schnell, atmet hörbar, lacht nervös, stellt Fragen hastig hintereinander; jugendliche Umgangssprache („voll“, „krass“, „echt jetzt?“, „okay, okay“).",
+      "Junge Frau, 31, Grafikdesignerin, sehr nervös: redet schnell, atmet hörbar, lacht nervös, fragt hastig, wenn sie etwas fragt; jugendliche Umgangssprache („voll“, „krass“, „echt jetzt?“, „okay, okay“).",
     persona: `31 Jahre, Grafikdesignerin. Sehr nervös vor der Operation, hat im Internet Horrorgeschichten über Weisheitszähne gelesen. ${PATIENT_REGELN_AUFKLAERUNG}`,
     facts: [
       "Sie hatte in den letzten Monaten immer wieder Schmerzen und geschwollenes Zahnfleisch hinten unten auf beiden Seiten.",

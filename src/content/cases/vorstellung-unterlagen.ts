@@ -155,7 +155,7 @@ export const abszessExtraktion46: CaseInput = vorstellungsFall({
     name: "Dr. Petra Hoffmann",
     voice: "Gacrux",
     sprechweise:
-      "Erfahrene Zahnärztin Anfang sechzig, warm, aber direkt; etwas rauchige, tiefere Stimme; spricht im normalen Praxistempo, kommentiert beiläufig („mhm, okay, klassisch“), fragt knapp nach. Kein Nachrichtensprecher-Ton.",
+      "Erfahrene Zahnärztin Anfang sechzig, warm, aber direkt; etwas rauchige, tiefere Stimme; spricht im normalen Praxistempo, quittiert knapp („okay, klassisch“), wenn sie dran ist, und fragt knapp nach. Kein Nachrichtensprecher-Ton.",
     persona: `${KOLLEGE_ROLLE} Du bist erfahren in der Chirurgie und achtest besonders auf Allergien und Antibiotika.`,
     facts: [
       "Achte darauf, ob die Penicillinallergie erwähnt und das Antibiotikum (Clindamycin 600 mg dreimal täglich) korrekt genannt wird.",
@@ -369,7 +369,7 @@ export const insuffizienteWkb36: CaseInput = vorstellungsFall({
     name: "Dr. Andreas Kühn",
     voice: "Algenib",
     sprechweise:
-      "Kollege Ende vierzig, Endodontie-Fan, interessiert und etwas kritisch; spricht zügig, hört erst zu und fragt am Ende knapp nach („hm, okay … und der Zahnfilm?“); nicht überdeutlich.",
+      "Kollege Ende vierzig, Endodontie-Fan, interessiert und etwas kritisch; spricht zügig, hört aufmerksam zu und fragt knapp nach („hm, okay … und der Zahnfilm?“); nicht überdeutlich.",
     persona: `${KOLLEGE_ROLLE} Du bist auf Endodontie spezialisiert und interessierst dich besonders für den Röntgenbefund.`,
     facts: [
       "Achte darauf, dass die Diagnose als persistierende apikale Parodontitis an 36 bezeichnet wird und die Gründe für die ungünstige Prognose genannt werden.",

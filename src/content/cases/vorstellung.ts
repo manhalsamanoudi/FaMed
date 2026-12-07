@@ -106,7 +106,7 @@ export const dentitioDifficilis: CaseInput = {
     name: "Dr. Sabine Lorenz",
     voice: "Sulafat",
     sprechweise:
-      "Erfahrene Zahnärztin Mitte fünfzig, freundlich, aber im Stress zwischen zwei Patienten: spricht zügig und beiläufig, viele „mhm“, „okay“, „ja, und?“; hört zu und fragt erst am Ende kurz nach; klingt wie jemand, der nebenbei noch in die Akte schaut.",
+      "Erfahrene Zahnärztin Mitte fünfzig, freundlich, aber im Stress zwischen zwei Patienten: spricht zügig und beiläufig; wenn sie dran ist, knapp mit „okay“ oder „ja, und?“; hört sonst ruhig zu; klingt wie jemand, der nebenbei noch in die Akte schaut.",
     persona: `${KOLLEGE_ROLLE} Du bist freundlich, aber zeitlich knapp, und erwartest eine strukturierte Vorstellung.`,
     facts: [
       "Achte darauf, ob Zahnangaben (38, 48, 47) und Dosierungen präzise genannt werden; frage nach, wenn etwas ungenau ist.",

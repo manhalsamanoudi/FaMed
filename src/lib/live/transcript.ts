@@ -27,15 +27,22 @@ function joinFragments(a: string, b: string): string {
 
 /**
  * Entfernt technische Markierungen aus dem Transkript. Schweigt die Rolle bewusst
- * (proactiveAudio), liefert das Modell manchmal „<!-- No audio response -->“.
+ * (proactiveAudio), liefert das Modell manchmal „<!-- No audio response -->“,
+ * „<no speech>{pause}“ oder Regiezeichen wie „*nickt*“.
  * Auch eine noch nicht abgeschlossene Markierung am Ende wird ausgeblendet.
  */
 export function sichtbarerText(text: string): string {
   return text
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<!--[\s\S]*$/, "")
+    .replace(/<\/?[a-z][^<>]*>/gi, " ")
+    .replace(/<[a-z/][^<>]*$/i, "")
+    .replace(/\{[^{}]*\}/g, " ")
+    .replace(/\{[^{}]*$/, "")
+    .replace(/\*[^*\n]+\*/g, " ")
+    .replace(/[​-‍﻿]/g, "")
     .replace(/\s{2,}/g, " ")
-    .replace(/^[.…\s]+$/, "")
+    .replace(/^[.…\s–—-]+$/, "")
     .trim();
 }
 

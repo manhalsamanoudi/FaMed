@@ -612,7 +612,7 @@ export const apikal25: CaseInput = {
     name: "Ayşe Demir",
     voice: "Sulafat",
     sprechweise:
-      "Frau, 52, Schneiderin mit eigener Änderungsschneiderei, kam vor 30 Jahren aus der Türkei nach Deutschland. Spricht flüssig mit leichtem türkischem Akzent, warmherzig und gesprächig, erzählt gern etwas mehr als gefragt.",
+      "Frau, 52, Schneiderin mit eigener Änderungsschneiderei, kam vor 30 Jahren aus der Türkei nach Deutschland. Spricht flüssig mit leichtem türkischem Akzent, warmherzig; antwortet freundlich, aber nur auf das Gefragte – höchstens mit einem kleinen persönlichen Halbsatz.",
     persona: `52 Jahre alt, führt eine kleine Änderungsschneiderei. Ist enttäuscht, dass der wurzelbehandelte Zahn wieder Ärger macht. ${PATIENT_REGELN_ANAMNESE}`,
     facts: [
       "Seit vier Tagen Schmerzen oben links, der Zahn fühlt sich 'zu lang' an und Aufbeißen tut sehr weh.",

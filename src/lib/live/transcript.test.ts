@@ -36,6 +36,17 @@ describe("sichtbarerText", () => {
     expect(sichtbarerText("Na ja … gut.")).toBe("Na ja … gut.");
   });
 
+  it("entfernt weitere Schweige- und Regiezeichen des Live-Modells", () => {
+    expect(sichtbarerText("<no speech>{pause}")).toBe("");
+    expect(sichtbarerText("<no spe")).toBe("");
+    expect(sichtbarerText("*nickt*")).toBe("");
+    expect(sichtbarerText(" — ")).toBe("");
+    expect(sichtbarerText("​")).toBe("");
+    expect(sichtbarerText("Okay. {pause} Danke.")).toBe("Okay. Danke.");
+    expect(sichtbarerText("Wenn 3 < 5 ist, gut.")).toBe("Wenn 3 < 5 ist, gut.");
+    expect(sichtbarerText("Moment – welcher Zahn?")).toBe("Moment – welcher Zahn?");
+  });
+
   it("lässt leere Rollenbeiträge aus dem Bewertungs-Transkript weg", () => {
     const turns: Turn[] = [
       { id: 1, role: "user", text: "Zuerst bekommen Sie eine Betäubung." },
