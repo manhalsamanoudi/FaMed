@@ -20,9 +20,22 @@ import {
 import { LetterRunner } from "./letter-runner";
 import { STATION_ICON, STATION_TONE } from "./station-icon";
 import { StationRunner } from "./station-runner";
+import { GESAMTPRUEFUNG_AUFGABEN } from "@/lib/gesamtpruefung/auswahl";
 
-const STATIONEN: StationType[] = ["anamnese", "aufklaerung", "vorstellung", "arztbrief"];
-const GESAMT_MINUTEN = STATIONEN.reduce((n, s) => n + STATIONS[s].minuten, 0);
+const GESAMT_MINUTEN = GESAMTPRUEFUNG_AUFGABEN.reduce((n, s) => n + STATIONS[s].minuten, 0);
+/** Damit die nächste Prüfung nicht mit derselben Situation beginnt. */
+const LETZTER_START = "famed-gesamtpruefung-letzter-start";
+
+/** Kurznamen für die schmale Fortschrittsleiste. */
+const KURZ: Record<StationType, string> = {
+  anamnese: "Anamnese",
+  aufklaerung: "Aufklärung",
+  vorstellung: "Vorstellung",
+  arztbrief: "Arztbrief",
+};
+
+/** „3. Patientenvorstellung“ – mit Nummer, weil die Patientenvorstellung zweimal vorkommt. */
+const aufgabenName = (i: number, s: StationType) => `${i + 1}. ${STATIONS[s].label}`;
 
 type Bewertung =
   | { status: "wartet" }
@@ -41,14 +54,14 @@ type Schritt =
 
 type Probe = { id: string; faelle: PublicCase[] };
 
-const LEER: Bewertung[] = STATIONEN.map(() => ({ status: "wartet" }));
+const LEER: Bewertung[] = GESAMTPRUEFUNG_AUFGABEN.map(() => ({ status: "wartet" }));
 
 function istLeer(a: Abgabe): boolean {
   return a.art === "gespraech" ? !a.audio : a.brief.trim().length < 20;
 }
 
-/** Alle vier Prüfungssituationen am Stück, mit Prüfungsbericht am Ende. */
-export function Generalprobe() {
+/** Die ganze Prüfung am Stück: fünf Aufgaben, Arztbrief zuletzt, mit Prüfungsbericht am Ende. */
+export function Gesamtpruefung() {
   const [schritt, setSchritt] = useState<Schritt>({ art: "start" });
   const [probe, setProbe] = useState<Probe | null>(null);
   const [bewertungen, setBewertungen] = useState<Bewertung[]>(LEER);
@@ -62,14 +75,14 @@ export function Generalprobe() {
   }, []);
 
   const bewerte = useCallback(
-    (i: number, generalprobeId: string) => {
+    (i: number, gesamtpruefungId: string) => {
       const a = abgaben.current[i];
       if (!a) return;
       setzeBewertung(i, { status: "wartet" });
       warteschlange.current = warteschlange.current.then(async () => {
         setzeBewertung(i, { status: "laeuft" });
         try {
-          const result = await sendeZurBewertung(a, generalprobeId);
+          const result = await sendeZurBewertung(a, gesamtpruefungId);
           setzeBewertung(i, result ? { status: "fertig", result } : { status: "fehler", message: "Abgemeldet." });
         } catch (err) {
           setzeBewertung(i, {
@@ -86,16 +99,22 @@ export function Generalprobe() {
     setFehler(null);
     setSchritt({ art: "laden" });
     try {
-      const res = await fetch("/api/generalprobe", { method: "POST" });
+      const res = await fetch("/api/gesamtpruefung", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nichtZuerst: localStorage.getItem(LETZTER_START) }),
+      });
       if (await handleUnauthorized(res)) return;
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fehler ${res.status}`);
-      setProbe(data as Probe);
+      const neu = data as Probe;
+      localStorage.setItem(LETZTER_START, neu.faelle[0].stationType);
+      setProbe(neu);
       abgaben.current = [];
       setBewertungen(LEER);
       setSchritt({ art: "uebergang", index: 0 });
     } catch (err) {
-      setFehler(err instanceof Error ? err.message : "Die Generalprobe konnte nicht starten.");
+      setFehler(err instanceof Error ? err.message : "Die Gesamtprüfung konnte nicht starten.");
       setSchritt({ art: "start" });
     }
   }
@@ -105,12 +124,12 @@ export function Generalprobe() {
     abgaben.current[index] = a;
     if (istLeer(a)) setzeBewertung(index, { status: "leer" });
     else bewerte(index, probe.id);
-    setSchritt(index < STATIONEN.length - 1 ? { art: "uebergang", index: index + 1 } : { art: "bericht" });
+    setSchritt(index < probe.faelle.length - 1 ? { art: "uebergang", index: index + 1 } : { art: "bericht" });
     window.scrollTo({ top: 0 });
   }
 
   function abbrechen() {
-    if (!window.confirm("Generalprobe wirklich abbrechen? Der bisherige Fortschritt geht verloren.")) return;
+    if (!window.confirm("Gesamtprüfung wirklich abbrechen? Der bisherige Fortschritt geht verloren.")) return;
     setProbe(null);
     setSchritt({ art: "start" });
   }
@@ -123,7 +142,7 @@ export function Generalprobe() {
     const klick = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest?.("a[href]");
       if (!link || link.getAttribute("target") === "_blank") return;
-      if (!window.confirm("Die Generalprobe läuft noch. Wirklich verlassen? Der Fortschritt geht verloren.")) {
+      if (!window.confirm("Die Gesamtprüfung läuft noch. Wirklich verlassen? Der Fortschritt geht verloren.")) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -140,7 +159,7 @@ export function Generalprobe() {
     const i = schritt.index;
     const fall = probe.faelle[i];
     const pruefung = {
-      fortschritt: `Generalprobe · Station ${i + 1} von ${STATIONEN.length}`,
+      fortschritt: `Gesamtprüfung · Aufgabe ${i + 1} von ${probe.faelle.length}`,
       onAbgabe: (a: Abgabe) => abgegeben(i, a),
     };
     return fall.stationType === "arztbrief" ? (
@@ -156,7 +175,7 @@ export function Generalprobe() {
         {schritt.art === "uebergang" && probe && (
           <Uebergang
             index={schritt.index}
-            fall={probe.faelle[schritt.index]}
+            faelle={probe.faelle}
             onWeiter={() => setSchritt({ art: "station", index: schritt.index })}
             onAbbrechen={abbrechen}
           />
@@ -180,16 +199,16 @@ export function Generalprobe() {
   );
 }
 
-function Fortschritt({ aktuell }: { aktuell: number }) {
+function Fortschritt({ faelle, aktuell }: { faelle: PublicCase[]; aktuell: number }) {
   return (
-    <ol className="grid grid-cols-4 gap-2" aria-label="Fortschritt der Generalprobe">
-      {STATIONEN.map((s, i) => {
+    <ol className="grid grid-cols-5 gap-2" aria-label="Fortschritt der Gesamtprüfung">
+      {faelle.map(({ stationType: s }, i) => {
         const Icon = STATION_ICON[s];
         const fertig = i < aktuell;
         const jetzt = i === aktuell;
         return (
           <li
-            key={s}
+            key={i}
             aria-current={jetzt ? "step" : undefined}
             className={`flex items-center gap-2 rounded-[12px] border px-2.5 py-2 text-[13px] ${
               jetzt ? "border-accent bg-accent-soft font-semibold text-accent-text" : "border-border text-muted"
@@ -198,7 +217,7 @@ function Fortschritt({ aktuell }: { aktuell: number }) {
             <span className={`icon-tile h-7 w-7 shrink-0 rounded-[8px] ${STATION_TONE[s]}`}>
               {fertig ? <IconCheck className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
             </span>
-            <span className="hidden truncate sm:inline">{STATIONS[s].label}</span>
+            <span className="hidden truncate sm:inline">{KURZ[s]}</span>
             <span className="sm:hidden">{i + 1}</span>
           </li>
         );
@@ -212,14 +231,14 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
     <div className="space-y-6">
       <div>
         <p className="eyebrow">
-          <IconTarget className="h-4 w-4" /> Generalprobe
+          <IconTarget className="h-4 w-4" /> Gesamtprüfung
         </p>
         <h1 className="mt-2 text-[32px] font-extrabold leading-10 sm:text-[40px] sm:leading-[48px]">
-          Alle vier Situationen am Stück
+          Die ganze Prüfung am Stück
         </h1>
         <p className="mt-3 max-w-2xl text-[16px] leading-7 text-muted">
-          Wie am Prüfungstag: vier unbekannte Fälle nacheinander, mit echter Zeit und ohne Hilfen. Erst am Ende sehen
-          Sie Ihr Ergebnis – für jede Station und für die ganze Prüfung.
+          Wie am Prüfungstag: fünf unbekannte Aufgaben nacheinander, mit echter Zeit und ohne Hilfen. Erst am Ende sehen
+          Sie Ihr Ergebnis – für jede Aufgabe und für die ganze Prüfung.
         </p>
       </div>
 
@@ -227,10 +246,16 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
         <h2 className="flex items-center gap-2 text-[18px] font-bold">
           <IconClock className="h-5 w-5 text-accent-text" /> Ablauf · etwa {GESAMT_MINUTEN} Minuten
         </h2>
-        <ol className="mt-4 space-y-3">
-          {STATIONEN.map((s, i) => {
+        <p className="mt-2 text-[14px] text-muted">
+          Die Reihenfolge der vier Gespräche wird jedes Mal neu gemischt – der Arztbrief kommt immer zum Schluss.
+        </p>
+        <ul className="mt-4 space-y-3">
+          {GESAMTPRUEFUNG_AUFGABEN.map((s, i) => {
             const st = STATIONS[s];
             const Icon = STATION_ICON[s];
+            const doppelt = GESAMTPRUEFUNG_AUFGABEN.indexOf(s) !== i;
+            if (doppelt) return null;
+            const anzahl = GESAMTPRUEFUNG_AUFGABEN.filter((x) => x === s).length;
             return (
               <li key={s} className="flex items-start gap-3">
                 <span className={`icon-tile h-10 w-10 shrink-0 ${STATION_TONE[s]}`}>
@@ -238,7 +263,9 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
                 </span>
                 <span>
                   <span className="block font-semibold">
-                    {i + 1}. {st.label} · {st.minuten} Min.
+                    {anzahl > 1 ? `${anzahl}× ` : ""}
+                    {st.label} · {anzahl > 1 ? "je " : ""}
+                    {st.minuten} Min.
                   </span>
                   <span className="block text-[14px] text-muted">
                     {st.vorbereitung > 0
@@ -249,7 +276,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
               </li>
             );
           })}
-        </ol>
+        </ul>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -261,7 +288,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
             <li>Die Fälle werden zufällig gezogen – bevorzugt solche, die Sie noch nicht geübt haben.</li>
             <li>Die Vorbereitungszeit läuft ganz, das Gespräch startet automatisch.</li>
             <li>Kein Live-Transkript, keine Beispielsätze, keine Zwischenergebnisse.</li>
-            <li>Jede Station muss mindestens {PASS_THRESHOLD} Punkte erreichen – ein Ausgleich ist nicht möglich.</li>
+            <li>Jede Aufgabe muss mindestens {PASS_THRESHOLD} Punkte erreichen – ein Ausgleich ist nicht möglich.</li>
           </ul>
         </section>
         <section className="card p-5">
@@ -270,9 +297,9 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
           </h2>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-6">
             <li>Kopfhörer aufsetzen und einen ruhigen Ort suchen.</li>
-            <li>Etwa eine Stunde Zeit einplanen.</li>
+            <li>Gut eine Stunde Zeit einplanen.</li>
             <li>Mikrofon im Browser erlauben.</li>
-            <li>Die Seite während der Probe nicht neu laden oder schließen.</li>
+            <li>Die Seite während der Prüfung nicht neu laden oder schließen.</li>
           </ul>
         </section>
       </div>
@@ -283,7 +310,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
         </p>
       )}
       <button type="button" onClick={onStart} disabled={laedt} className="btn btn-primary btn-lg">
-        {laedt ? "Fälle werden gezogen …" : "Generalprobe starten"}
+        {laedt ? "Fälle werden gezogen …" : "Gesamtprüfung starten"}
       </button>
     </div>
   );
@@ -291,23 +318,24 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
 
 function Uebergang({
   index,
-  fall,
+  faelle,
   onWeiter,
   onAbbrechen,
 }: {
   index: number;
-  fall: PublicCase;
+  faelle: PublicCase[];
   onWeiter: () => void;
   onAbbrechen: () => void;
 }) {
+  const fall = faelle[index];
   const st = STATIONS[fall.stationType];
   const Icon = STATION_ICON[fall.stationType];
   return (
     <div className="space-y-6">
-      <Fortschritt aktuell={index} />
+      <Fortschritt faelle={faelle} aktuell={index} />
       <section className={`card p-6 sm:p-8 ${STATION_TONE[fall.stationType]}`}>
         <p className="text-[13px] font-semibold text-[var(--tone)]">
-          Station {index + 1} von {STATIONEN.length}
+          Aufgabe {index + 1} von {faelle.length}
         </p>
         <div className="mt-3 flex items-center gap-4">
           <span className="icon-tile h-14 w-14">
@@ -323,16 +351,16 @@ function Uebergang({
         <p className="mt-5 max-w-2xl text-[15px] leading-6">{st.kurz}</p>
         {index > 0 && (
           <p className="msg msg-info mt-5">
-            Die vorige Station ist abgegeben und wird im Hintergrund ausgewertet. Atmen Sie kurz durch – die nächste
-            Station beginnt, sobald Sie bereit sind.
+            Die vorige Aufgabe ist abgegeben und wird im Hintergrund ausgewertet. Atmen Sie kurz durch – die nächste
+            Aufgabe beginnt, sobald Sie bereit sind.
           </p>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button type="button" onClick={onWeiter} className="btn btn-primary btn-lg">
-            Station beginnen
+            Aufgabe beginnen
           </button>
           <button type="button" onClick={onAbbrechen} className="btn btn-subtle">
-            Generalprobe abbrechen
+            Gesamtprüfung abbrechen
           </button>
         </div>
       </section>
@@ -354,36 +382,38 @@ function Bericht({
   const offen = bewertungen.filter((b) => b.status === "wartet" || b.status === "laeuft").length;
   const fertige = bewertungen.flatMap((b, i) => (b.status === "fertig" ? [{ i, r: b.result }] : []));
   const nichtBestanden = bewertungen.flatMap((b, i) =>
-    b.status === "leer" || (b.status === "fertig" && !b.result.bestanden) ? [STATIONS[STATIONEN[i]].label] : [],
+    b.status === "leer" || (b.status === "fertig" && !b.result.bestanden)
+      ? [aufgabenName(i, probe.faelle[i].stationType)]
+      : [],
   );
   const fehlgeschlagen = bewertungen.some((b) => b.status === "fehler");
-  const alleBestanden = fertige.length === STATIONEN.length && nichtBestanden.length === 0;
-  // Die schwächsten Stationen zuerst – je eine konkrete Empfehlung.
+  const alleBestanden = fertige.length === probe.faelle.length && nichtBestanden.length === 0;
+  // Die schwächsten Aufgaben zuerst – je eine konkrete Empfehlung.
   const baustellen = [...fertige]
     .sort((a, b) => a.r.overall - b.r.overall)
-    .flatMap(({ i, r }) => (r.evaluation.empfehlungen[0] ? [{ station: STATIONEN[i], text: r.evaluation.empfehlungen[0] }] : []))
+    .flatMap(({ i, r }) => (r.evaluation.empfehlungen[0] ? [{ i, text: r.evaluation.empfehlungen[0] }] : []))
     .slice(0, 3);
 
   return (
     <div className="space-y-6">
       <div>
         <p className="eyebrow">
-          <IconTarget className="h-4 w-4" /> Generalprobe
+          <IconTarget className="h-4 w-4" /> Gesamtprüfung
         </p>
         <h1 className="mt-2 text-[32px] font-extrabold leading-10">Ihr Prüfungsbericht</h1>
       </div>
 
       {offen > 0 ? (
         <p className="msg msg-info" role="status">
-          Auswertung läuft … {STATIONEN.length - offen} von {STATIONEN.length} Stationen fertig. Das dauert meist ein
-          bis zwei Minuten pro Station.
+          Auswertung läuft … {probe.faelle.length - offen} von {probe.faelle.length} Aufgaben fertig. Das dauert meist
+          ein bis zwei Minuten pro Aufgabe.
         </p>
       ) : alleBestanden ? (
         <div className="msg msg-success flex items-start gap-3" role="status">
           <IconCheckCircle className="mt-0.5 h-6 w-6 shrink-0 text-success" />
           <p>
             <span className="block text-[18px] font-bold">Bestanden</span>
-            Alle vier Stationen mit mindestens {PASS_THRESHOLD} Punkten. So kann es in der Prüfung laufen.
+            Alle fünf Aufgaben mit mindestens {PASS_THRESHOLD} Punkten. So kann es in der Prüfung laufen.
           </p>
         </div>
       ) : nichtBestanden.length > 0 ? (
@@ -391,25 +421,25 @@ function Bericht({
           <IconDismissCircle className="mt-0.5 h-6 w-6 shrink-0 text-danger" />
           <p>
             <span className="block text-[18px] font-bold text-danger">Noch nicht bestanden</span>
-            Unter {PASS_THRESHOLD} Punkten: {nichtBestanden.join(", ")}. In der Prüfung ist kein Ausgleich zwischen
-            den Stationen möglich – genau hier lohnt sich gezieltes Üben.
+            Unter {PASS_THRESHOLD} Punkten: {nichtBestanden.join(", ")}. In der Prüfung ist kein Ausgleich zwischen den
+            Aufgaben möglich – genau hier lohnt sich gezieltes Üben.
           </p>
         </div>
       ) : (
         fehlgeschlagen && (
           <p className="msg msg-warning flex items-start gap-2" role="alert">
             <IconWarning className="mt-0.5 h-5 w-5 shrink-0" />
-            Nicht alle Stationen konnten ausgewertet werden. Bitte versuchen Sie es unten erneut.
+            Nicht alle Aufgaben konnten ausgewertet werden. Bitte versuchen Sie es unten erneut.
           </p>
         )
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {STATIONEN.map((s, i) => (
+        {probe.faelle.map((fall, i) => (
           <StationsErgebnis
-            key={s}
-            station={s}
-            fall={probe.faelle[i]}
+            key={i}
+            nummer={i}
+            fall={fall}
             bewertung={bewertungen[i]}
             onWiederholen={() => onWiederholen(i)}
           />
@@ -421,12 +451,12 @@ function Bericht({
           <h2 className="text-[18px] font-bold">Ihre wichtigsten Baustellen</h2>
           <ol className="mt-3 space-y-2">
             {baustellen.map((b, n) => (
-              <li key={b.station} className="flex gap-3">
+              <li key={b.i} className="flex gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-bold text-accent-text">
                   {n + 1}
                 </span>
                 <span>
-                  <span className="font-semibold">{STATIONS[b.station].label}:</span> {b.text}
+                  <span className="font-semibold">{aufgabenName(b.i, probe.faelle[b.i].stationType)}:</span> {b.text}
                 </span>
               </li>
             ))}
@@ -436,15 +466,15 @@ function Bericht({
 
       {fertige.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-[18px] font-bold">Ausführliche Auswertung je Station</h2>
+          <h2 className="text-[18px] font-bold">Ausführliche Auswertung je Aufgabe</h2>
           {fertige.map(({ i, r }) => (
             <details key={i} className="card group">
               <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 font-semibold">
-                {STATIONS[STATIONEN[i]].label} · {probe.faelle[i].title}
+                {aufgabenName(i, probe.faelle[i].stationType)} · {probe.faelle[i].title}
                 <span className="text-[14px] font-normal text-muted group-open:hidden">anzeigen</span>
               </summary>
               <div className="border-t border-border px-4 pb-4">
-                <EvaluationReport result={r} schriftlich={STATIONEN[i] === "arztbrief"} />
+                <EvaluationReport result={r} schriftlich={probe.faelle[i].stationType === "arztbrief"} />
               </div>
             </details>
           ))}
@@ -453,7 +483,7 @@ function Bericht({
 
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={onNeu} disabled={offen > 0} className="btn btn-primary btn-lg">
-          Neue Generalprobe
+          Neue Gesamtprüfung
         </button>
         <Link href="/pruefungssituationen" className="btn btn-secondary btn-lg">
           Einzelne Situationen üben
@@ -464,16 +494,17 @@ function Bericht({
 }
 
 function StationsErgebnis({
-  station,
+  nummer,
   fall,
   bewertung,
   onWiederholen,
 }: {
-  station: StationType;
+  nummer: number;
   fall: PublicCase;
   bewertung: Bewertung;
   onWiederholen: () => void;
 }) {
+  const station = fall.stationType;
   const Icon = STATION_ICON[station];
   return (
     <div className={`card flex items-center gap-4 p-4 ${STATION_TONE[station]}`}>
@@ -481,7 +512,7 @@ function StationsErgebnis({
         <Icon className="h-6 w-6" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">{STATIONS[station].label}</p>
+        <p className="font-semibold">{aufgabenName(nummer, station)}</p>
         <p className="truncate text-[13px] text-muted">{fall.title}</p>
         {bewertung.status === "fehler" && (
           <p className="mt-1 text-[13px] text-danger">

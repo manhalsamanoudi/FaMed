@@ -21,8 +21,8 @@ export type Ergebnis = {
   fehlerAnzahl: number;
   hinweise: string[];
   empfehlungen: string[];
-  /** gesetzt, wenn der Versuch Teil einer Generalprobe war */
-  generalprobeId: string | null;
+  /** gesetzt, wenn der Versuch Teil einer Gesamtprüfung war */
+  gesamtpruefungId: string | null;
 };
 
 type Row = {
@@ -41,11 +41,11 @@ type Row = {
   fehler_anzahl: number;
   hinweise: unknown;
   empfehlungen: unknown;
-  generalprobe_id: string | null;
+  gesamtpruefung_id: string | null;
 };
 
 const COLUMNS = `id, code_id, case_id, station, erstellt_at, gesamt, bestanden, abdeckung,
-  textsorte, pragmatik, strukturell, global, fehler_anzahl, hinweise, empfehlungen, generalprobe_id`;
+  textsorte, pragmatik, strukturell, global, fehler_anzahl, hinweise, empfehlungen, gesamtpruefung_id`;
 
 /** jsonb kommt je nach Treiber als Objekt oder als Text an. */
 function texte(v: unknown): string[] {
@@ -72,7 +72,7 @@ function toErgebnis(r: Row): Ergebnis {
     fehlerAnzahl: Number(r.fehler_anzahl),
     hinweise: texte(r.hinweise),
     empfehlungen: texte(r.empfehlungen),
-    generalprobeId: r.generalprobe_id ?? null,
+    gesamtpruefungId: r.gesamtpruefung_id ?? null,
   };
 }
 
@@ -82,13 +82,13 @@ export async function speichereErgebnis(
   caseId: string,
   r: EvaluateResponse,
   now = new Date(),
-  generalprobeId: string | null = null,
+  gesamtpruefungId: string | null = null,
 ): Promise<void> {
   await ensureSchema(db);
   const c = r.evaluation.cluster;
   await db.query(
     `insert into ergebnisse (code_id, case_id, station, erstellt_at, gesamt, bestanden, abdeckung,
-       textsorte, pragmatik, strukturell, global, fehler_anzahl, hinweise, empfehlungen, generalprobe_id)
+       textsorte, pragmatik, strukturell, global, fehler_anzahl, hinweise, empfehlungen, gesamtpruefung_id)
      values ($1, $2, $3, $4::timestamptz, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14::jsonb, $15::uuid)`,
     [
       codeId,
@@ -105,7 +105,7 @@ export async function speichereErgebnis(
       Math.round(r.evaluation.fehlerAnzahl),
       JSON.stringify(r.hinweise.slice(0, 10)),
       JSON.stringify(r.evaluation.empfehlungen.slice(0, 5)),
-      generalprobeId,
+      gesamtpruefungId,
     ],
   );
 }

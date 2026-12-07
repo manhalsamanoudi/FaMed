@@ -10,7 +10,7 @@ export type Abgabe =
  * Schickt eine Abgabe zur Bewertung. Liefert null, wenn die Person abgemeldet wurde
  * (dann leitet handleUnauthorized bereits zur Anmeldung weiter); wirft bei anderen Fehlern.
  */
-export async function sendeZurBewertung(a: Abgabe, generalprobeId?: string): Promise<EvaluateResponse | null> {
+export async function sendeZurBewertung(a: Abgabe, gesamtpruefungId?: string): Promise<EvaluateResponse | null> {
   let res: Response;
   if (a.art === "gespraech") {
     if (!a.audio) throw new Error("Keine Aufnahme vorhanden.");
@@ -18,13 +18,13 @@ export async function sendeZurBewertung(a: Abgabe, generalprobeId?: string): Pro
     form.append("audio", a.audio, "aufnahme.wav");
     form.append("caseId", a.caseId);
     form.append("transcript", a.transkript);
-    if (generalprobeId) form.append("generalprobeId", generalprobeId);
+    if (gesamtpruefungId) form.append("gesamtpruefungId", gesamtpruefungId);
     res = await fetch("/api/evaluate", { method: "POST", body: form });
   } else {
     res = await fetch("/api/evaluate-letter", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ caseId: a.caseId, brief: a.brief, generalprobeId }),
+      body: JSON.stringify({ caseId: a.caseId, brief: a.brief, gesamtpruefungId }),
     });
   }
   if (await handleUnauthorized(res)) return null;

@@ -1,7 +1,7 @@
 import { FileState, createPartFromUri, type GoogleGenAI } from "@google/genai";
 import { getCase } from "@/content/cases";
 import { checkAccess } from "@/lib/access/session";
-import { gueltigeGeneralprobeId, merkeErgebnis } from "@/lib/ergebnisse/merken";
+import { gueltigeGesamtpruefungId, merkeErgebnis } from "@/lib/ergebnisse/merken";
 import { buildEvaluationPrompt } from "@/lib/evaluation/prompt";
 import { InvalidEvaluationError, runEvaluation } from "@/lib/evaluation/run";
 import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/env";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const audio = form?.get("audio");
   const caseId = form?.get("caseId");
   const transcript = form?.get("transcript");
-  const generalprobeId = gueltigeGeneralprobeId(form?.get("generalprobeId"));
+  const gesamtpruefungId = gueltigeGesamtpruefungId(form?.get("gesamtpruefungId"));
 
   if (!(audio instanceof Blob) || typeof caseId !== "string") {
     return Response.json({ error: "Audio oder caseId fehlt." }, { status: 400 });
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
       [createPartFromUri(file.uri, "audio/wav"), buildEvaluationPrompt(c, transkript)],
       { art: "gespraech", transkript },
     );
-    merkeErgebnis(access, c.id, result, generalprobeId);
+    merkeErgebnis(access, c.id, result, gesamtpruefungId);
     return Response.json(result);
   } catch (err) {
     if (err instanceof InvalidEvaluationError) {

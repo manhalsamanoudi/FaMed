@@ -4,8 +4,8 @@ import { getDb, isDatabaseConfigured } from "@/lib/db/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { speichereErgebnis } from "./store";
 
-/** Nur eine echte UUID wird übernommen – alles andere gilt als „keine Generalprobe“. */
-export function gueltigeGeneralprobeId(v: unknown): string | null {
+/** Nur eine echte UUID wird übernommen – alles andere gilt als „keine Gesamtprüfung“. */
+export function gueltigeGesamtpruefungId(v: unknown): string | null {
   return typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null;
 }
 
@@ -17,12 +17,12 @@ export function merkeErgebnis(
   access: Access,
   caseId: string,
   result: EvaluateResponse,
-  generalprobeId: string | null = null,
+  gesamtpruefungId: string | null = null,
 ): void {
   if (access.role !== "nutzer" || !isDatabaseConfigured()) return;
   after(async () => {
     try {
-      await speichereErgebnis(getDb(), access.codeId, caseId, result, new Date(), generalprobeId);
+      await speichereErgebnis(getDb(), access.codeId, caseId, result, new Date(), gesamtpruefungId);
     } catch (err) {
       console.error("Ergebnis konnte nicht gespeichert werden", err);
     }

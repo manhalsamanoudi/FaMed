@@ -1,5 +1,6 @@
 import type { CodeKind, CodeStatus } from "@/lib/access/codes";
 import type { StationType } from "@/lib/cases/schema";
+import { GESAMTPRUEFUNG_AUFGABEN } from "@/lib/gesamtpruefung/auswahl";
 import { CLUSTERS, type ClusterKey } from "@/lib/evaluation/schema";
 import type { Ergebnis } from "./store";
 
@@ -55,21 +56,24 @@ export type Zusammenfassung = {
   cluster: Record<ClusterKey, number> | null;
   /** Bereich mit dem niedrigsten Schnitt – dort lohnt sich Üben am meisten */
   schwaechsterBereich: ClusterKey | null;
-  /** Vollständige Generalproben (alle vier Stationen); bestanden = jede Station bestanden */
-  generalproben: { anzahl: number; bestanden: number };
+  /** Vollständige Gesamtprüfungen (alle fünf Aufgaben); bestanden = jede Aufgabe bestanden */
+  gesamtpruefungen: { anzahl: number; bestanden: number };
 };
 
-/** Zählt vollständige Generalproben – abgebrochene (weniger als vier Stationen) zählen nicht. */
-export function zaehleGeneralproben(ergebnisse: Ergebnis[]): Zusammenfassung["generalproben"] {
+/** Zählt bis zum Ende durchgezogene Gesamtprüfungen – abgebrochene zählen nicht. */
+export function zaehleGesamtpruefungen(ergebnisse: Ergebnis[]): Zusammenfassung["gesamtpruefungen"] {
   const proben = new Map<string, Ergebnis[]>();
   for (const e of ergebnisse) {
-    if (!e.generalprobeId) continue;
-    proben.set(e.generalprobeId, [...(proben.get(e.generalprobeId) ?? []), e]);
+    if (!e.gesamtpruefungId) continue;
+    proben.set(e.gesamtpruefungId, [...(proben.get(e.gesamtpruefungId) ?? []), e]);
   }
-  const vollstaendig = [...proben.values()].filter((p) => new Set(p.map((e) => e.station)).size === 4);
+  // Bis zum Ende durchgezogen = der Arztbrief (immer die letzte Aufgabe) wurde bewertet.
+  const vollstaendig = [...proben.values()].filter((p) => p.some((e) => e.station === "arztbrief"));
   return {
     anzahl: vollstaendig.length,
-    bestanden: vollstaendig.filter((p) => p.every((e) => e.bestanden)).length,
+    // Bestanden nur mit allen fünf bewerteten Aufgaben – eine leere Abgabe wird nicht gespeichert.
+    bestanden: vollstaendig.filter((p) => p.length >= GESAMTPRUEFUNG_AUFGABEN.length && p.every((e) => e.bestanden))
+      .length,
   };
 }
 
@@ -109,6 +113,6 @@ export function fasseZusammen(ergebnisse: Ergebnis[]): Zusammenfassung {
     proStation,
     cluster,
     schwaechsterBereich,
-    generalproben: zaehleGeneralproben(ergebnisse),
+    gesamtpruefungen: zaehleGesamtpruefungen(ergebnisse),
   };
 }

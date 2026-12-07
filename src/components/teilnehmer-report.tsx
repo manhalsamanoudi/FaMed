@@ -181,8 +181,8 @@ function Detail({ t, onClose }: { t: ReportTeilnehmer; onClose: () => void }) {
           <h2 className="text-[20px] font-semibold leading-7">{t.name}</h2>
           <p className="text-sm text-muted">
             {z.anzahl} {z.anzahl === 1 ? "Aufgabe" : "Aufgaben"} · zuletzt {formatDateTime(z.zuletzt)}
-            {z.generalproben.anzahl > 0 &&
-              ` · ${z.generalproben.anzahl} ${z.generalproben.anzahl === 1 ? "Generalprobe" : "Generalproben"}, davon ${z.generalproben.bestanden} bestanden`}
+            {z.gesamtpruefungen.anzahl > 0 &&
+              ` · ${z.gesamtpruefungen.anzahl} ${z.gesamtpruefungen.anzahl === 1 ? "Gesamtprüfung" : "Gesamtprüfungen"}, davon ${z.gesamtpruefungen.bestanden} bestanden`}
           </p>
         </div>
         <button type="button" onClick={onClose} className="btn btn-subtle min-h-7 px-3 py-0.5">
@@ -393,7 +393,7 @@ function VersuchZeile({ v }: { v: ReportVersuch }) {
             <span className="tabular-nums text-muted">{formatDateTime(v.erstellt)}</span>
             <span className="ml-3 font-medium">{STATION_LABELS[v.station]}</span>
             <span className="ml-1 text-muted">· {v.fall}</span>
-            {v.generalprobeId && <span className="badge ml-2 font-normal">Generalprobe</span>}
+            {v.gesamtpruefungId && <span className="badge ml-2 font-normal">Gesamtprüfung</span>}
           </span>
           <span className="flex items-center gap-3">
             <span className="font-semibold tabular-nums">{v.gesamt} Punkte</span>

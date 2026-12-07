@@ -17,7 +17,7 @@ import {
 } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { Abschnittstitel } from "@/components/seiten/seiten-kopf";
-import { GeneralprobeKarte } from "@/components/seiten/generalprobe-karte";
+import { GesamtpruefungKarte } from "@/components/seiten/gesamtpruefung-karte";
 import { Schnellstart } from "@/components/seiten/stationen-raster";
 
 const MEHR = [
@@ -125,7 +125,7 @@ className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52
             <Schnellstart />
           </div>
           <div className="mt-4">
-            <GeneralprobeKarte />
+            <GesamtpruefungKarte />
           </div>
         </section>
 

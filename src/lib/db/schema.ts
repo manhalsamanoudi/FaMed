@@ -37,8 +37,15 @@ export const SCHEMA_STATEMENTS = [
     empfehlungen jsonb not null default '[]'::jsonb
   )`,
   `create index if not exists ergebnisse_code_zeit on ergebnisse (code_id, erstellt_at)`,
-  // Zusammengehörige Stationen einer Generalprobe (alle vier am Stück); sonst leer.
-  `alter table ergebnisse add column if not exists generalprobe_id uuid`,
+  // Zusammengehörige Aufgaben einer Gesamtprüfung; sonst leer.
+  // Hieß zuerst „generalprobe_id“ – vorhandene Spalte wird einmalig umbenannt.
+  `do $$ begin
+    if exists (select 1 from information_schema.columns
+               where table_name = 'ergebnisse' and column_name = 'generalprobe_id') then
+      alter table ergebnisse rename column generalprobe_id to gesamtpruefung_id;
+    end if;
+  end $$`,
+  `alter table ergebnisse add column if not exists gesamtpruefung_id uuid`,
 ];
 
 const ready = new WeakMap<Db, Promise<void>>();

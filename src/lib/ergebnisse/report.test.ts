@@ -1,10 +1,13 @@
 import { PGlite } from "@electric-sql/pglite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCode, deleteCode } from "@/lib/access/store";
 import type { Db } from "@/lib/db/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
-import { fasseZusammen, tendenz, zaehleGeneralproben } from "./report";
+import { fasseZusammen, tendenz, zaehleGesamtpruefungen } from "./report";
 import { listeErgebnisse, speichereErgebnis } from "./store";
+
+// Eingebettete Datenbank: im vollen, parallelen Testlauf deutlich langsamer als allein.
+vi.setConfig({ testTimeout: 30_000 });
 
 let db: Db;
 
@@ -30,6 +33,7 @@ function antwort(overall: number, station: EvaluateResponse["station"] = "arztbr
 }
 
 const T0 = new Date("2026-12-01T10:00:00Z");
+const g1 = "00000000-0000-4000-8000-0000000000aa";
 const tag = (d: number) => new Date(T0.getTime() + d * 86_400_000);
 
 describe("Ergebnisse speichern", () => {
@@ -90,21 +94,45 @@ describe("Report", () => {
     expect(z.zuletzt).toBe(tag(2).toISOString());
   });
 
-  it("zählt nur vollständige Generalproben, bestanden nur mit allen vier Stationen", async () => {
+  it("zählt nur durchgezogene Gesamtprüfungen, bestanden nur mit allen fünf Aufgaben", async () => {
     const c = await createCode(db, { label: "Dr. E", kind: "nutzer", durationHours: 720 });
-    const g1 = "00000000-0000-4000-8000-000000000001";
-    const g2 = "00000000-0000-4000-8000-000000000002";
-    const g3 = "00000000-0000-4000-8000-000000000003";
-    const stationen = ["anamnese", "aufklaerung", "vorstellung", "arztbrief"] as const;
-    for (const [i, s] of stationen.entries()) {
-      await speichereErgebnis(db, c.id, "f", antwort(70, s), tag(i), g1);
-      await speichereErgebnis(db, c.id, "f", antwort(s === "arztbrief" ? 50 : 70, s), tag(i), g2);
+    const g = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+    const aufgaben = ["vorstellung", "anamnese", "vorstellung", "aufklaerung", "arztbrief"] as const;
+    for (const [i, s] of aufgaben.entries()) {
+      await speichereErgebnis(db, c.id, "f", antwort(70, s), tag(i), g(1)); // alles bestanden
+      await speichereErgebnis(db, c.id, "f", antwort(s === "arztbrief" ? 50 : 70, s), tag(i), g(2)); // Brief < 60
+      if (i !== 2) await speichereErgebnis(db, c.id, "f", antwort(70, s), tag(i), g(3)); // eine Aufgabe leer
     }
-    await speichereErgebnis(db, c.id, "f", antwort(90, "anamnese"), tag(5), g3); // abgebrochen
+    await speichereErgebnis(db, c.id, "f", antwort(90, "anamnese"), tag(5), g(4)); // abgebrochen
     await speichereErgebnis(db, c.id, "f", antwort(90, "anamnese"), tag(6)); // einzeln geübt
     const liste = await listeErgebnisse(db, c.id);
-    expect(liste.filter((e) => e.generalprobeId === g1)).toHaveLength(4);
-    expect(zaehleGeneralproben(liste)).toEqual({ anzahl: 2, bestanden: 1 });
+    expect(liste.filter((e) => e.gesamtpruefungId === g(1))).toHaveLength(5);
+    expect(zaehleGesamtpruefungen(liste)).toEqual({ anzahl: 3, bestanden: 1 });
+  });
+
+  it("übernimmt die alte Spalte generalprobe_id samt Daten", async () => {
+    const pg = new PGlite();
+    const alt: Db = { query: async (text, params) => (await pg.query(text, params as unknown[])).rows as never };
+    await alt.query(`create table access_codes (id uuid primary key default gen_random_uuid(), code text not null,
+      label text not null, kind text not null, duration_hours integer not null, created_at timestamptz not null default now(),
+      activated_at timestamptz, expires_at timestamptz, revoked_at timestamptz, session_hash text,
+      session_started_at timestamptz, last_seen_at timestamptz, login_count integer not null default 0)`);
+    await alt.query(`create table ergebnisse (id uuid primary key default gen_random_uuid(),
+      code_id uuid not null references access_codes(id) on delete cascade, case_id text not null, station text not null,
+      erstellt_at timestamptz not null default now(), gesamt integer not null, bestanden boolean not null,
+      abdeckung integer not null, textsorte integer not null, pragmatik integer not null, strukturell integer not null,
+      global integer not null, fehler_anzahl integer not null, hinweise jsonb not null default '[]'::jsonb,
+      empfehlungen jsonb not null default '[]'::jsonb, generalprobe_id uuid)`);
+    const [code] = await alt.query<{ id: string }>(
+      `insert into access_codes (code, label, kind, duration_hours) values ('A-1-B', 'X', 'test', 1) returning id`,
+    );
+    await alt.query(
+      `insert into ergebnisse (code_id, case_id, station, gesamt, bestanden, abdeckung, textsorte, pragmatik,
+        strukturell, global, fehler_anzahl, generalprobe_id) values ($1, 'f', 'arztbrief', 70, true, 1, 1, 1, 1, 1, 1, $2)`,
+      [code.id, g1],
+    );
+    const liste = await listeErgebnisse(alt, code.id); // führt die Schema-Anpassung aus
+    expect(liste[0].gesamtpruefungId).toBe(g1);
   });
 
   it("kommt ohne Versuche aus", () => {
@@ -114,7 +142,7 @@ describe("Report", () => {
       quote: null,
       cluster: null,
       tendenz: "offen",
-      generalproben: { anzahl: 0, bestanden: 0 },
+      gesamtpruefungen: { anzahl: 0, bestanden: 0 },
     });
   });
 });

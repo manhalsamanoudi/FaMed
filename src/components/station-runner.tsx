@@ -25,12 +25,12 @@ const STATUS_TEXT = {
 } as const;
 
 /**
- * Prüfungsmodus (Generalprobe): Station startet sofort, ohne Überspringen, ohne Transkript und ohne
+ * Prüfungsmodus (Gesamtprüfung): Station startet sofort, ohne Überspringen, ohne Transkript und ohne
  * eigene Auswertung – nach dem Gespräch geht die Abgabe an onAbgabe.
  */
 export type Pruefungsmodus = {
   onAbgabe: (a: Abgabe) => void;
-  /** steht über dem Titel, z. B. „Generalprobe · Station 2 von 4“ */
+  /** steht über dem Titel, z. B. „Gesamtprüfung · Aufgabe 2 von 5“ */
   fortschritt: string;
 };
 

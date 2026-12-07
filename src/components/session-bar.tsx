@@ -19,7 +19,7 @@ const LEISTEN_KNOPF =
 
 const NAV = [
   { href: "/pruefungssituationen", label: "Prüfungssituationen", kurz: "Situationen", auch: ["/station", "/training"] },
-  { href: "/generalprobe", label: "Generalprobe", kurz: "Probe", auch: [] },
+  { href: "/gesamtpruefung", label: "Gesamtprüfung", kurz: "Prüfung", auch: [] },
   { href: "/so-funktionierts", label: "So funktioniert’s", kurz: "Ablauf", auch: [] },
   { href: "/bewertung", label: "Bewertung", kurz: "Bewertung", auch: [] },
 ];

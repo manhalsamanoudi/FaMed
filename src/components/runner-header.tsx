@@ -22,7 +22,7 @@ export function RunnerHeader({
   warn: boolean;
   /** z. B. „Vorbereitungszeit“ oder „Gesprächszeit“ */
   zeitLabel?: string;
-  /** Generalprobe: statt Navigationspfad nur der Fortschritt, z. B. „Generalprobe · Station 2 von 4“ */
+  /** Gesamtprüfung: statt Navigationspfad nur der Fortschritt, z. B. „Gesamtprüfung · Aufgabe 2 von 5“ */
   pruefung?: string;
 }) {
   const station = STATIONS[stationType];

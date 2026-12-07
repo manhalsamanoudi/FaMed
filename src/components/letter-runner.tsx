@@ -52,7 +52,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
     return () => clearInterval(t);
   }, [phase]);
 
-  /** Brief abgeben – im Prüfungsmodus geht er direkt an die Generalprobe. */
+  /** Brief abgeben – im Prüfungsmodus geht er direkt an die Gesamtprüfung. */
   function abgeben() {
     if (abgegeben.current) return;
     abgegeben.current = true;

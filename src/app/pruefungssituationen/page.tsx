@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconArrowRight, IconInfo, IconSparkle } from "@/components/icons";
 import { SeitenKopf } from "@/components/seiten/seiten-kopf";
-import { GeneralprobeKarte } from "@/components/seiten/generalprobe-karte";
+import { GesamtpruefungKarte } from "@/components/seiten/gesamtpruefung-karte";
 import { StationenRaster } from "@/components/seiten/stationen-raster";
 
 export const metadata = { title: "Prüfungssituationen" };
@@ -18,7 +18,7 @@ export default function PruefungssituationenSeite() {
         <StationenRaster />
 
         <div className="mt-6">
-          <GeneralprobeKarte />
+          <GesamtpruefungKarte />
         </div>
 
         <div className="msg msg-info mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
