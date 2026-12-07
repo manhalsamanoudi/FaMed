@@ -2,13 +2,15 @@ import { z } from "zod";
 import { toAdminCode } from "@/lib/access/admin-dto";
 import { MAX_DURATION_HOURS } from "@/lib/access/codes";
 import { requireMaster } from "@/lib/access/session";
-import { deleteCode, extendCode, kickDevice, setRevoked } from "@/lib/access/store";
+import { deleteCode, extendCode, kickDevice, regenerateCode, renameCode, setRevoked } from "@/lib/access/store";
 import { getDb } from "@/lib/db/client";
 import { errorResponse } from "@/lib/server/env";
 
 const actionSchema = z.discriminatedUnion("aktion", [
   z.object({ aktion: z.literal("verlaengern"), stunden: z.number().int().min(1).max(MAX_DURATION_HOURS) }),
   z.object({ aktion: z.literal("abmelden") }),
+  z.object({ aktion: z.literal("umbenennen"), name: z.string().trim().min(1).max(80) }),
+  z.object({ aktion: z.literal("neuer-code") }),
   z.object({ aktion: z.literal("sperren") }),
   z.object({ aktion: z.literal("entsperren") }),
 ]);
@@ -31,7 +33,11 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/code
         ? await extendCode(db, id, a.stunden)
         : a.aktion === "abmelden"
           ? await kickDevice(db, id)
-          : await setRevoked(db, id, a.aktion === "sperren");
+          : a.aktion === "umbenennen"
+            ? await renameCode(db, id, a.name)
+            : a.aktion === "neuer-code"
+              ? await regenerateCode(db, id)
+              : await setRevoked(db, id, a.aktion === "sperren");
     if (!updated) return Response.json({ error: "Code nicht gefunden." }, { status: 404 });
     return Response.json({ code: toAdminCode(updated) });
   } catch (err) {

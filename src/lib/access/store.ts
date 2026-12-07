@@ -92,11 +92,17 @@ async function getById(db: Db, id: string): Promise<CodeRecord | null> {
   return rows[0] ? toRecord(rows[0]) : null;
 }
 
-export type DenyReason = "unbekannt" | "abgelaufen" | "gesperrt" | "anderes-geraet";
+export type DenyReason = "unbekannt" | "abgelaufen" | "gesperrt" | "anderes-geraet" | "inaktiv";
+
+/**
+ * Nach so langer Funkstille gilt eine Sitzung als verlassen. Solange die Seite offen ist, meldet sie sich
+ * jede Minute – die Abmeldung bei Untätigkeit vor dem Bildschirm übernimmt die Seite selbst.
+ */
+export const INAKTIV_MINUTEN = 15;
 
 export type LoginResult =
   | { ok: true; record: CodeRecord; sessionToken: string }
-  | { ok: false; reason: Exclude<DenyReason, "anderes-geraet"> };
+  | { ok: false; reason: Exclude<DenyReason, "anderes-geraet" | "inaktiv"> };
 
 export async function loginWithCode(db: Db, code: string, now = new Date()): Promise<LoginResult> {
   await ensureSchema(db);
@@ -149,6 +155,10 @@ export async function checkSession(
   if (!rows[0].session_hash || !constantTimeEqual(rows[0].session_hash, hash)) {
     return { ok: false, reason: "anderes-geraet" };
   }
+  if (record.lastSeenAt && now.getTime() - record.lastSeenAt.getTime() > INAKTIV_MINUTEN * 60_000) {
+    await db.query(`update access_codes set session_hash = null where id = $1 and session_hash = $2`, [codeId, hash]);
+    return { ok: false, reason: "inaktiv" };
+  }
   if (!record.lastSeenAt || now.getTime() - record.lastSeenAt.getTime() > 60_000) {
     await db.query(`update access_codes set last_seen_at = $2::timestamptz where id = $1`, [
       codeId,
@@ -182,6 +192,30 @@ export async function extendCode(db: Db, id: string, hours: number, now = new Da
     [id, hours, iso(now)],
   );
   return getById(db, id);
+}
+
+/** Neuer Name für die Person – der Code bleibt gleich. */
+export async function renameCode(db: Db, id: string, label: string) {
+  await ensureSchema(db);
+  await db.query(`update access_codes set label = $2 where id = $1`, [id, label.trim()]);
+  return getById(db, id);
+}
+
+/**
+ * Erzeugt einen neuen Code für dieselbe Person: Laufzeit, Ablauf und Ergebnisse bleiben,
+ * der alte Code gilt nicht mehr und ein angemeldetes Gerät wird abgemeldet.
+ */
+export async function regenerateCode(db: Db, id: string) {
+  await ensureSchema(db);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await db.query(`update access_codes set code = $2, session_hash = null where id = $1`, [id, generateCode()]);
+      return getById(db, id);
+    } catch (err) {
+      if (!/unique|duplicate/i.test(String(err))) throw err;
+    }
+  }
+  throw new Error("Konnte keinen eindeutigen Code erzeugen.");
 }
 
 export async function kickDevice(db: Db, id: string) {

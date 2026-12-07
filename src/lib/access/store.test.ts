@@ -11,6 +11,8 @@ import {
   listCodes,
   loginWithCode,
   logoutSession,
+  regenerateCode,
+  renameCode,
   setRevoked,
 } from "./store";
 
@@ -47,8 +49,9 @@ describe("Zugangscodes", () => {
     const geraetB = await loginWithCode(db, c.code, hoursLater(1));
     if (!geraetA.ok || !geraetB.ok) throw new Error("Login fehlgeschlagen");
 
-    expect(await checkSession(db, c.id, geraetB.sessionToken, hoursLater(2))).toMatchObject({ ok: true });
-    expect(await checkSession(db, c.id, geraetA.sessionToken, hoursLater(2))).toEqual({
+    const kurzDanach = new Date(hoursLater(1).getTime() + 60_000);
+    expect(await checkSession(db, c.id, geraetB.sessionToken, kurzDanach)).toMatchObject({ ok: true });
+    expect(await checkSession(db, c.id, geraetA.sessionToken, kurzDanach)).toEqual({
       ok: false,
       reason: "anderes-geraet",
     });
@@ -112,6 +115,32 @@ describe("Zugangscodes", () => {
     if (!r2.ok) throw new Error();
     await logoutSession(db, c.id, r2.sessionToken);
     expect((await checkSession(db, c.id, r2.sessionToken, T0)).ok).toBe(false);
+  });
+
+  it("meldet nach 15 Minuten ohne Lebenszeichen ab, davor nicht", async () => {
+    const c = await createCode(db, { label: "A", kind: "nutzer", durationHours: 720 });
+    const r = await loginWithCode(db, c.code, T0);
+    if (!r.ok) throw new Error();
+    const min = (m: number) => new Date(T0.getTime() + m * 60_000);
+    expect((await checkSession(db, c.id, r.sessionToken, min(14))).ok).toBe(true); // Lebenszeichen bei 14
+    expect((await checkSession(db, c.id, r.sessionToken, min(28))).ok).toBe(true); // 14 Min. später: noch gut
+    expect(await checkSession(db, c.id, r.sessionToken, min(44))).toEqual({ ok: false, reason: "inaktiv" });
+    expect((await listCodes(db))[0].hasSession).toBe(false); // Sitzung beendet
+    expect((await loginWithCode(db, c.code, min(45))).ok).toBe(true); // neu anmelden geht
+  });
+
+  it("benennt um und erzeugt einen neuen Code – alter Code und Gerät gelten nicht mehr", async () => {
+    const c = await createCode(db, { label: "Dr. Alt", kind: "nutzer", durationHours: 720 });
+    const r = await loginWithCode(db, c.code, T0);
+    if (!r.ok) throw new Error();
+    expect((await renameCode(db, c.id, "  Dr. Neu "))?.label).toBe("Dr. Neu");
+    const neu = await regenerateCode(db, c.id);
+    expect(neu?.code).not.toBe(c.code);
+    expect(neu?.code).toMatch(/^[A-Za-z]+-\d{4}-[A-Za-z]+$/);
+    expect(neu?.expiresAt?.toISOString()).toBe(r.record.expiresAt?.toISOString()); // Laufzeit bleibt
+    expect(await checkSession(db, c.id, r.sessionToken, T0)).toEqual({ ok: false, reason: "anderes-geraet" });
+    expect(await loginWithCode(db, c.code, T0)).toEqual({ ok: false, reason: "unbekannt" });
+    expect((await loginWithCode(db, neu!.code, T0)).ok).toBe(true);
   });
 
   it("listet und löscht Codes", async () => {

@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { REASON_MESSAGES } from "@/lib/access/client-events";
+import { merkeAktivitaet } from "@/lib/access/inaktivitaet";
 
 export function AccessForm() {
   const router = useRouter();
@@ -28,6 +29,7 @@ export function AccessForm() {
         setError(data.error ?? "Anmeldung fehlgeschlagen.");
         return;
       }
+      merkeAktivitaet(); // frisch angemeldet zählt als aktiv
       router.replace(data.rolle === "master" ? "/admin" : "/");
       router.refresh();
     } catch {

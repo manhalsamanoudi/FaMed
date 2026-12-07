@@ -28,6 +28,7 @@ export const REASON_TEXT: Record<AccessReason, string> = {
   gesperrt: "Dieser Zugang wurde gesperrt.",
   "anderes-geraet":
     "Du wurdest abgemeldet, weil dein Code auf einem anderen Gerät verwendet wurde. Ein Code gilt immer nur für ein Gerät.",
+  inaktiv: "Du wurdest nach 15 Minuten ohne Aktivität abgemeldet. Bitte melde dich erneut an.",
   "nicht-eingerichtet": "Der Zugang ist noch nicht eingerichtet (MASTER_CODE fehlt).",
   stoerung: "Die Anmeldung ist gerade gestört. Bitte in einer Minute neu laden.",
 };

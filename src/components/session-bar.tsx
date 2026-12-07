@@ -4,13 +4,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LOGGED_OUT_EVENT, formatDateTime } from "@/lib/access/client-events";
+import {
+  INAKTIV_MS,
+  WARNUNG_MS,
+  beobachteAktivitaet,
+  letzteAktivitaet,
+  merkeAktivitaet,
+} from "@/lib/access/inaktivitaet";
 import { LogoMark, MARKE, Wordmark } from "./brand";
 import { IconSettings, IconSignOut } from "./icons";
 
-type SessionInfo =
-  | { rolle: "nutzer"; name: string; ablauf: string }
-  | { rolle: "master" }
-  | { rolle: "offen" };
+type SessionInfo = { rolle: "nutzer"; name: string; ablauf: string } | { rolle: "master" } | { rolle: "offen" };
 
 const CHECK_INTERVAL_MS = 60_000;
 
@@ -130,45 +134,98 @@ export function SessionBar() {
     };
   }, [onLoginPage, check, goToLogin]);
 
-  async function logout() {
-    await fetch("/api/zugang", { method: "DELETE" }).catch(() => undefined);
-    goToLogin("abgemeldet");
-  }
+  const logout = useCallback(
+    async (grund = "abgemeldet") => {
+      await fetch("/api/zugang", { method: "DELETE" }).catch(() => undefined);
+      goToLogin(grund);
+    },
+    [goToLogin],
+  );
+
+  // Persönliche Codes: nach 15 Minuten ohne Eingabe abmelden, eine Minute vorher warnen. Master nie.
+  const [restSekunden, setRestSekunden] = useState<number | null>(null);
+  const ueberwachen = !onLoginPage && info?.rolle === "nutzer";
+  useEffect(() => {
+    if (!ueberwachen) return;
+    if (letzteAktivitaet() === null) merkeAktivitaet();
+    const aufraeumen = beobachteAktivitaet();
+    const pruefe = () => {
+      const still = Date.now() - (letzteAktivitaet() ?? Date.now());
+      if (still >= INAKTIV_MS) {
+        setRestSekunden(null);
+        void logout("inaktiv");
+      } else {
+        setRestSekunden(still >= INAKTIV_MS - WARNUNG_MS ? Math.ceil((INAKTIV_MS - still) / 1000) : null);
+      }
+    };
+    pruefe();
+    const t = setInterval(pruefe, 1_000);
+    // Nach Ruhezustand sofort prüfen, nicht erst beim nächsten Takt.
+    document.addEventListener("visibilitychange", pruefe);
+    return () => {
+      aufraeumen();
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", pruefe);
+      setRestSekunden(null);
+    };
+  }, [ueberwachen, logout]);
 
   const showSession = !onLoginPage && info && info.rolle !== "offen";
 
   return (
-    <AppBar ohneNavigation={onLoginPage}>
-      {showSession && (
-        <div className="flex flex-wrap items-center gap-x-1 text-[13px]">
-          <span className="mr-1 flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-muted">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping-ring absolute inset-0 rounded-full bg-success" />
-              <span className="relative h-2 w-2 rounded-full bg-success" />
+    <>
+      <AppBar ohneNavigation={onLoginPage}>
+        {showSession && (
+          <div className="flex flex-wrap items-center gap-x-1 text-[13px]">
+            <span className="mr-1 flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-muted">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping-ring absolute inset-0 rounded-full bg-success" />
+                <span className="relative h-2 w-2 rounded-full bg-success" />
+              </span>
+              {info.rolle === "master" ? (
+                <>
+                  Angemeldet mit <strong className="font-semibold text-foreground">Master-Code</strong>
+                </>
+              ) : (
+                <>
+                  <strong className="font-semibold text-foreground">{info.name}</strong>
+                  <span className="hidden sm:inline">· gültig bis {formatDateTime(info.ablauf)}</span>
+                </>
+              )}
             </span>
-            {info.rolle === "master" ? (
-              <>
-                Angemeldet mit <strong className="font-semibold text-foreground">Master-Code</strong>
-              </>
-            ) : (
-              <>
-                <strong className="font-semibold text-foreground">{info.name}</strong>
-                <span className="hidden sm:inline">· gültig bis {formatDateTime(info.ablauf)}</span>
-              </>
+            {info.rolle === "master" && (
+              <Link href="/admin" className={LEISTEN_KNOPF}>
+                <IconSettings className="h-4 w-4" />
+                Verwaltung
+              </Link>
             )}
-          </span>
-          {info.rolle === "master" && (
-            <Link href="/admin" className={LEISTEN_KNOPF}>
-              <IconSettings className="h-4 w-4" />
-              Verwaltung
-            </Link>
-          )}
-          <button type="button" onClick={() => void logout()} className={LEISTEN_KNOPF}>
-            <IconSignOut className="h-4 w-4" />
-            Abmelden
-          </button>
+            <button type="button" onClick={() => void logout()} className={LEISTEN_KNOPF}>
+              <IconSignOut className="h-4 w-4" />
+              Abmelden
+            </button>
+          </div>
+        )}
+      </AppBar>
+      {restSekunden !== null && (
+        <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4" role="alert">
+          <div className="card flex flex-wrap items-center gap-3 border-l-4 border-l-warning p-4 shadow-lg">
+            <p>
+              Keine Aktivität – Sie werden in <strong className="tabular-nums">{restSekunden} Sekunden</strong>{" "}
+              abgemeldet.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                merkeAktivitaet();
+                setRestSekunden(null);
+              }}
+              className="btn btn-primary"
+            >
+              Angemeldet bleiben
+            </button>
+          </div>
         </div>
       )}
-    </AppBar>
+    </>
   );
 }

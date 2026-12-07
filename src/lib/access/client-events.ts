@@ -21,6 +21,7 @@ export const REASON_MESSAGES: Record<string, string> = {
   gesperrt: "Dieser Zugang wurde gesperrt.",
   "anderes-geraet":
     "Du wurdest abgemeldet, weil dein Code auf einem anderen Gerät verwendet wurde. Ein Code gilt immer nur für ein Gerät.",
+  inaktiv: "Du wurdest nach 15 Minuten ohne Aktivität abgemeldet. Bitte melde dich erneut an.",
   "nur-master": "Die Verwaltung ist nur mit dem Master-Code zugänglich.",
   stoerung: "Die Anmeldung ist gerade gestört. Bitte in einer Minute erneut versuchen.",
   abgemeldet: "Du bist abgemeldet.",

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminCode } from "@/lib/access/admin-dto";
 import { formatDateTime, handleUnauthorized } from "@/lib/access/client-events";
-import { DURATION_PRESETS, formatDuration, type CodeKind } from "@/lib/access/codes";
+import { DURATION_PRESETS, MAX_DURATION_HOURS, formatDuration, type CodeKind } from "@/lib/access/codes";
 import { buildShareMessage, whatsappLink } from "@/lib/access/share";
 
 const STATUS_STYLE: Record<AdminCode["status"], { label: string; cls: string }> = {
@@ -163,12 +163,7 @@ export function AdminPanel() {
             <li key={c.id} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium">
-                    {c.name}{" "}
-                    {c.art === "test" && (
-                      <span className="badge ml-1 font-normal">Test</span>
-                    )}
-                  </p>
+                  <NameFeld code={c} onSpeichern={(name) => act(c, { aktion: "umbenennen", name })} />
                   <p className="mt-0.5 select-all font-mono text-sm">{c.code}</p>
                 </div>
                 <span className={STATUS_STYLE[c.status].cls}>
@@ -197,20 +192,20 @@ export function AdminPanel() {
 
               <div className="mt-3 flex flex-wrap gap-2 text-sm">
                 <ShareButtons code={c} origin={origin} />
-                <select
-                  aria-label={`Code von ${c.name} verlängern`}
-                  className="input w-auto"
-                  value=""
-                  onChange={(e) => {
-                    const h = Number(e.target.value);
-                    if (h) void act(c, { aktion: "verlaengern", stunden: h });
-                  }}
+                <Verlaengern name={c.name} onVerlaengern={(stunden) => act(c, { aktion: "verlaengern", stunden })} />
+                <button
+                  type="button"
+                  onClick={() =>
+                    void act(
+                      c,
+                      { aktion: "neuer-code" },
+                      `Neuen Code für „${c.name}“ erzeugen? Der alte Code ${c.code} funktioniert danach nicht mehr, ein angemeldetes Gerät wird abgemeldet. Laufzeit und Ergebnisse bleiben.`,
+                    )
+                  }
+                  className="btn btn-secondary"
                 >
-                  <option value="">Verlängern …</option>
-                  <option value="24">+ 1 Tag</option>
-                  <option value="168">+ 7 Tage</option>
-                  <option value="720">+ 30 Tage</option>
-                </select>
+                  Neuer Code
+                </button>
                 {c.geraetAngemeldet && (
                   <button
                     type="button"
@@ -250,6 +245,132 @@ export function AdminPanel() {
         </ul>
       </section>
     </div>
+  );
+}
+
+/** Name mit Stift zum Umbenennen; Enter speichert, Escape bricht ab. */
+function NameFeld({ code, onSpeichern }: { code: AdminCode; onSpeichern: (name: string) => Promise<void> }) {
+  const [bearbeiten, setBearbeiten] = useState(false);
+  const [name, setName] = useState(code.name);
+  const [busy, setBusy] = useState(false);
+
+  async function speichern(e: React.FormEvent) {
+    e.preventDefault();
+    const neu = name.trim();
+    if (!neu) return;
+    if (neu !== code.name) {
+      setBusy(true);
+      await onSpeichern(neu);
+      setBusy(false);
+    }
+    setBearbeiten(false);
+  }
+
+  if (!bearbeiten) {
+    return (
+      <p className="flex flex-wrap items-center gap-1 font-medium">
+        {code.name}
+        {code.art === "test" && <span className="badge ml-1 font-normal">Test</span>}
+        <button
+          type="button"
+          onClick={() => {
+            setName(code.name);
+            setBearbeiten(true);
+          }}
+          className="btn btn-subtle min-h-7 px-2 py-0.5 text-sm font-normal"
+          aria-label={`${code.name} umbenennen`}
+        >
+          Umbenennen
+        </button>
+      </p>
+    );
+  }
+  return (
+    <form onSubmit={speichern} className="flex flex-wrap items-center gap-2">
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setBearbeiten(false)}
+        maxLength={80}
+        required
+        autoFocus
+        aria-label="Neuer Name"
+        className="input w-56"
+      />
+      <button type="submit" disabled={busy || !name.trim()} className="btn btn-primary">
+        Speichern
+      </button>
+      <button type="button" onClick={() => setBearbeiten(false)} className="btn btn-subtle">
+        Abbrechen
+      </button>
+    </form>
+  );
+}
+
+/** Verlängern um 1, 7 oder 30 Tage – oder um eine eigene Dauer in Stunden oder Tagen. */
+function Verlaengern({ name, onVerlaengern }: { name: string; onVerlaengern: (stunden: number) => Promise<void> }) {
+  const [eigene, setEigene] = useState(false);
+  const [wert, setWert] = useState(3);
+  const [einheit, setEinheit] = useState<"stunden" | "tage">("tage");
+  const stunden = einheit === "tage" ? wert * 24 : wert;
+  const gueltig = Number.isInteger(wert) && wert >= 1 && stunden <= MAX_DURATION_HOURS;
+
+  if (eigene) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!gueltig) return;
+          void onVerlaengern(stunden).then(() => setEigene(false));
+        }}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <span className="text-muted">Verlängern um</span>
+        <input
+          type="number"
+          min={1}
+          max={einheit === "tage" ? 365 : MAX_DURATION_HOURS}
+          value={wert}
+          onChange={(e) => setWert(Math.floor(Number(e.target.value)) || 0)}
+          aria-label={`Code von ${name} verlängern um`}
+          autoFocus
+          className="input w-20"
+        />
+        <select
+          aria-label="Einheit"
+          value={einheit}
+          onChange={(e) => setEinheit(e.target.value as "stunden" | "tage")}
+          className="input w-auto"
+        >
+          <option value="tage">Tage</option>
+          <option value="stunden">Stunden</option>
+        </select>
+        <button type="submit" disabled={!gueltig} className="btn btn-primary">
+          Verlängern
+        </button>
+        <button type="button" onClick={() => setEigene(false)} className="btn btn-subtle">
+          Abbrechen
+        </button>
+      </form>
+    );
+  }
+  return (
+    <select
+      aria-label={`Code von ${name} verlängern`}
+      className="input w-auto"
+      value=""
+      onChange={(e) => {
+        if (e.target.value === "eigene") return setEigene(true);
+        const h = Number(e.target.value);
+        if (h) void onVerlaengern(h);
+      }}
+    >
+      <option value="">Verlängern …</option>
+      <option value="24">+ 1 Tag</option>
+      <option value="168">+ 7 Tage</option>
+      <option value="720">+ 30 Tage</option>
+      <option value="eigene">Eigene Dauer …</option>
+    </select>
   );
 }
 
