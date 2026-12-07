@@ -26,6 +26,7 @@ export async function GET(request: Request) {
       return {
         id: c.id,
         name: c.label,
+        code: c.code,
         art: c.kind,
         status: codeStatus(c, now),
         zusammenfassung: fasseZusammen(eigene),

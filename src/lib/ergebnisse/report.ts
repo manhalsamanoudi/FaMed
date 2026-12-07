@@ -11,6 +11,8 @@ export type ReportVersuch = Omit<Ergebnis, "codeId"> & { fall: string };
 export type ReportTeilnehmer = {
   id: string;
   name: string;
+  /** Zugangscode – zum Suchen */
+  code: string;
   art: CodeKind;
   status: CodeStatus;
   zusammenfassung: Zusammenfassung;

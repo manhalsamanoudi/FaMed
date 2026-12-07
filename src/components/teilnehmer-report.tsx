@@ -6,6 +6,8 @@ import { formatDateTime } from "@/lib/access/client-events";
 import { STATION_LABELS, type StationType } from "@/lib/cases/schema";
 import type { ReportTeilnehmer, ReportVersuch, Tendenz } from "@/lib/ergebnisse/report";
 import { CLUSTERS, PASS_THRESHOLD, type ClusterKey } from "@/lib/evaluation/schema";
+import { passtZurSuche } from "@/lib/suche";
+import { Suchfeld } from "./suchfeld";
 
 const TENDENZ: Record<Tendenz, { zeichen: string; text: string; cls: string }> = {
   steigend: { zeichen: "↗", text: "steigt", cls: "text-success" },
@@ -34,6 +36,7 @@ export function TeilnehmerReport() {
   const [error, setError] = useState<string | null>(null);
   const [auswahl, setAuswahl] = useState<string | null>(null);
   const [alle, setAlle] = useState(false);
+  const [suche, setSuche] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -51,10 +54,14 @@ export function TeilnehmerReport() {
   }, [load]);
 
   const sichtbar = useMemo(() => {
-    const l = (liste ?? []).filter((t) => alle || t.zusammenfassung.anzahl > 0);
+    // Beim Suchen auch Codes ohne Ergebnisse zeigen – man sucht ja eine bestimmte Person.
+    const sucht = suche.trim().length > 0;
+    const l = (liste ?? []).filter(
+      (t) => (sucht ? passtZurSuche(suche, t.name, t.code) : alle || t.zusammenfassung.anzahl > 0),
+    );
     // Zuletzt Aktive zuerst, ohne Versuche ans Ende.
     return [...l].sort((a, b) => (b.zusammenfassung.zuletzt ?? "").localeCompare(a.zusammenfassung.zuletzt ?? ""));
-  }, [liste, alle]);
+  }, [liste, alle, suche]);
 
   const gesamt = useMemo(() => {
     const versuche = (liste ?? []).flatMap((t) => t.versuche);
@@ -98,8 +105,21 @@ export function TeilnehmerReport() {
           </div>
         </div>
 
+        {liste && liste.length > 0 && (
+          <Suchfeld
+            wert={suche}
+            onChange={setSuche}
+            label="Teilnehmer suchen"
+            platzhalter="Name oder Code suchen …"
+            treffer={suche.trim() ? sichtbar.length : null}
+          />
+        )}
+
         {liste === null && !error && <p className="mt-4 text-muted">Lade …</p>}
-        {liste && sichtbar.length === 0 && (
+        {liste && suche.trim() && sichtbar.length === 0 && (
+          <p className="mt-4 text-muted">Niemand passt zu „{suche.trim()}“.</p>
+        )}
+        {liste && !suche.trim() && sichtbar.length === 0 && (
           <p className="mt-4 text-muted">
             Noch keine Ergebnisse. Sobald jemand mit einem persönlichen Code eine Aufgabe auswerten lässt,
             erscheint sie hier.

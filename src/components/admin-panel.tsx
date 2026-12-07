@@ -5,6 +5,8 @@ import type { AdminCode } from "@/lib/access/admin-dto";
 import { formatDateTime, handleUnauthorized } from "@/lib/access/client-events";
 import { DURATION_PRESETS, MAX_DURATION_HOURS, formatDuration, type CodeKind } from "@/lib/access/codes";
 import { buildShareMessage, whatsappLink } from "@/lib/access/share";
+import { passtZurSuche } from "@/lib/suche";
+import { Suchfeld } from "./suchfeld";
 
 const STATUS_STYLE: Record<AdminCode["status"], { label: string; cls: string }> = {
   neu: { label: "noch nicht benutzt", cls: "badge" },
@@ -31,6 +33,7 @@ export function AdminPanel() {
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<AdminCode | null>(null);
   const [filter, setFilter] = useState<Filter>("alle");
+  const [suche, setSuche] = useState("");
   const [origin, setOrigin] = useState("");
 
   const load = useCallback(async () => {
@@ -82,10 +85,11 @@ export function AdminPanel() {
 
   const visible = useMemo(() => {
     if (!codes) return [];
-    if (filter === "alle") return codes;
-    if (filter === "beendet") return codes.filter((c) => c.status === "abgelaufen" || c.status === "gesperrt");
-    return codes.filter((c) => c.status === filter);
-  }, [codes, filter]);
+    const gefunden = codes.filter((c) => passtZurSuche(suche, c.name, c.code));
+    if (filter === "alle") return gefunden;
+    if (filter === "beendet") return gefunden.filter((c) => c.status === "abgelaufen" || c.status === "gesperrt");
+    return gefunden.filter((c) => c.status === filter);
+  }, [codes, filter, suche]);
 
   const counts = useMemo(() => {
     const list = codes ?? [];
@@ -153,9 +157,25 @@ export function AdminPanel() {
           </div>
         </div>
 
+        {codes && codes.length > 0 && (
+          <Suchfeld
+            wert={suche}
+            onChange={setSuche}
+            label="Codes durchsuchen"
+            platzhalter="Name oder Code suchen …"
+            treffer={suche.trim() ? visible.length : null}
+          />
+        )}
+
         {codes === null && !error && <p className="mt-4 text-muted">Lade …</p>}
         {codes && visible.length === 0 && (
-          <p className="mt-4 text-muted">{codes.length === 0 ? "Noch keine Codes erstellt." : "Keine Codes in diesem Filter."}</p>
+          <p className="mt-4 text-muted">
+            {codes.length === 0
+              ? "Noch keine Codes erstellt."
+              : suche.trim()
+                ? `Kein Code passt zu „${suche.trim()}“.`
+                : "Keine Codes in diesem Filter."}
+          </p>
         )}
 
         <ul className="mt-4 space-y-3">
