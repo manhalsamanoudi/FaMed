@@ -13,6 +13,7 @@ export function RunnerHeader({
   remainingSeconds,
   warn,
   zeitLabel = "Verbleibende Zeit",
+  pruefung,
 }: {
   stationType: StationType;
   title: string;
@@ -21,6 +22,8 @@ export function RunnerHeader({
   warn: boolean;
   /** z. B. „Vorbereitungszeit“ oder „Gesprächszeit“ */
   zeitLabel?: string;
+  /** Generalprobe: statt Navigationspfad nur der Fortschritt, z. B. „Generalprobe · Station 2 von 4“ */
+  pruefung?: string;
 }) {
   const station = STATIONS[stationType];
   const Icon = STATION_ICON[stationType];
@@ -28,13 +31,17 @@ export function RunnerHeader({
     <KopfFlaeche className={STATION_TONE[stationType]}>
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pb-6 pt-4">
         <div>
-          <Breadcrumb
-            teile={[
-              { label: "Prüfungssituationen", href: "/pruefungssituationen" },
-              { label: station.label, href: `/station/${stationType}` },
-              { label: title },
-            ]}
-          />
+          {pruefung ? (
+            <p className="text-[13px] font-semibold text-muted">{pruefung}</p>
+          ) : (
+            <Breadcrumb
+              teile={[
+                { label: "Prüfungssituationen", href: "/pruefungssituationen" },
+                { label: station.label, href: `/station/${stationType}` },
+                { label: title },
+              ]}
+            />
+          )}
           <div className="mt-4 flex items-center gap-3">
             <span className="icon-tile h-11 w-11">
               <Icon className="h-6 w-6" />

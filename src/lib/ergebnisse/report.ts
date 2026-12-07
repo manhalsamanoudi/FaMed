@@ -55,7 +55,23 @@ export type Zusammenfassung = {
   cluster: Record<ClusterKey, number> | null;
   /** Bereich mit dem niedrigsten Schnitt – dort lohnt sich Üben am meisten */
   schwaechsterBereich: ClusterKey | null;
+  /** Vollständige Generalproben (alle vier Stationen); bestanden = jede Station bestanden */
+  generalproben: { anzahl: number; bestanden: number };
 };
+
+/** Zählt vollständige Generalproben – abgebrochene (weniger als vier Stationen) zählen nicht. */
+export function zaehleGeneralproben(ergebnisse: Ergebnis[]): Zusammenfassung["generalproben"] {
+  const proben = new Map<string, Ergebnis[]>();
+  for (const e of ergebnisse) {
+    if (!e.generalprobeId) continue;
+    proben.set(e.generalprobeId, [...(proben.get(e.generalprobeId) ?? []), e]);
+  }
+  const vollstaendig = [...proben.values()].filter((p) => new Set(p.map((e) => e.station)).size === 4);
+  return {
+    anzahl: vollstaendig.length,
+    bestanden: vollstaendig.filter((p) => p.every((e) => e.bestanden)).length,
+  };
+}
 
 /** Kennzahlen für eine Person; erwartet die Ergebnisse älteste zuerst. */
 export function fasseZusammen(ergebnisse: Ergebnis[]): Zusammenfassung {
@@ -93,5 +109,6 @@ export function fasseZusammen(ergebnisse: Ergebnis[]): Zusammenfassung {
     proStation,
     cluster,
     schwaechsterBereich,
+    generalproben: zaehleGeneralproben(ergebnisse),
   };
 }

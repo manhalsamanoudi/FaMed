@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconArrowRight, IconInfo, IconSparkle } from "@/components/icons";
 import { SeitenKopf } from "@/components/seiten/seiten-kopf";
+import { GeneralprobeKarte } from "@/components/seiten/generalprobe-karte";
 import { StationenRaster } from "@/components/seiten/stationen-raster";
 
 export const metadata = { title: "Prüfungssituationen" };
@@ -15,6 +16,10 @@ export default function PruefungssituationenSeite() {
 
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
         <StationenRaster />
+
+        <div className="mt-6">
+          <GeneralprobeKarte />
+        </div>
 
         <div className="msg msg-info mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2.5">

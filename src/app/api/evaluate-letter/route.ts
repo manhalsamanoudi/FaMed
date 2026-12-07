@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getCase } from "@/content/cases";
 import { checkAccess } from "@/lib/access/session";
-import { merkeErgebnis } from "@/lib/ergebnisse/merken";
+import { gueltigeGeneralprobeId, merkeErgebnis } from "@/lib/ergebnisse/merken";
 import { buildLetterEvaluationPrompt } from "@/lib/evaluation/prompt";
 import { InvalidEvaluationError, runEvaluation } from "@/lib/evaluation/run";
 import { createServerClient, errorResponse, getServerEnv } from "@/lib/server/env";
@@ -11,6 +11,7 @@ export const maxDuration = 300;
 const bodySchema = z.object({
   caseId: z.string().min(1),
   brief: z.string().trim().min(20, "Der Arztbrief ist zu kurz für eine Auswertung.").max(20_000),
+  generalprobeId: z.string().optional(),
 });
 
 /** Bewertung des schriftlichen Arztbriefs. */
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       art: "brief",
       brief,
     });
-    merkeErgebnis(access, c.id, result);
+    merkeErgebnis(access, c.id, result, gueltigeGeneralprobeId(parsed.data.generalprobeId));
     return Response.json(result);
   } catch (err) {
     if (err instanceof InvalidEvaluationError) {

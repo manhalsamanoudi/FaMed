@@ -37,6 +37,8 @@ export const SCHEMA_STATEMENTS = [
     empfehlungen jsonb not null default '[]'::jsonb
   )`,
   `create index if not exists ergebnisse_code_zeit on ergebnisse (code_id, erstellt_at)`,
+  // Zusammengehörige Stationen einer Generalprobe (alle vier am Stück); sonst leer.
+  `alter table ergebnisse add column if not exists generalprobe_id uuid`,
 ];
 
 const ready = new WeakMap<Db, Promise<void>>();

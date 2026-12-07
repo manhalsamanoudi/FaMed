@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { handleUnauthorized } from "@/lib/access/client-events";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import { CaseSheet } from "./case-sheet";
+import { sendeZurBewertung, type Abgabe } from "@/lib/evaluation/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { formatTranscript, sichtbarerText } from "@/lib/live/transcript";
 import { useLiveConversation } from "@/lib/live/use-live-conversation";
@@ -24,7 +24,17 @@ const STATUS_TEXT = {
   error: "Fehler",
 } as const;
 
-export function StationRunner({ caseData }: { caseData: PublicCase }) {
+/**
+ * Prüfungsmodus (Generalprobe): Station startet sofort, ohne Überspringen, ohne Transkript und ohne
+ * eigene Auswertung – nach dem Gespräch geht die Abgabe an onAbgabe.
+ */
+export type Pruefungsmodus = {
+  onAbgabe: (a: Abgabe) => void;
+  /** steht über dem Titel, z. B. „Generalprobe · Station 2 von 4“ */
+  fortschritt: string;
+};
+
+export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pruefung?: Pruefungsmodus }) {
   const conv = useLiveConversation(caseData.id, caseData.durationSeconds);
   const [showTranscript, setShowTranscript] = useState(true);
   const [evalState, setEvalState] = useState<
@@ -93,28 +103,61 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
   const zeigeVorbereitung = vorbereitungSekunden > 0 && phase !== "gespraech";
   const sheet = caseData.sheet;
   const partnerLabel = caseData.rolle === "kollege" ? "Kolleg:in" : "Patient:in";
-  const partnerInitial = sheet.gespraechspartner.replace(/^(Herr|Frau|Dr\.)\s+/g, "").replace(/^[A-Z]\.\s*/, "").charAt(0);
+  const partnerInitial = sheet.gespraechspartner
+    .replace(/^(Herr|Frau|Dr\.)\s+/g, "")
+    .replace(/^[A-Z]\.\s*/, "")
+    .charAt(0);
+
+  const abgabe = (): Abgabe => ({
+    art: "gespraech",
+    caseId: caseData.id,
+    audio: conv.getRecording(),
+    transkript: formatTranscript(conv.turns, {
+      user: "Zahnarzt",
+      actor: partnerLabel,
+    }),
+  });
+
+  // Prüfungsmodus: sofort mit der Vorbereitung beginnen (der Klick kam schon im Übergang) …
+  const imPruefungsmodus = Boolean(pruefung);
+  const aktuell = useRef({ stationStarten, abgabe, pruefung });
+  useEffect(() => {
+    aktuell.current = { stationStarten, abgabe, pruefung };
+  });
+  useEffect(() => {
+    if (!imPruefungsmodus) return;
+    // Zeitverzögert, damit ein doppelter Effektlauf (Entwicklungsmodus) nur einmal startet.
+    const t = setTimeout(() => aktuell.current.stationStarten(), 0);
+    return () => clearTimeout(t);
+  }, [imPruefungsmodus]);
+
+  // … und nach dem Gespräch (Zeit um oder beendet) genau einmal abgeben.
+  const abgegeben = useRef(false);
+  const gebeAb = useCallback(() => {
+    if (abgegeben.current) return;
+    abgegeben.current = true;
+    aktuell.current.pruefung?.onAbgabe(aktuell.current.abgabe());
+  }, []);
+  useEffect(() => {
+    if (imPruefungsmodus && phase === "gespraech" && conv.status === "ended") gebeAb();
+  }, [imPruefungsmodus, phase, conv.status, gebeAb]);
+
+  function stationUeberspringen() {
+    if (!window.confirm("Station ohne (vollständiges) Gespräch beenden und zur nächsten Station gehen?")) return;
+    void conv.stop();
+    gebeAb();
+  }
+
+  function gespraechBeenden() {
+    if (pruefung && !window.confirm("Gespräch jetzt beenden? Die Station wird dann abgegeben.")) return;
+    void conv.stop();
+  }
 
   async function evaluate() {
-    const audio = conv.getRecording();
-    if (!audio) {
-      setEvalState({ kind: "error", message: "Keine Aufnahme vorhanden." });
-      return;
-    }
     setEvalState({ kind: "loading" });
-    const form = new FormData();
-    form.append("audio", audio, "aufnahme.wav");
-    form.append("caseId", caseData.id);
-    form.append(
-      "transcript",
-      formatTranscript(conv.turns, { user: "Zahnarzt", actor: partnerLabel }),
-    );
     try {
-      const res = await fetch("/api/evaluate", { method: "POST", body: form });
-      if (await handleUnauthorized(res)) return;
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? `Fehler ${res.status}`);
-      setEvalState({ kind: "done", result: data as EvaluateResponse });
+      const result = await sendeZurBewertung(abgabe());
+      if (result) setEvalState({ kind: "done", result });
     } catch (err) {
       setEvalState({
         kind: "error",
@@ -126,6 +169,7 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
   return (
     <main className="flex-1">
       <RunnerHeader
+        pruefung={pruefung?.fortschritt}
         stationType={caseData.stationType}
         title={caseData.title}
         remainingSeconds={zeigeVorbereitung ? vorbereitungRest : conv.remainingSeconds}
@@ -184,47 +228,75 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
               <div className="meter mt-1.5">
                 <div
                   className="h-full rounded-[2px] bg-accent transition-[width] duration-100"
-                  style={{ width: `${isRunning ? Math.min(100, conv.micLevel * 600) : 0}%` }}
+                  style={{
+                    width: `${isRunning ? Math.min(100, conv.micLevel * 600) : 0}%`,
+                  }}
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {inVorbereitung ? (
-                <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
-                  Vorbereitung überspringen
-                </button>
-              ) : conv.status === "error" && phase === "gespraech" ? (
-                <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
-                  Gespräch erneut starten
-                </button>
-              ) : !isRunning && conv.status !== "connecting" ? (
-                <>
-                  <button type="button" onClick={stationStarten} className="btn btn-primary btn-lg">
-                    {conv.status === "idle" ? "Station starten" : "Station neu starten"}
-                  </button>
-                  {vorbereitungSekunden > 0 && (
-                    <button type="button" onClick={gespraechStarten} className="btn btn-secondary btn-lg">
-                      Ohne Vorbereitung starten
+            {pruefung ? (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {conv.status === "error" && phase === "gespraech" ? (
+                  <>
+                    <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                      Gespräch erneut starten
                     </button>
-                  )}
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void conv.stop()}
-                  disabled={conv.status === "connecting"}
-                  className="btn btn-danger btn-lg"
-                >
-                  Gespräch beenden
-                </button>
-              )}
-              {conv.status === "ended" && evalState.kind !== "loading" && (
-                <button type="button" onClick={() => void evaluate()} className="btn btn-secondary btn-lg">
-                  {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
-                </button>
-              )}
-            </div>
+                    <button type="button" onClick={stationUeberspringen} className="btn btn-secondary btn-lg">
+                      Zur nächsten Station
+                    </button>
+                  </>
+                ) : (
+                  (isRunning || conv.status === "connecting") && (
+                    <button
+                      type="button"
+                      onClick={gespraechBeenden}
+                      disabled={conv.status === "connecting"}
+                      className="btn btn-danger btn-lg"
+                    >
+                      Gespräch beenden
+                    </button>
+                  )
+                )}
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {inVorbereitung ? (
+                  <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                    Vorbereitung überspringen
+                  </button>
+                ) : conv.status === "error" && phase === "gespraech" ? (
+                  <button type="button" onClick={gespraechStarten} className="btn btn-primary btn-lg">
+                    Gespräch erneut starten
+                  </button>
+                ) : !isRunning && conv.status !== "connecting" ? (
+                  <>
+                    <button type="button" onClick={stationStarten} className="btn btn-primary btn-lg">
+                      {conv.status === "idle" ? "Station starten" : "Station neu starten"}
+                    </button>
+                    {vorbereitungSekunden > 0 && (
+                      <button type="button" onClick={gespraechStarten} className="btn btn-secondary btn-lg">
+                        Ohne Vorbereitung starten
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void conv.stop()}
+                    disabled={conv.status === "connecting"}
+                    className="btn btn-danger btn-lg"
+                  >
+                    Gespräch beenden
+                  </button>
+                )}
+                {conv.status === "ended" && evalState.kind !== "loading" && (
+                  <button type="button" onClick={() => void evaluate()} className="btn btn-secondary btn-lg">
+                    {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
+                  </button>
+                )}
+              </div>
+            )}
 
             {phase === "bereit" && conv.status === "idle" && (
               <div className="msg msg-info mt-4 flex gap-2.5">
@@ -232,13 +304,9 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
                 <div className="space-y-1.5">
                   {vorbereitungSekunden > 0 ? (
                     <>
-                      <p className="font-semibold">
-                        Ablauf wie in der Prüfung: {station.minuten} Minuten insgesamt
-                      </p>
+                      <p className="font-semibold">Ablauf wie in der Prüfung: {station.minuten} Minuten insgesamt</p>
                       <ol className="list-decimal space-y-0.5 pl-5">
-                        <li>
-                          {station.vorbereitung} Minuten Vorbereitung: Aufgabenblatt lesen und Notizen machen
-                        </li>
+                        <li>{station.vorbereitung} Minuten Vorbereitung: Aufgabenblatt lesen und Notizen machen</li>
                         <li>{gespraechMinuten} Minuten Gespräch: Es beginnt danach automatisch.</li>
                       </ol>
                     </>
@@ -271,7 +339,9 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
                 >
                   <div
                     className="h-full rounded-[2px] bg-accent transition-[width] duration-200 ease-linear"
-                    style={{ width: `${(100 * (vorbereitungSekunden - vorbereitungRest)) / vorbereitungSekunden}%` }}
+                    style={{
+                      width: `${(100 * (vorbereitungSekunden - vorbereitungRest)) / vorbereitungSekunden}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -287,33 +357,38 @@ export function StationRunner({ caseData }: { caseData: PublicCase }) {
               </p>
             )}
 
-            <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-              <h2 className="font-semibold">Live-Transkript</h2>
-              <label className="flex cursor-pointer items-center gap-2 text-muted">
-                <input
-                  type="checkbox"
-                  checked={showTranscript}
-                  onChange={(e) => setShowTranscript(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--accent)]"
-                />
-                anzeigen
-              </label>
-            </div>
-            {showTranscript && (
-              <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto">
-                {conv.turns
-                  .map((t) => ({ ...t, text: sichtbarerText(t.text) }))
-                  .filter((t) => t.text.length > 0)
-                  .map((t) => (
-                    <li key={t.id}>
-                      <span className={`font-semibold ${t.role === "user" ? "text-accent-text" : ""}`}>
-                        {t.role === "user" ? "Sie" : partnerLabel}:
-                      </span>{" "}
-                      {t.text}
-                    </li>
-                  ))}
-                {conv.turns.length === 0 && <li className="text-muted">Noch nichts gesprochen.</li>}
-              </ol>
+            {/* In der Prüfung gibt es kein Transkript zum Mitlesen. */}
+            {!pruefung && (
+              <>
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                  <h2 className="font-semibold">Live-Transkript</h2>
+                  <label className="flex cursor-pointer items-center gap-2 text-muted">
+                    <input
+                      type="checkbox"
+                      checked={showTranscript}
+                      onChange={(e) => setShowTranscript(e.target.checked)}
+                      className="h-4 w-4 accent-[var(--accent)]"
+                    />
+                    anzeigen
+                  </label>
+                </div>
+                {showTranscript && (
+                  <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto">
+                    {conv.turns
+                      .map((t) => ({ ...t, text: sichtbarerText(t.text) }))
+                      .filter((t) => t.text.length > 0)
+                      .map((t) => (
+                        <li key={t.id}>
+                          <span className={`font-semibold ${t.role === "user" ? "text-accent-text" : ""}`}>
+                            {t.role === "user" ? "Sie" : partnerLabel}:
+                          </span>{" "}
+                          {t.text}
+                        </li>
+                      ))}
+                    {conv.turns.length === 0 && <li className="text-muted">Noch nichts gesprochen.</li>}
+                  </ol>
+                )}
+              </>
             )}
           </section>
         </div>

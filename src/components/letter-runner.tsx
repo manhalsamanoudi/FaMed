@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { handleUnauthorized } from "@/lib/access/client-events";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
+import { sendeZurBewertung } from "@/lib/evaluation/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
+import type { Pruefungsmodus } from "./station-runner";
 import { CaseSheet } from "./case-sheet";
 import { EvaluationReport } from "./evaluation-report";
 import { IconForward, IconHeadphones, IconPause, IconPlay, IconRewind } from "./icons";
@@ -14,7 +15,7 @@ import { cssVars } from "@/lib/css-vars";
 type Phase = "bereit" | "laeuft" | "abgegeben";
 
 /** Schriftliche Station: Gespräch anhören (pausier-/spulbar) und Arztbrief schreiben. */
-export function LetterRunner({ caseData }: { caseData: PublicCase }) {
+export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pruefung?: Pruefungsmodus }) {
   const station = STATIONS.arztbrief;
   const [phase, setPhase] = useState<Phase>("bereit");
   const [remaining, setRemaining] = useState(caseData.durationSeconds);
@@ -46,15 +47,35 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
     const t = setInterval(() => {
       const left = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left === 0) {
-        audioRef.current?.pause();
-        setPhase("abgegeben");
-      }
+      if (left === 0) aktuell.current.abgeben();
     }, 250);
     return () => clearInterval(t);
   }, [phase]);
 
+  /** Brief abgeben – im Prüfungsmodus geht er direkt an die Generalprobe. */
+  function abgeben() {
+    if (abgegeben.current) return;
+    abgegeben.current = true;
+    audioRef.current?.pause();
+    setPhase("abgegeben");
+    pruefung?.onAbgabe({ art: "brief", caseId: caseData.id, brief: aktuell.current.text });
+  }
+  const abgegeben = useRef(false);
+  const aktuell = useRef({ abgeben, start, text });
+  useEffect(() => {
+    aktuell.current = { abgeben, start, text };
+  });
+
+  // Prüfungsmodus: Zeit und Gespräch laufen sofort los (der Klick kam schon im Übergang).
+  const imPruefungsmodus = Boolean(pruefung);
+  useEffect(() => {
+    if (!imPruefungsmodus) return;
+    const t = setTimeout(() => aktuell.current.start(), 0);
+    return () => clearTimeout(t);
+  }, [imPruefungsmodus]);
+
   function start() {
+    abgegeben.current = false;
     deadline.current = Date.now() + caseData.durationSeconds * 1000;
     setRemaining(caseData.durationSeconds);
     setPhase("laeuft");
@@ -69,15 +90,8 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
   async function evaluate() {
     setEvalState({ kind: "loading" });
     try {
-      const res = await fetch("/api/evaluate-letter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caseId: caseData.id, brief: text }),
-      });
-      if (await handleUnauthorized(res)) return;
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? `Fehler ${res.status}`);
-      setEvalState({ kind: "done", result: data as EvaluateResponse });
+      const result = await sendeZurBewertung({ art: "brief", caseId: caseData.id, brief: text });
+      if (result) setEvalState({ kind: "done", result });
     } catch (err) {
       setEvalState({ kind: "error", message: err instanceof Error ? err.message : "Bewertung fehlgeschlagen." });
     }
@@ -90,6 +104,7 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
   return (
     <main className="flex-1">
       <RunnerHeader
+        pruefung={pruefung?.fortschritt}
         stationType="arztbrief"
         title={caseData.title}
         remainingSeconds={remaining}
@@ -209,15 +224,15 @@ export function LetterRunner({ caseData }: { caseData: PublicCase }) {
                   <button
                     type="button"
                     onClick={() => {
-                      audioRef.current?.pause();
-                      setPhase("abgegeben");
+                      if (pruefung && !window.confirm("Brief jetzt abgeben? Danach können Sie nichts mehr ändern.")) return;
+                      abgeben();
                     }}
                     className="btn btn-primary btn-lg"
                   >
                     Brief abgeben
                   </button>
                 )}
-                {phase === "abgegeben" && evalState.kind !== "loading" && (
+                {phase === "abgegeben" && !pruefung && evalState.kind !== "loading" && (
                   <>
                     <button
                       type="button"

@@ -19,6 +19,7 @@ const LEISTEN_KNOPF =
 
 const NAV = [
   { href: "/pruefungssituationen", label: "Prüfungssituationen", kurz: "Situationen", auch: ["/station", "/training"] },
+  { href: "/generalprobe", label: "Generalprobe", kurz: "Probe", auch: [] },
   { href: "/so-funktionierts", label: "So funktioniert’s", kurz: "Ablauf", auch: [] },
   { href: "/bewertung", label: "Bewertung", kurz: "Bewertung", auch: [] },
 ];
@@ -72,7 +73,7 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
       </div>
       {!ohneNavigation && (
         <nav aria-label="Hauptnavigation" className="border-t border-border/80 md:hidden">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-3 gap-1 px-2 py-1.5">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-4 gap-1 px-2 py-1.5">
             <NavLinks pfad={pfad} kompakt />
           </div>
         </nav>

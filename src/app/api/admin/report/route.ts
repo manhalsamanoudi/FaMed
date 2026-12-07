@@ -41,6 +41,7 @@ export async function GET(request: Request) {
           fehlerAnzahl: e.fehlerAnzahl,
           hinweise: e.hinweise,
           empfehlungen: e.empfehlungen,
+          generalprobeId: e.generalprobeId,
           fall: getCase(e.caseId)?.title ?? "Fall",
         })),
       };

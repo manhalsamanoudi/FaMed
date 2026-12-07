@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createCode, deleteCode } from "@/lib/access/store";
 import type { Db } from "@/lib/db/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
-import { fasseZusammen, tendenz } from "./report";
+import { fasseZusammen, tendenz, zaehleGeneralproben } from "./report";
 import { listeErgebnisse, speichereErgebnis } from "./store";
 
 let db: Db;
@@ -90,7 +90,31 @@ describe("Report", () => {
     expect(z.zuletzt).toBe(tag(2).toISOString());
   });
 
+  it("zählt nur vollständige Generalproben, bestanden nur mit allen vier Stationen", async () => {
+    const c = await createCode(db, { label: "Dr. E", kind: "nutzer", durationHours: 720 });
+    const g1 = "00000000-0000-4000-8000-000000000001";
+    const g2 = "00000000-0000-4000-8000-000000000002";
+    const g3 = "00000000-0000-4000-8000-000000000003";
+    const stationen = ["anamnese", "aufklaerung", "vorstellung", "arztbrief"] as const;
+    for (const [i, s] of stationen.entries()) {
+      await speichereErgebnis(db, c.id, "f", antwort(70, s), tag(i), g1);
+      await speichereErgebnis(db, c.id, "f", antwort(s === "arztbrief" ? 50 : 70, s), tag(i), g2);
+    }
+    await speichereErgebnis(db, c.id, "f", antwort(90, "anamnese"), tag(5), g3); // abgebrochen
+    await speichereErgebnis(db, c.id, "f", antwort(90, "anamnese"), tag(6)); // einzeln geübt
+    const liste = await listeErgebnisse(db, c.id);
+    expect(liste.filter((e) => e.generalprobeId === g1)).toHaveLength(4);
+    expect(zaehleGeneralproben(liste)).toEqual({ anzahl: 2, bestanden: 1 });
+  });
+
   it("kommt ohne Versuche aus", () => {
-    expect(fasseZusammen([])).toMatchObject({ anzahl: 0, schnitt: null, quote: null, cluster: null, tendenz: "offen" });
+    expect(fasseZusammen([])).toMatchObject({
+      anzahl: 0,
+      schnitt: null,
+      quote: null,
+      cluster: null,
+      tendenz: "offen",
+      generalproben: { anzahl: 0, bestanden: 0 },
+    });
   });
 });
