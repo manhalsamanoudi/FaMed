@@ -135,6 +135,23 @@ describe("Report", () => {
     expect(liste[0].gesamtpruefungId).toBe(g1);
   });
 
+  it("übernimmt die alte Spalte auch, wenn die neue schon angelegt war", async () => {
+    const c = await createCode(db, { label: "X", kind: "nutzer", durationHours: 24 }); // Schema anlegen
+    await db.query(`alter table ergebnisse add column generalprobe_id uuid`);
+    await db.query(
+      `insert into ergebnisse (code_id, case_id, station, gesamt, bestanden, abdeckung, textsorte, pragmatik,
+        strukturell, global, fehler_anzahl, generalprobe_id) values ($1, 'f', 'arztbrief', 70, true, 1, 1, 1, 1, 1, 1, $2)`,
+      [c.id, g1],
+    );
+    const frisch: Db = { query: (text, params) => db.query(text, params) }; // neuer Prozess: Schema läuft erneut
+    const liste = await listeErgebnisse(frisch, c.id);
+    expect(liste[0].gesamtpruefungId).toBe(g1);
+    const spalten = await db.query<{ column_name: string }>(
+      `select column_name from information_schema.columns where table_name = 'ergebnisse' and column_name like '%_id'`,
+    );
+    expect(spalten.map((r) => r.column_name)).not.toContain("generalprobe_id");
+  });
+
   it("kommt ohne Versuche aus", () => {
     expect(fasseZusammen([])).toMatchObject({
       anzahl: 0,

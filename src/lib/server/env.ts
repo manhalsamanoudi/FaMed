@@ -98,7 +98,7 @@ export function errorResponse(err: unknown): Response {
   }
   console.error(err);
   return Response.json(
-    { error: "Anfrage an Gemini fehlgeschlagen. Details stehen im Server-Log." },
+    { error: "Die Anfrage ist auf dem Server fehlgeschlagen. Details stehen im Server-Log." },
     { status: 502 },
   );
 }

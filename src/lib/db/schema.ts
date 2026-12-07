@@ -38,11 +38,19 @@ export const SCHEMA_STATEMENTS = [
   )`,
   `create index if not exists ergebnisse_code_zeit on ergebnisse (code_id, erstellt_at)`,
   // Zusammengehörige Aufgaben einer Gesamtprüfung; sonst leer.
-  // Hieß zuerst „generalprobe_id“ – vorhandene Spalte wird einmalig umbenannt.
+  // Hieß zuerst „generalprobe_id“ – die alte Spalte wird übernommen: umbenannt, oder falls die neue
+  // schon existiert, Werte kopiert und die alte entfernt. Darf nie scheitern, sonst fällt jeder Zugriff aus.
   `do $$ begin
     if exists (select 1 from information_schema.columns
                where table_name = 'ergebnisse' and column_name = 'generalprobe_id') then
-      alter table ergebnisse rename column generalprobe_id to gesamtpruefung_id;
+      if exists (select 1 from information_schema.columns
+                 where table_name = 'ergebnisse' and column_name = 'gesamtpruefung_id') then
+        update ergebnisse set gesamtpruefung_id = generalprobe_id
+          where gesamtpruefung_id is null and generalprobe_id is not null;
+        alter table ergebnisse drop column generalprobe_id;
+      else
+        alter table ergebnisse rename column generalprobe_id to gesamtpruefung_id;
+      end if;
     end if;
   end $$`,
   `alter table ergebnisse add column if not exists gesamtpruefung_id uuid`,
