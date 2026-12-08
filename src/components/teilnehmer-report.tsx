@@ -57,7 +57,7 @@ export function TeilnehmerReport() {
     // Beim Suchen auch Codes ohne Ergebnisse zeigen – man sucht ja eine bestimmte Person.
     const sucht = suche.trim().length > 0;
     const l = (liste ?? []).filter(
-      (t) => (sucht ? passtZurSuche(suche, t.name, t.code) : alle || t.zusammenfassung.anzahl > 0),
+      (t) => (sucht ? passtZurSuche(suche, t.name, t.code) : alle || t.zusammenfassung.anzahl > 0 || t.drills.length > 0),
     );
     // Zuletzt Aktive zuerst, ohne Versuche ans Ende.
     return [...l].sort((a, b) => (b.zusammenfassung.zuletzt ?? "").localeCompare(a.zusammenfassung.zuletzt ?? ""));
@@ -267,6 +267,23 @@ function Detail({ t, onClose }: { t: ReportTeilnehmer; onClose: () => void }) {
           <ul className="mt-3 space-y-2">
             {[...t.versuche].reverse().map((v) => (
               <VersuchZeile key={v.id} v={v} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {t.drills.length > 0 && (
+        <>
+          <h3 className="mt-8 font-semibold">Trainings-Drills</h3>
+          <p className="mt-1 text-xs text-muted">Nur Ergebnisse je Runde (fünf kurze Aufgaben) – keine Antworten.</p>
+          <ul className="mt-3 grid gap-3 md:grid-cols-2">
+            {t.drills.map((d) => (
+              <Balken
+                key={d.drill}
+                label={d.titel}
+                wert={d.schnitt}
+                zusatz={`${d.runden} ${d.runden === 1 ? "Runde" : "Runden"} · zuletzt ${d.letzter} Punkte am ${formatDateTime(d.zuletzt)}`}
+              />
             ))}
           </ul>
         </>

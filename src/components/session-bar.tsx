@@ -22,8 +22,9 @@ const LEISTEN_KNOPF =
   "flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground";
 
 const NAV = [
-  { href: "/pruefungssituationen", label: "Prüfungssituationen", kurz: "Situationen", auch: ["/station", "/training"] },
+  { href: "/pruefungssituationen", label: "Prüfungssituationen", kurz: "Aufgaben", auch: ["/station", "/training"] },
   { href: "/gesamtpruefung", label: "Gesamtprüfung", kurz: "Prüfung", auch: [] },
+  { href: "/drills", label: "Drills", kurz: "Drills", auch: [] },
   { href: "/so-funktionierts", label: "So funktioniert’s", kurz: "Ablauf", auch: [] },
   { href: "/bewertung", label: "Bewertung", kurz: "Bewertung", auch: [] },
 ];
@@ -37,7 +38,7 @@ function NavLinks({ pfad, kompakt }: { pfad: string; kompakt: boolean }) {
   return NAV.map((n) => {
     const aktiv = istAktiv(pfad, n);
     const stil = kompakt
-      ? `truncate rounded-full px-1.5 py-1.5 text-center text-[13px] font-semibold transition-colors ${
+      ? `min-w-0 truncate rounded-full px-2 py-1.5 text-center text-[13px] font-semibold transition-colors ${
           aktiv ? "bg-accent text-accent-foreground" : "text-muted hover:bg-subtle"
         }`
       : `relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-colors ${
@@ -77,7 +78,7 @@ export function AppBar({ children, ohneNavigation = false }: { children?: React.
       </div>
       {!ohneNavigation && (
         <nav aria-label="Hauptnavigation" className="border-t border-border/80 md:hidden">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-4 gap-1 px-2 py-1.5">
+          <div className="mx-auto flex w-full max-w-6xl justify-between gap-0.5 px-2 py-1.5">
             <NavLinks pfad={pfad} kompakt />
           </div>
         </nav>

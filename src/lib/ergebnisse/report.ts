@@ -2,6 +2,7 @@ import type { CodeKind, CodeStatus } from "@/lib/access/codes";
 import type { StationType } from "@/lib/cases/schema";
 import { GESAMTPRUEFUNG_AUFGABEN } from "@/lib/gesamtpruefung/auswahl";
 import { CLUSTERS, type ClusterKey } from "@/lib/evaluation/schema";
+import type { DrillId } from "@/lib/drills/katalog";
 import type { Ergebnis } from "./store";
 
 /** Ein Versuch, wie ihn die Verwaltung sieht. */
@@ -18,7 +19,34 @@ export type ReportTeilnehmer = {
   zusammenfassung: Zusammenfassung;
   /** älteste zuerst */
   versuche: ReportVersuch[];
+  /** Trainings-Drills je Drill, zuletzt geübte zuerst */
+  drills: ReportDrill[];
 };
+
+export type ReportDrill = { drill: DrillId; titel: string; runden: number; schnitt: number; letzter: number; zuletzt: string };
+
+/** Fasst die Drill-Runden einer Person je Drill zusammen (Runden älteste zuerst). */
+export function fasseDrillsZusammen(
+  runden: { drill: DrillId; punkte: number; erstellt: string }[],
+  titel: (d: DrillId) => string,
+): ReportDrill[] {
+  const proDrill = new Map<DrillId, number[]>();
+  const zuletzt = new Map<DrillId, string>();
+  for (const r of runden) {
+    proDrill.set(r.drill, [...(proDrill.get(r.drill) ?? []), r.punkte]);
+    zuletzt.set(r.drill, r.erstellt);
+  }
+  return [...proDrill.entries()]
+    .map(([drill, p]) => ({
+      drill,
+      titel: titel(drill),
+      runden: p.length,
+      schnitt: Math.round(schnitt(p)),
+      letzter: p[p.length - 1],
+      zuletzt: zuletzt.get(drill)!,
+    }))
+    .sort((a, b) => b.zuletzt.localeCompare(a.zuletzt));
+}
 
 export type Tendenz ="steigend" | "gleich" | "fallend" | "offen";
 

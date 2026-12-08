@@ -5,6 +5,7 @@ import {
   type EvaluateResponse,
 } from "@/lib/evaluation/schema";
 import { BOGEN_KEYS, leitfragen } from "@/lib/evaluation/leitfragen";
+import { PassendeDrills } from "./drills/passende-drills";
 import { IconCheckCircle, IconDismissCircle } from "./icons";
 
 const STATUS_LABEL = { erfuellt: "erfüllt", teilweise: "teilweise", fehlt: "fehlt" } as const;
@@ -225,6 +226,8 @@ export function EvaluationReport({
           <p className="mt-3 whitespace-pre-wrap text-sm">{e.wortgetreuesTranskript}</p>
         </details>
       )}
+
+      <PassendeDrills result={result} />
 
       <p className="label-caption">
         Bewertet von {result.model} nach den vier Kriterienclustern der FaMed. In der echten Prüfung muss jede der drei

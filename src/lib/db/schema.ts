@@ -54,6 +54,16 @@ export const SCHEMA_STATEMENTS = [
     end if;
   end $$`,
   `alter table ergebnisse add column if not exists gesamtpruefung_id uuid`,
+  // Trainings-Drills: je abgeschlossene Runde nur Drill, Zeit und Punkte – keine Antworten.
+  `create table if not exists drill_ergebnisse (
+    id uuid primary key default gen_random_uuid(),
+    code_id uuid not null references access_codes(id) on delete cascade,
+    drill_id text not null,
+    erstellt_at timestamptz not null default now(),
+    punkte integer not null,
+    aufgaben integer not null
+  )`,
+  `create index if not exists drill_ergebnisse_code_zeit on drill_ergebnisse (code_id, erstellt_at)`,
 ];
 
 const ready = new WeakMap<Db, Promise<void>>();
