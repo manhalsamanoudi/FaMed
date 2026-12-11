@@ -17,7 +17,6 @@ import {
 } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { Abschnittstitel } from "@/components/seiten/seiten-kopf";
-import { DrillsKarte } from "@/components/seiten/drills-karte";
 import { GesamtpruefungKarte } from "@/components/seiten/gesamtpruefung-karte";
 import { Schnellstart } from "@/components/seiten/stationen-raster";
 
@@ -127,9 +126,6 @@ className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52
           </div>
           <div className="mt-4">
             <GesamtpruefungKarte />
-          </div>
-          <div className="mt-4">
-            <DrillsKarte />
           </div>
         </section>
 

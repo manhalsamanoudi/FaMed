@@ -3,9 +3,7 @@ import { requireMaster } from "@/lib/access/session";
 import { listCodes } from "@/lib/access/store";
 import { getCase } from "@/content/cases";
 import { getDb } from "@/lib/db/client";
-import { DRILL_KATALOG } from "@/lib/drills/katalog";
-import { listeDrillRunden, type DrillRunde } from "@/lib/drills/store";
-import { fasseDrillsZusammen, fasseZusammen, type ReportTeilnehmer } from "@/lib/ergebnisse/report";
+import { fasseZusammen, type ReportTeilnehmer } from "@/lib/ergebnisse/report";
 import { listeErgebnisse, type Ergebnis } from "@/lib/ergebnisse/store";
 import { errorResponse } from "@/lib/server/env";
 
@@ -15,15 +13,13 @@ export async function GET(request: Request) {
   if (denied) return denied;
   try {
     const db = getDb();
-    const [codes, ergebnisse, drillRunden] = await Promise.all([listCodes(db), listeErgebnisse(db), listeDrillRunden(db)]);
+    const [codes, ergebnisse] = await Promise.all([listCodes(db), listeErgebnisse(db)]);
     const proCode = new Map<string, Ergebnis[]>();
     for (const e of ergebnisse) {
       const liste = proCode.get(e.codeId);
       if (liste) liste.push(e);
       else proCode.set(e.codeId, [e]);
     }
-    const drillsProCode = new Map<string, DrillRunde[]>();
-    for (const r of drillRunden) drillsProCode.set(r.codeId, [...(drillsProCode.get(r.codeId) ?? []), r]);
     const now = new Date();
     const teilnehmer: ReportTeilnehmer[] = codes.map((c) => {
       const eigene = proCode.get(c.id) ?? [];
@@ -49,7 +45,6 @@ export async function GET(request: Request) {
           gesamtpruefungId: e.gesamtpruefungId,
           fall: getCase(e.caseId)?.title ?? "Fall",
         })),
-        drills: fasseDrillsZusammen(drillsProCode.get(c.id) ?? [], (d) => DRILL_KATALOG[d].titel),
       };
     });
     return Response.json({ teilnehmer });
