@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { handleUnauthorized } from "@/lib/access/client-events";
+import { useAktivHalten } from "@/lib/access/inaktivitaet";
 import { STATIONS, type PublicCase, type StationType } from "@/lib/cases/schema";
 import { sendeZurBewertung, type Abgabe } from "@/lib/evaluation/client";
 import { PASS_THRESHOLD, type EvaluateResponse } from "@/lib/evaluation/schema";
@@ -67,6 +68,8 @@ export function Gesamtpruefung() {
   const [bewertungen, setBewertungen] = useState<Bewertung[]>(LEER);
   const [fehler, setFehler] = useState<string | null>(null);
   const abgaben = useRef<(Abgabe | null)[]>([]);
+  // Während der ganzen Prüfung und solange noch Bewertungen laufen nicht wegen Untätigkeit abmelden.
+  useAktivHalten(probe !== null && bewertungen.some((b) => b.status === "wartet" || b.status === "laeuft"));
   // Bewertungen nacheinander, damit die kostenlosen Modelle nicht überlastet werden.
   const warteschlange = useRef<Promise<void>>(Promise.resolve());
 

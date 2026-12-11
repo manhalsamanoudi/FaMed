@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 /**
  * Abmeldung bei Untätigkeit (nur persönliche Codes, nie Master): Jede Maus-, Tasten- oder Touch-Eingabe
  * zählt als Aktivität. Der Zeitpunkt liegt im localStorage – so zählen alle offenen Tabs gemeinsam,
@@ -41,4 +43,20 @@ export function beobachteAktivitaet(): () => void {
   return () => {
     for (const e of EREIGNISSE) window.removeEventListener(e, melde, { capture: true });
   };
+}
+
+/**
+ * Hält die Anmeldung wach, solange etwas läuft, das ohne Maus und Tastatur auskommt:
+ * Vorbereitung, Gespräch (nur Sprechen), Zuhören, Warten auf die Auswertung.
+ */
+export function useAktivHalten(aktiv: boolean) {
+  useEffect(() => {
+    if (!aktiv) return;
+    merkeAktivitaet();
+    const t = setInterval(() => merkeAktivitaet(), 30_000);
+    return () => {
+      clearInterval(t);
+      merkeAktivitaet();
+    };
+  }, [aktiv]);
 }

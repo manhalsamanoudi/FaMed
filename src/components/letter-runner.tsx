@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
+import { useAktivHalten } from "@/lib/access/inaktivitaet";
 import { sendeZurBewertung } from "@/lib/evaluation/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import type { Pruefungsmodus } from "./station-runner";
@@ -32,6 +33,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
+  useAktivHalten(phase === "laeuft" || playing || evalState.kind === "loading");
 
   // Die Metadaten können schon vor der Hydration geladen sein – dann kam onLoadedMetadata zu früh.
   useEffect(() => {

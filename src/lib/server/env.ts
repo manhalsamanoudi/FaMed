@@ -23,11 +23,33 @@ export function getServerEnv() {
   return {
     apiKey,
     liveModel: process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live",
-    /** Reihenfolge = Priorität. Bei Überlastung wird das nächste Modell versucht. */
-    evalModels: parseModelList(
-      process.env.GEMINI_EVAL_MODELS || "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite",
-    ),
+    /**
+     * Reihenfolge = Priorität. Bei Überlastung wird das nächste Modell versucht.
+     * Die Standard- und Reserve-Modelle hängen immer hinten an – auch wenn GEMINI_EVAL_MODELS (z. B. auf
+     * Render) eine kürzere Liste vorgibt. Sonst ist nach dem Tageskontingent der Flash-Modelle
+     * (je 20 Anfragen) keine Bewertung mehr möglich.
+     */
+    evalModels: mitReserve(parseModelList(process.env.GEMINI_EVAL_MODELS || STANDARD_BEWERTUNGSMODELLE)),
   };
+}
+
+/** Gründliche Modelle zuerst; jedes hat in der Gratisstufe ein eigenes Tageskontingent (20). */
+export const STANDARD_BEWERTUNGSMODELLE =
+  "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash";
+
+/** Lite-Modelle: schnell, großzügiges Kontingent, können Audio und JSON-Schema. */
+export const RESERVE_BEWERTUNGSMODELLE = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite-preview",
+];
+
+export function mitReserve(models: string[]): string[] {
+  const alle = [...new Set([...models, ...parseModelList(STANDARD_BEWERTUNGSMODELLE), ...RESERVE_BEWERTUNGSMODELLE])];
+  // Gründliche Modelle immer vor den Lite-Modellen, egal wie die Liste von außen sortiert ist.
+  const lite = (m: string) => m.includes("-lite");
+  return [...alle.filter((m) => !lite(m)), ...alle.filter(lite)];
 }
 
 export function parseModelList(value: string): string[] {
@@ -43,7 +65,8 @@ export function parseModelList(value: string): string[] {
  */
 export function isRetryableModelError(err: unknown): boolean {
   const status = getStatus(err);
-  if (status !== undefined && [429, 500, 503, 504].includes(status)) return true;
+  // 404: Modell gibt es (nicht mehr) – dann eben das nächste.
+  if (status !== undefined && [404, 429, 500, 503, 504].includes(status)) return true;
   const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err);
   return /high demand|UNAVAILABLE|DEADLINE_EXCEEDED|RESOURCE_EXHAUSTED|timed? ?out|AbortError/i.test(msg);
 }

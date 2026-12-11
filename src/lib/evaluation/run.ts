@@ -7,6 +7,61 @@ import { checklistCoverage, evaluationSchema, type EvaluateResponse, type Kennza
 
 /** Höchstwartezeit pro Modell, bevor auf das nächste ausgewichen wird. */
 const MODEL_TIMEOUT_MS = 90_000;
+/** Höchstwartezeit für die ganze Ausweichkette (danach lieber eine klare Fehlermeldung). */
+const GESAMT_BUDGET_MS = 240_000;
+/** Mit weniger Restzeit lohnt kein weiteres Modell. */
+const MIN_RESTZEIT_MS = 15_000;
+
+/**
+ * Modelle mit erschöpftem Kontingent: bis wann sie nach hinten rücken. Gilt für den ganzen
+ * Server-Prozess, damit nicht jede Bewertung erst an denselben leeren Modellen anklopft.
+ */
+const gesperrtBis = new Map<string, number>();
+
+/** Freie Modelle in der gewünschten Reihenfolge, gesperrte als letzte Möglichkeit dahinter. */
+export function reihenfolge(models: string[], jetzt = Date.now()): string[] {
+  const frei = models.filter((m) => (gesperrtBis.get(m) ?? 0) <= jetzt);
+  return [...frei, ...models.filter((m) => !frei.includes(m))];
+}
+
+/** Wie lange ein Modell nach diesem Fehler nach hinten rückt (0 = gar nicht). */
+export function sperrdauerMs(err: unknown): number {
+  const status =
+    typeof err === "object" && err !== null && "status" in err ? (err as { status: unknown }).status : undefined;
+  const text = err instanceof Error ? err.message : String(err);
+  if (status === 404) return 6 * 60 * 60_000;
+  if (status !== 429 && !/RESOURCE_EXHAUSTED/.test(text)) return 0;
+  const sekunden = Number(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/.exec(text)?.[1]);
+  if (Number.isFinite(sekunden) && sekunden > 0) return Math.min(sekunden * 1000, 24 * 60 * 60_000);
+  return /PerDay/i.test(text) ? 60 * 60_000 : 60_000;
+}
+
+export function merkeSperre(model: string, err: unknown, jetzt = Date.now()) {
+  const dauer = sperrdauerMs(err);
+  if (dauer > 0) gesperrtBis.set(model, jetzt + dauer);
+}
+
+/** Nur für Tests. */
+export function vergissSperren() {
+  gesperrtBis.clear();
+}
+
+function parseJson(text: string | undefined): unknown {
+  try {
+    return JSON.parse(text ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function kurz(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  const status =
+    typeof err === "object" && err !== null && "status" in err ? String((err as { status: unknown }).status) : "";
+  if (/PerDay/i.test(text)) return `${status} Tageskontingent erschöpft`;
+  if (/PerMinute/i.test(text)) return `${status} Minutenlimit erreicht`;
+  return `${status} ${text.replace(/\s+/g, " ").slice(0, 160)}`.trim();
+}
 
 export class InvalidEvaluationError extends Error {
   constructor() {
@@ -31,9 +86,14 @@ export async function runEvaluation(
   abgabe: Abgabe,
 ): Promise<EvaluateResponse> {
   const jsonSchema = z.toJSONSchema(evaluationSchema);
-  let response: GenerateContentResponse | null = null;
+  const deadline = Date.now() + GESAMT_BUDGET_MS;
+  let roh: z.infer<typeof evaluationSchema> | null = null;
   let usedModel = "";
-  for (const model of models) {
+  let ungueltig = 0;
+  for (const model of reihenfolge(models)) {
+    const rest = deadline - Date.now();
+    if (rest < MIN_RESTZEIT_MS) break;
+    let response: GenerateContentResponse;
     try {
       response = await ai.models.generateContent({
         model,
@@ -42,31 +102,31 @@ export async function runEvaluation(
           responseMimeType: "application/json",
           responseJsonSchema: jsonSchema,
           temperature: 0.1,
-          httpOptions: { timeout: MODEL_TIMEOUT_MS },
+          httpOptions: { timeout: Math.min(MODEL_TIMEOUT_MS, rest) },
         },
       });
-      usedModel = model;
-      break;
     } catch (err) {
       if (!isRetryableModelError(err)) throw err;
-      console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes.`, err);
+      merkeSperre(model, err);
+      console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes: ${kurz(err)}`);
+      continue;
     }
+    const parsed = evaluationSchema.safeParse(parseJson(response.text));
+    if (!parsed.success) {
+      // Abgeschnittene oder fehlerhafte Antwort: nicht aufgeben, das nächste Modell versuchen.
+      ungueltig++;
+      console.error(`Ungültige Bewertung von ${model}, versuche nächstes.`, parsed.error.issues.slice(0, 3));
+      continue;
+    }
+    roh = parsed.data;
+    usedModel = model;
+    break;
   }
-  if (!response) throw new AllModelsBusyError(models);
+  if (!roh) {
+    if (ungueltig > 0 && ungueltig === models.length) throw new InvalidEvaluationError();
+    throw new AllModelsBusyError(models);
+  }
 
-  let json: unknown = null;
-  try {
-    json = JSON.parse(response.text ?? "null");
-  } catch {
-    // unten als ungültig behandelt
-  }
-  const parsed = evaluationSchema.safeParse(json);
-  if (!parsed.success) {
-    console.error("Ungültige Bewertung von Gemini", parsed.error, response.text);
-    throw new InvalidEvaluationError();
-  }
-
-  const roh = parsed.data;
   let kennzahlen: Kennzahlen;
   if (abgabe.art === "brief") {
     // Nur Faktenfehler, die wörtlich im Brief stehen (gegen Fehlalarme des Modells).

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import { CaseSheet } from "./case-sheet";
+import { useAktivHalten } from "@/lib/access/inaktivitaet";
 import { sendeZurBewertung, type Abgabe } from "@/lib/evaluation/client";
 import type { EvaluateResponse } from "@/lib/evaluation/schema";
 import { formatTranscript, sichtbarerText } from "@/lib/live/transcript";
@@ -102,6 +103,7 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
 
   const isRunning = conv.status === "live" || conv.status === "reconnecting";
   const inVorbereitung = phase === "vorbereitung";
+  useAktivHalten(inVorbereitung || isRunning || conv.status === "connecting" || evalState.kind === "loading");
   const zeigeVorbereitung = vorbereitungSekunden > 0 && phase !== "gespraech";
   const sheet = caseData.sheet;
   const partnerLabel = caseData.rolle === "kollege" ? "Kolleg:in" : "Patient:in";
