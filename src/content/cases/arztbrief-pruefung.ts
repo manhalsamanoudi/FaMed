@@ -1534,6 +1534,119 @@ Mit freundlichen kollegialen Grüßen`,
   },
 };
 
+// ---------------------------------------------------------------------------
+// Höckerfraktur 46 nach Biss auf einen Olivenkern – Mecklenburg
+// (Anamnese nach Prüfungsnotizen; Untersuchung, Therapie und Procedere ergänzt)
+// ---------------------------------------------------------------------------
+export const hoeckerfraktur46: CaseInput = {
+  id: "arztbrief-hoeckerfraktur-46",
+  version: 1,
+  stationType: "arztbrief",
+  title: "Höckerfraktur 46 nach Biss auf einen Olivenkern",
+  untertitel: "Prüfungsfall · Frau Vogel · mecklenburgisch",
+  durationSeconds: 22 * 60,
+  sheet: {
+    kurzbeschreibung: KURZ,
+    gespraechssituation: situation("eine Patientin"),
+    gespraechspartner: "Frau Vogel",
+    abschnitte: massnahmen("Frau Vogel", "Name der Patientin", {
+      extraoral: "unauffällig",
+      intraoral: "46: mo-Füllung gelockert, mesiolingualer Höcker frakturiert; Perkussion leicht positiv, Vitalität positiv",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["Frakturlinie supragingival, kein periapikaler Befund an 46"] },
+      therapie: [
+        "Entfernung der Füllung und des Höckerfragments in Lokalanästhesie, latexfreie Behandlung",
+        "Aufbaufüllung 46 aus Komposit",
+      ],
+      procedere: "Präparation einer Teilkrone 46 in zwei Wochen",
+    }),
+    aufgabentext: AUFGABE,
+  },
+  rubric: {
+    checklist: [
+      FORM,
+      { id: "daten", label: "Name und Alter (Frau Vogel, 66 Jahre)", weight: 1 },
+      { id: "anlass", label: "gestern Abend beim Salatessen auf einen Olivenkern gebissen, Knackgeräusch, seitdem anhaltende Schmerzen an einem Backenzahn unten rechts", weight: 2 },
+      { id: "charakter", label: "Füllung nicht mehr fest; stärkere, stechende Schmerzen beim Aufbeißen, sonst dumpf ziehend", weight: 2 },
+      { id: "medikation-akut", label: "Ibuprofen 400 mg (gestern Abend und heute Morgen) ohne Wirkung", weight: 1 },
+      { id: "vorgeschichte", label: "letzter Zahnarztbesuch vor 6 Monaten, ohne Befund", weight: 1 },
+      { id: "vorerkrankung", label: "Z. n. Myokardinfarkt vor 3 Jahren; ASS 100 mg (1-0-0) und Bisoprolol 5 mg (1-0-0)", weight: 2 },
+      { id: "allergie", label: "Latexallergie (Hautausschlag)", weight: 2 },
+      { id: "noxen", label: "Nichtraucherin; früher Alkohol, seit dem Herzinfarkt keinen mehr", weight: 1 },
+      { id: "befunde", label: "Befunde: gelockerte mo-Füllung 46, Fraktur des mesiolingualen Höckers, Perkussion leicht positiv, vital; Röntgen: supragingival, kein periapikaler Befund", weight: 2 },
+      { id: "therapie", label: "Therapie: Füllung und Fragment entfernt (LA, latexfrei), Kompositaufbau 46", weight: 2 },
+      { id: "procedere", label: "Procedere: Teilkrone 46 in zwei Wochen", weight: 1 },
+      FACHSPRACHE,
+      KONJUNKTIV,
+    ],
+    fachbegriffe: [],
+  },
+  vocabulary: [],
+  beispiele: [],
+  arztbrief: {
+    audioSrc: "/audio/arztbrief-hoeckerfraktur-46.mp3",
+    sprecher: { Zahnarzt: "Sadaltager", Patient: "Sulafat" },
+    sprechweise: {
+      Zahnarzt: "Zahnarzt Mitte vierzig, freundlich, ruhig und routiniert, zügiges Praxistempo, nicht übertrieben deutlich",
+      Patient:
+        "Frau Mitte sechzig aus Mecklenburg-Vorpommern, etwas tiefere, ältere Stimme, mit leichter norddeutscher Färbung (gedehnte Vokale, „nich“, „nä“, „jo“, „'n büschen“, „dat“, „wat“, „S-tein“ mit getrenntem s-t), sonst normales Alltagsdeutsch, für Nicht-Muttersprachler gut verständlich; Dialekt nur leicht, NICHT übertreiben; trocken-humorvoll, etwas wortkarg, aber freundlich; spricht ein bisschen vorsichtig, weil der Zahn wehtut",
+    },
+    dialog: [
+      { sprecher: "Zahnarzt", text: "Guten Tag, Frau Vogel. Nehmen Sie Platz. Was kann ich für Sie tun?" },
+      { sprecher: "Patient", text: "Moin. Jo, also … gestern Abend hab ich Salat gegessen, mit Oliven. Und da war noch 'n Kern drin. Da bin ich voll draufgebissen.", stil: "trocken, etwas vorsichtig sprechend" },
+      { sprecher: "Zahnarzt", text: "Oh, das tut weh. Was ist dann passiert?" },
+      { sprecher: "Patient", text: "Dat hat richtig geknackt. Wie wenn man auf 'n S-tein beißt. Und seitdem tut mir der Backenzahn weh, unten rechts. Dat hört einfach nich auf." },
+      { sprecher: "Zahnarzt", text: "Ganz hinten, oder eher in der Mitte?" },
+      { sprecher: "Patient", text: "So hinten, aber nich ganz hinten. Der große da." },
+      { sprecher: "Zahnarzt", text: "Wie fühlt sich der Schmerz an?" },
+      { sprecher: "Patient", text: "Meistens so 'n Ziehen, so dumpf. Aber wenn ich draufbeiß, dann sticht dat richtig. Viel schlimmer." },
+      { sprecher: "Zahnarzt", text: "Ist Ihnen am Zahn selbst etwas aufgefallen?" },
+      { sprecher: "Patient", text: "Jo, die Füllung. Die is nich mehr fest. Wenn ich mit der Zunge drangeh, dann bewegt sich da wat.", stil: "besorgt" },
+      { sprecher: "Zahnarzt", text: "Haben Sie etwas gegen die Schmerzen genommen?" },
+      { sprecher: "Patient", text: "Ibuprofen, vierhundert Milligramm. Gestern Abend eine und heut Morgen noch eine. Hat aber nix gebracht.", stil: "„vierhundert Milligramm“ klar und vollständig sagen" },
+      { sprecher: "Zahnarzt", text: "Gar nicht?" },
+      { sprecher: "Patient", text: "Nä. Vielleicht 'n büschen, aber eigentlich nich." },
+      { sprecher: "Zahnarzt", text: "Wann waren Sie zuletzt beim Zahnarzt?" },
+      { sprecher: "Patient", text: "Vor 'nem halben Jahr, zur Kontrolle. Da war alles in Ordnung." },
+      { sprecher: "Zahnarzt", text: "Gut. Haben Sie Vorerkrankungen?" },
+      { sprecher: "Patient", text: "Ich hatte vor drei Jahren 'n Herzinfarkt. Dat war 'n ganz schöner Schreck." },
+      { sprecher: "Zahnarzt", text: "Das glaube ich. Nehmen Sie seitdem Medikamente?" },
+      { sprecher: "Patient", text: "Jo, zwei. ASS hundert, also hundert Milligramm. Und Bisoprolol, fünf Milligramm.", stil: "Medikamentennamen und Dosierungen deutlich sagen: „A-S-S hundert“, „Bisoprolol, fünf Milligramm“" },
+      { sprecher: "Zahnarzt", text: "Wann nehmen Sie die?" },
+      { sprecher: "Patient", text: "Beide morgens. Jeden Tag eine." },
+      { sprecher: "Zahnarzt", text: "Und heute Morgen auch?" },
+      { sprecher: "Patient", text: "Jo, klar. Die vergess ich nie." },
+      { sprecher: "Zahnarzt", text: "Haben Sie Allergien?" },
+      { sprecher: "Patient", text: "Gegen Latex. Wenn ich solche Handschuhe anhab, krieg ich gleich so 'n roten Ausschlag an den Händen." },
+      { sprecher: "Zahnarzt", text: "Gut, dass Sie das sagen. Dann nehmen wir latexfreie Handschuhe. Rauchen Sie?" },
+      { sprecher: "Patient", text: "Nä, nie geraucht." },
+      { sprecher: "Zahnarzt", text: "Und Alkohol?" },
+      { sprecher: "Patient", text: "Früher schon mal 'n Gläschen. Aber seit dem Herzinfarkt gar nich mehr. Dat hat mein Kardiologe so gesagt." },
+      { sprecher: "Zahnarzt", text: "Sehr vernünftig. Und wie alt sind Sie, Frau Vogel?" },
+      { sprecher: "Patient", text: "Sechsundsechzig." },
+      { sprecher: "Zahnarzt", text: "Danke. Dann schaue ich mir den Zahn jetzt an, und wir machen ein Röntgenbild." },
+      { sprecher: "Patient", text: "Jo. Hauptsache, der Zahn bleibt drin. Den brauch ich noch.", stil: "trocken, ein bisschen lachend" },
+      { sprecher: "Zahnarzt", text: "Das schauen wir uns jetzt gemeinsam an." },
+    ],
+    musterbrief: `Sehr geehrte Kolleginnen und Kollegen,
+
+wir berichten über unsere gemeinsame Patientin Frau Vogel, 66 Jahre alt, die sich aufgrund von Schmerzen an einem Zahn im rechten Unterkiefer in unserer Praxis vorstellte.
+
+Die Patientin berichtete, gestern Abend beim Salatessen auf einen Olivenkern gebissen und dabei ein Knackgeräusch gehört zu haben. Seitdem bestünden anhaltende Schmerzen an einem Molaren im rechten Unterkiefer. Die Schmerzen seien meist dumpf ziehend; beim Aufbeißen träten deutlich stärkere, stechende Schmerzen auf. Zudem sei die Füllung des Zahns nicht mehr fest. Die Einnahme von Ibuprofen 400 mg gestern Abend und heute Morgen habe keine Besserung gebracht. Bei der letzten zahnärztlichen Kontrolle vor sechs Monaten sei der Befund unauffällig gewesen.
+
+An Vorerkrankungen bestehe ein Zustand nach Myokardinfarkt vor drei Jahren. Seitdem nehme die Patientin ASS 100 mg (1-0-0) und Bisoprolol 5 mg (1-0-0) ein; beide Medikamente habe sie heute Morgen eingenommen. Es bestehe eine Latexallergie, die sich durch einen Hautausschlag äußere. Die Patientin sei Nichtraucherin. Früher habe sie gelegentlich Alkohol getrunken, seit dem Herzinfarkt verzichte sie vollständig darauf.
+
+Die extraorale Untersuchung war unauffällig. Intraoral zeigten sich an Zahn 46 eine gelockerte mo-Füllung sowie eine Fraktur des mesiolingualen Höckers. Der Perkussionstest war leicht positiv, die Vitalitätsprobe positiv.
+
+In der Einzelzahnaufnahme zeigte sich eine supragingival verlaufende Frakturlinie; ein periapikaler Befund an Zahn 46 lag nicht vor.
+
+In Lokalanästhesie wurden die gelockerte Füllung und das Höckerfragment entfernt; aufgrund der Latexallergie erfolgte die Behandlung latexfrei. Anschließend wurde der Zahn 46 mit einer Aufbaufüllung aus Komposit versorgt.
+
+In zwei Wochen ist die Präparation einer Teilkrone an Zahn 46 geplant.
+
+Mit freundlichen kollegialen Grüßen`,
+  },
+};
+
 export const ARZTBRIEF_PRUEFUNG = [
   schwellungUkRechts,
   schwellung36,
@@ -1548,4 +1661,5 @@ export const ARZTBRIEF_PRUEFUNG = [
   laesionZunge,
   laesionWange,
   furkation36,
+  hoeckerfraktur46,
 ];
