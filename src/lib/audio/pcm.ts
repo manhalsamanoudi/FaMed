@@ -102,3 +102,8 @@ export function rms(samples: Float32Array): number {
   for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
   return Math.sqrt(sum / samples.length);
 }
+
+/** MIME-Typ für Gemini: Der Browser schickt MP3 (klein); WAV bleibt als Rückfallweg erlaubt. */
+export function geminiAudioTyp(typ: string): "audio/mp3" | "audio/wav" {
+  return /^audio\/(mpeg|mp3)\b/i.test(typ) ? "audio/mp3" : "audio/wav";
+}

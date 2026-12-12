@@ -15,6 +15,7 @@
     "gespraechstest": "node --env-file=.env.local scripts/gespraechstest.mjs"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@google/genai": "^3.4.0",
     "@neon/config": "^1.14.3",
     "@neon/env": "^2.1.6",

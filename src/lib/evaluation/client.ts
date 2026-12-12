@@ -1,5 +1,18 @@
 import { handleUnauthorized } from "@/lib/access/client-events";
+import { wavZuMp3 } from "@/lib/audio/mp3";
 import type { EvaluateResponse } from "./schema";
+
+/** Bei erneutem Versuch nicht noch einmal umwandeln. */
+const mp3Cache = new WeakMap<Blob, Blob>();
+
+/** MP3 ist etwa 5-mal kleiner als WAV; schlägt die Umwandlung fehl, geht das WAV raus. */
+async function alsMp3(wav: Blob): Promise<Blob> {
+  const fertig = mp3Cache.get(wav);
+  if (fertig) return fertig;
+  const mp3 = (await wavZuMp3(wav)) ?? wav;
+  mp3Cache.set(wav, mp3);
+  return mp3;
+}
 
 /** Was nach einer Station zur Bewertung geht. */
 export type Abgabe =
@@ -14,8 +27,9 @@ export async function sendeZurBewertung(a: Abgabe, gesamtpruefungId?: string): P
   let res: Response;
   if (a.art === "gespraech") {
     if (!a.audio) throw new Error("Keine Aufnahme vorhanden.");
+    const audio = await alsMp3(a.audio);
     const form = new FormData();
-    form.append("audio", a.audio, "aufnahme.wav");
+    form.append("audio", audio, audio.type === "audio/mpeg" ? "aufnahme.mp3" : "aufnahme.wav");
     form.append("caseId", a.caseId);
     form.append("transcript", a.transkript);
     if (gesamtpruefungId) form.append("gesamtpruefungId", gesamtpruefungId);

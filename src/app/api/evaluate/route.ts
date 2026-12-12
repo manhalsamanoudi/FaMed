@@ -1,5 +1,6 @@
 import { FileState, createPartFromUri, type GoogleGenAI } from "@google/genai";
 import { getCase } from "@/content/cases";
+import { geminiAudioTyp } from "@/lib/audio/pcm";
 import { checkAccess } from "@/lib/access/session";
 import { gueltigeGesamtpruefungId, merkeErgebnis } from "@/lib/ergebnisse/merken";
 import { buildEvaluationPrompt } from "@/lib/evaluation/prompt";
@@ -40,7 +41,8 @@ export async function POST(request: Request) {
     const env = getServerEnv();
     ai = createServerClient(env.apiKey);
 
-    let file = await ai.files.upload({ file: audio, config: { mimeType: "audio/wav" } });
+    const mimeType = geminiAudioTyp(audio.type);
+    let file = await ai.files.upload({ file: audio, config: { mimeType } });
     uploadedName = file.name;
     for (let tries = 0; file.state === FileState.PROCESSING && tries < 30; tries++) {
       await new Promise((res) => setTimeout(res, 1000));
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
       ai,
       env.evalModels,
       c,
-      [createPartFromUri(file.uri, "audio/wav"), buildEvaluationPrompt(c, transkript)],
+      [createPartFromUri(file.uri, mimeType), buildEvaluationPrompt(c, transkript)],
       { art: "gespraech", transkript },
     );
     merkeErgebnis(access, c.id, result, gesamtpruefungId);
