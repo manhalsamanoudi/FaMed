@@ -2,7 +2,7 @@ import type { GoogleGenAI } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCase } from "@/content/cases";
 import { AllModelsBusyError, isRetryableModelError, mitReserve, RESERVE_BEWERTUNGSMODELLE } from "@/lib/server/env";
-import { InvalidEvaluationError, merkeSperre, reihenfolge, runEvaluation, sperrdauerMs, vergissSperren } from "./run";
+import { FLEX_TIMEOUT_MS, InvalidEvaluationError, merkeSperre, reihenfolge, runEvaluation, sperrdauerMs, vergissSperren } from "./run";
 import type { Evaluation } from "./schema";
 
 const GUELTIG: Evaluation = {
@@ -31,14 +31,18 @@ const TAGESLIMIT = Object.assign(
   { status: 429 },
 );
 
-/** Nachgebautes Gemini: pro Modell ein Fehler oder ein Antworttext. */
+/**
+ * Nachgebautes Gemini: pro Modell ein Fehler oder ein Antworttext. Flex-Aufrufe erscheinen als
+ * „modell~flex“ und verhalten sich wie das Modell, außer „modell~flex“ ist eigens angegeben.
+ */
 function fakeAi(antworten: Record<string, Error | string>) {
   const aufgerufen: string[] = [];
   const ai = {
     models: {
-      generateContent: vi.fn(async ({ model }: { model: string }) => {
-        aufgerufen.push(model);
-        const a = antworten[model];
+      generateContent: vi.fn(async ({ model, config }: { model: string; config?: { serviceTier?: string } }) => {
+        const name = config?.serviceTier === "flex" ? `${model}~flex` : model;
+        aufgerufen.push(name);
+        const a = antworten[name] ?? antworten[model];
         if (a === undefined) throw Object.assign(new Error("not found"), { status: 404 });
         if (a instanceof Error) throw a;
         return { text: a };
@@ -63,7 +67,8 @@ describe("Bewertungs-Ausweichkette", () => {
     });
     const r = await runEvaluation(ai, ["a", "b", "c", "d"], fall, ["prompt"], brief);
     expect(r.model).toBe("d");
-    expect(aufgerufen).toEqual(["a", "b", "c", "d"]);
+    // Kontingent leer bzw. Modell fehlt gilt auch zum normalen Preis: kein zweiter Versuch.
+    expect(aufgerufen).toEqual(["a~flex", "b~flex", "c~flex", "d~flex"]);
   });
 
   it("stellt Modelle mit erschöpftem Kontingent bei der nächsten Bewertung hinten an", async () => {
@@ -71,7 +76,7 @@ describe("Bewertungs-Ausweichkette", () => {
     await runEvaluation(erst.ai, ["a", "b"], fall, ["prompt"], brief);
     const dann = fakeAi({ a: TAGESLIMIT, b: JSON.stringify(GUELTIG) });
     await runEvaluation(dann.ai, ["a", "b"], fall, ["prompt"], brief);
-    expect(dann.aufgerufen).toEqual(["b"]);
+    expect(dann.aufgerufen).toEqual(["b~flex"]);
   });
 
   it("meldet „ausgelastet“, wenn kein Modell antwortet, und „ungültig“ nur, wenn alle Unsinn liefern", async () => {
@@ -86,7 +91,36 @@ describe("Bewertungs-Ausweichkette", () => {
   it("bricht bei echten Fehlern (z. B. ungültiger Key) sofort ab", async () => {
     const { ai, aufgerufen } = fakeAi({ a: Object.assign(new Error("API_KEY_INVALID"), { status: 400 }), b: "{}" });
     await expect(runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief)).rejects.toThrow("API_KEY_INVALID");
-    expect(aufgerufen).toEqual(["a"]);
+    expect(aufgerufen).toEqual(["a~flex", "a"]);
+  });
+});
+
+describe("Flex zuerst, dann dasselbe Modell zum normalen Preis", () => {
+  it("nimmt Flex, wenn es klappt – nur ein Aufruf", async () => {
+    const { ai, aufgerufen } = fakeAi({ a: JSON.stringify(GUELTIG) });
+    const r = await runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief);
+    expect(r.model).toBe("a");
+    expect(aufgerufen).toEqual(["a~flex"]);
+  });
+
+  it("bei Zeitüberschreitung oder Überlastung von Flex: dasselbe Modell, kein anderes", async () => {
+    for (const fehler of [
+      Object.assign(new Error("Request timed out"), { name: "AbortError" }),
+      Object.assign(new Error("high demand"), { status: 503 }),
+    ]) {
+      const { ai, aufgerufen } = fakeAi({ "a~flex": fehler, a: JSON.stringify(GUELTIG), b: JSON.stringify(GUELTIG) });
+      const r = await runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief);
+      expect(r.model).toBe("a");
+      expect(aufgerufen).toEqual(["a~flex", "a"]);
+    }
+  });
+
+  it("fragt Flex mit begrenzter Wartezeit an", async () => {
+    const { ai } = fakeAi({ a: JSON.stringify(GUELTIG) });
+    await runEvaluation(ai, ["a"], fall, ["prompt"], brief);
+    const config = vi.mocked(ai.models.generateContent).mock.calls[0][0].config!;
+    expect(config.serviceTier).toBe("flex");
+    expect(config.httpOptions?.timeout).toBe(FLEX_TIMEOUT_MS);
   });
 });
 

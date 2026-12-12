@@ -1,4 +1,4 @@
-import type { GenerateContentResponse, GoogleGenAI, PartUnion } from "@google/genai";
+import { ServiceTier, type GenerateContentResponse, type GoogleGenAI, type PartUnion } from "@google/genai";
 import { z } from "zod";
 import type { Case } from "@/lib/cases/schema";
 import { AllModelsBusyError, isRetryableModelError } from "@/lib/server/env";
@@ -11,6 +11,11 @@ const MODEL_TIMEOUT_MS = 90_000;
 const GESAMT_BUDGET_MS = 240_000;
 /** Mit weniger Restzeit lohnt kein weiteres Modell. */
 const MIN_RESTZEIT_MS = 15_000;
+/**
+ * Flex: dasselbe Modell zum halben Preis, von Google aber nachrangig bearbeitet. So lange wird
+ * darauf gewartet; danach dasselbe Modell zum normalen Preis.
+ */
+export const FLEX_TIMEOUT_MS = 60_000;
 
 /**
  * Modelle mit erschöpftem Kontingent: bis wann sie nach hinten rücken. Gilt für den ganzen
@@ -90,26 +95,53 @@ export async function runEvaluation(
   let roh: z.infer<typeof evaluationSchema> | null = null;
   let usedModel = "";
   let ungueltig = 0;
+  const anfrage = (model: string, timeout: number, flex: boolean) =>
+    ai.models.generateContent({
+      model,
+      contents,
+      config: {
+        responseMimeType: "application/json",
+        responseJsonSchema: jsonSchema,
+        temperature: 0.1,
+        ...(flex ? { serviceTier: ServiceTier.FLEX } : {}),
+        httpOptions: { timeout },
+      },
+    });
+
   for (const model of reihenfolge(models)) {
-    const rest = deadline - Date.now();
+    let rest = deadline - Date.now();
     if (rest < MIN_RESTZEIT_MS) break;
-    let response: GenerateContentResponse;
-    try {
-      response = await ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: jsonSchema,
-          temperature: 0.1,
-          httpOptions: { timeout: Math.min(MODEL_TIMEOUT_MS, rest) },
-        },
-      });
-    } catch (err) {
-      if (!isRetryableModelError(err)) throw err;
-      merkeSperre(model, err);
-      console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes: ${kurz(err)}`);
-      continue;
+    let response: GenerateContentResponse | null = null;
+    let tarif = "Flex";
+
+    // 1. Flex – nur, wenn danach noch Zeit für denselben Versuch zum normalen Preis bleibt.
+    if (rest >= FLEX_TIMEOUT_MS + MODEL_TIMEOUT_MS) {
+      try {
+        response = await anfrage(model, FLEX_TIMEOUT_MS, true);
+      } catch (err) {
+        if (sperrdauerMs(err) > 0) {
+          // Kontingent erschöpft bzw. Modell fehlt: gilt auch zum normalen Preis → nächstes Modell.
+          merkeSperre(model, err);
+          console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes: ${kurz(err)}`);
+          continue;
+        }
+        console.warn(`Flex für ${model} nicht rechtzeitig, nehme normalen Tarif: ${kurz(err)}`);
+      }
+    }
+
+    // 2. Dasselbe Modell zum normalen Preis.
+    if (!response) {
+      tarif = "normal";
+      rest = deadline - Date.now();
+      if (rest < MIN_RESTZEIT_MS) break;
+      try {
+        response = await anfrage(model, Math.min(MODEL_TIMEOUT_MS, rest), false);
+      } catch (err) {
+        if (!isRetryableModelError(err)) throw err;
+        merkeSperre(model, err);
+        console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes: ${kurz(err)}`);
+        continue;
+      }
     }
     const parsed = evaluationSchema.safeParse(parseJson(response.text));
     if (!parsed.success) {
@@ -120,6 +152,7 @@ export async function runEvaluation(
     }
     roh = parsed.data;
     usedModel = model;
+    console.info(`Bewertung mit ${model}, Tarif ${tarif}`);
     break;
   }
   if (!roh) {
