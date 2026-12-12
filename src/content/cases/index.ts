@@ -3,7 +3,7 @@ import { ANAMNESE_FAELLE } from "./anamnese";
 import { ARZTBRIEF_FAELLE } from "./arztbrief";
 import { ARZTBRIEF_PRUEFUNG } from "./arztbrief-pruefung";
 import { AUFKLAERUNG_FAELLE } from "./aufklaerung";
-import { VORSTELLUNG_FAELLE } from "./vorstellung";
+import { VORSTELLUNG_LISTE } from "./vorstellung-liste";
 import { VORSTELLUNG_UNTERLAGEN } from "./vorstellung-unterlagen";
 
 /**
@@ -28,7 +28,7 @@ const ALL_CASES: Case[] = nummeriere(
   [
     ...ANAMNESE_FAELLE,
     ...AUFKLAERUNG_FAELLE,
-    ...VORSTELLUNG_FAELLE,
+    ...VORSTELLUNG_LISTE,
     ...VORSTELLUNG_UNTERLAGEN,
     ...ARZTBRIEF_FAELLE,
     ...ARZTBRIEF_PRUEFUNG,
