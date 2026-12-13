@@ -14,6 +14,11 @@ export async function generateStaticParams() {
   return stationTypeSchema.options.map((typ) => ({ typ }));
 }
 
+export async function generateMetadata({ params }: PageProps<"/station/[typ]">) {
+  const parsed = stationTypeSchema.safeParse((await params).typ);
+  return { title: parsed.success ? STATIONS[parsed.data].label : "Seite nicht gefunden" };
+}
+
 export default function StationPage({ params }: PageProps<"/station/[typ]">) {
   return (
     <Suspense fallback={<p className="p-6 text-muted">Lade …</p>}>
@@ -82,7 +87,7 @@ function StationListe({ typ }: { typ: string }) {
 
       <div className="mx-auto w-full max-w-6xl px-4 py-10">
         <h2 className="text-[20px] font-bold">Fall auswählen</h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {faelle.map((f, i) => (
             <Reveal as="li" key={f.id} delay={Math.min(i, 8) * 0.04}>
               <Link

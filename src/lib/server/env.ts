@@ -89,26 +89,33 @@ export class AllModelsBusyError extends Error {
   }
 }
 
+const KONFIG_FEHLER =
+  "Die KI-Verbindung ist gerade gestört. Bitte versuchen Sie es später erneut.";
+
 /** Einheitliche Fehlerantwort für Route Handler, ohne interne Details preiszugeben. */
 export function errorResponse(err: unknown): Response {
   if (err instanceof MissingApiKeyError) {
-    return Response.json({ error: err.message }, { status: 500 });
+    console.error(err.message);
+    return Response.json({ error: KONFIG_FEHLER }, { status: 500 });
   }
   const status = getStatus(err);
   if (err instanceof Error && err.message.includes("API_KEY_INVALID")) {
+    console.error("Gemini-API-Key ungültig – bitte in Google AI Studio prüfen und neu eintragen.");
+    return Response.json({ error: KONFIG_FEHLER }, { status: 500 });
+  }
+  if (err instanceof Error && err.name === "DatabaseNotConfiguredError") {
+    console.error(err.message);
+    return Response.json({ error: KONFIG_FEHLER }, { status: 500 });
+  }
+  if (err instanceof AllModelsBusyError) {
+    console.warn(err.message);
     return Response.json(
       {
         error:
-          "Der Gemini-API-Key in .env.local ist ungültig. Bitte den Key in Google AI Studio neu kopieren und mit Key-eintragen.cmd eintragen.",
+          "Die Bewertung ist gerade stark ausgelastet. Bitte in ein paar Minuten erneut auswerten – Ihre Abgabe bleibt erhalten.",
       },
-      { status: 500 },
+      { status: 503 },
     );
-  }
-  if (err instanceof Error && err.name === "DatabaseNotConfiguredError") {
-    return Response.json({ error: err.message }, { status: 500 });
-  }
-  if (err instanceof AllModelsBusyError) {
-    return Response.json({ error: err.message }, { status: 503 });
   }
   if (status === 429) {
     return Response.json(
@@ -121,7 +128,7 @@ export function errorResponse(err: unknown): Response {
   }
   console.error(err);
   return Response.json(
-    { error: "Die Anfrage ist auf dem Server fehlgeschlagen. Details stehen im Server-Log." },
+    { error: "Das hat gerade nicht geklappt. Bitte versuchen Sie es in einem Moment erneut." },
     { status: 502 },
   );
 }

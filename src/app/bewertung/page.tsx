@@ -71,7 +71,7 @@ export default function BewertungSeite() {
         {/* Kriteriencluster */}
         <section>
           <Abschnittstitel titel="Die vier Kriteriencluster" text="Für jedes Cluster gibt es 0 bis 100 Punkte." />
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(Object.keys(CLUSTERS) as ClusterKey[]).map((k, i) => {
               const info = CLUSTER_INFO[k];
               return (
@@ -92,7 +92,7 @@ export default function BewertungSeite() {
         </section>
 
         {/* Bestehen */}
-        <section className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+        <section className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
           <div>
             <Abschnittstitel
               titel={`Bestanden ab ${PASS_THRESHOLD} %`}
@@ -132,7 +132,7 @@ export default function BewertungSeite() {
         </section>
 
         {/* Auswertung */}
-        <section className="grid items-center gap-10 lg:grid-cols-2">
+        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
             <Abschnittstitel titel="Das bekommen Sie nach jeder Übung" />
             <ul className="mt-5 space-y-3">

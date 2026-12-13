@@ -1,5 +1,6 @@
 import { handleUnauthorized } from "@/lib/access/client-events";
 import { wavZuMp3 } from "@/lib/audio/mp3";
+import { apiFehler, KEINE_VERBINDUNG, NutzerFehler } from "@/lib/fehlertext";
 import type { EvaluateResponse } from "./schema";
 
 /** Bei erneutem Versuch nicht noch einmal umwandeln. */
@@ -24,9 +25,38 @@ export type Abgabe =
  * (dann leitet handleUnauthorized bereits zur Anmeldung weiter); wirft bei anderen Fehlern.
  */
 export async function sendeZurBewertung(a: Abgabe, gesamtpruefungId?: string): Promise<EvaluateResponse | null> {
+  // Kurze Aussetzer (WLAN, Server-Neustart) einmal still wiederholen.
+  for (let versuch = 1; ; versuch++) {
+    let res: Response;
+    try {
+      res = await sendeEinmal(a, gesamtpruefungId);
+    } catch (err) {
+      if (err instanceof NutzerFehler) throw err;
+      if (versuch < 2) {
+        await new Promise((ok) => setTimeout(ok, 4000));
+        continue;
+      }
+      throw new NutzerFehler(KEINE_VERBINDUNG);
+    }
+    if (await handleUnauthorized(res)) return null;
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data) return data as EvaluateResponse;
+      throw new NutzerFehler("Die Bewertung kam unvollständig an. Bitte erneut auswerten.");
+    }
+    const vorbeiGateway = (res.status === 502 || res.status === 504) && !res.headers.get("content-type")?.includes("json");
+    if (vorbeiGateway && versuch < 2) {
+      await new Promise((ok) => setTimeout(ok, 4000));
+      continue;
+    }
+    throw await apiFehler(res, "Die Bewertung ist fehlgeschlagen. Bitte erneut auswerten.");
+  }
+}
+
+async function sendeEinmal(a: Abgabe, gesamtpruefungId?: string): Promise<Response> {
   let res: Response;
   if (a.art === "gespraech") {
-    if (!a.audio) throw new Error("Keine Aufnahme vorhanden.");
+    if (!a.audio) throw new NutzerFehler("Keine Aufnahme vorhanden.");
     const audio = await alsMp3(a.audio);
     const form = new FormData();
     form.append("audio", audio, audio.type === "audio/mpeg" ? "aufnahme.mp3" : "aufnahme.wav");
@@ -41,8 +71,5 @@ export async function sendeZurBewertung(a: Abgabe, gesamtpruefungId?: string): P
       body: JSON.stringify({ caseId: a.caseId, brief: a.brief, gesamtpruefungId }),
     });
   }
-  if (await handleUnauthorized(res)) return null;
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fehler ${res.status}`);
-  return data as EvaluateResponse;
+  return res;
 }

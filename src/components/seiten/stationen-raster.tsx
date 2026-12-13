@@ -22,7 +22,7 @@ export function PfeilKreis() {
 /** Große Karten der vier Prüfungssituationen mit Beschreibung und Schwerpunkten. */
 export function StationenRaster() {
   return (
-    <ol className="grid gap-5 md:grid-cols-2">
+    <ol className="grid grid-cols-1 gap-5 md:grid-cols-2">
       {REIHENFOLGE.map((typ, i) => {
         const s = STATIONS[typ];
         const anzahl = listCasesByStation(typ).length;
@@ -77,7 +77,7 @@ export function StationenRaster() {
 /** Kompakte Kacheln für den Schnelleinstieg auf der Startseite. */
 export function Schnellstart() {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {REIHENFOLGE.map((typ, i) => {
         const s = STATIONS[typ];
         const anzahl = listCasesByStation(typ).length;

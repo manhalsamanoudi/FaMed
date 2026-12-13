@@ -1,5 +1,6 @@
 "use client";
 
+import { freundlicherFehler } from "@/lib/fehlertext";
 import { useEffect, useRef, useState } from "react";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import { useAktivHalten } from "@/lib/access/inaktivitaet";
@@ -29,6 +30,11 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
   >({ kind: "none" });
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioFehler, setAudioFehler] = useState(false);
+  /** play() kann vom Browser abgelehnt werden (Autoplay-Sperre) – dann startet man per Knopf. */
+  const abspielen = () => {
+    audioRef.current?.play().catch(() => setPlaying(false));
+  };
   const deadline = useRef(0);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -81,7 +87,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
     deadline.current = Date.now() + caseData.durationSeconds * 1000;
     setRemaining(caseData.durationSeconds);
     setPhase("laeuft");
-    void audioRef.current?.play();
+    abspielen();
   }
 
   function seek(delta: number) {
@@ -106,7 +112,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
       const result = await sendeZurBewertung({ art: "brief", caseId: caseData.id, brief: text });
       if (result) setEvalState({ kind: "done", result });
     } catch (err) {
-      setEvalState({ kind: "error", message: err instanceof Error ? err.message : "Bewertung fehlgeschlagen." });
+      setEvalState({ kind: "error", message: freundlicherFehler(err, "Die Bewertung ist fehlgeschlagen. Bitte erneut auswerten.") });
     }
   }
 
@@ -148,6 +154,8 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
                   onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration)}
                   onPlay={() => setPlaying(true)}
                   onPause={() => setPlaying(false)}
+                  onError={() => setAudioFehler(true)}
+                  onCanPlay={() => setAudioFehler(false)}
                 />
               )}
               <div className="mt-4 flex items-center gap-2">
@@ -165,7 +173,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
                 <button
                   type="button"
                   disabled={locked}
-                  onClick={() => (playing ? audioRef.current?.pause() : void audioRef.current?.play())}
+                  onClick={() => (playing ? audioRef.current?.pause() : abspielen())}
                   className="btn btn-primary h-10 w-10 rounded-full p-0"
                   aria-label={playing ? "Pause" : "Abspielen"}
                   title={playing ? "Pause" : "Abspielen"}
@@ -201,6 +209,12 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
                 style={cssVars({ fortschritt: `${fortschritt}%` })}
                 aria-label="Position im Gespräch"
               />
+              {audioFehler && (
+                <p className="msg msg-error mt-3 text-danger" role="alert">
+                  Die Aufnahme konnte nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie
+                  die Seite neu.
+                </p>
+              )}
             </div>
 
             <div className="card p-5">

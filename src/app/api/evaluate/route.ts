@@ -25,10 +25,10 @@ export async function POST(request: Request) {
   const gesamtpruefungId = gueltigeGesamtpruefungId(form?.get("gesamtpruefungId"));
 
   if (!(audio instanceof Blob) || typeof caseId !== "string") {
-    return Response.json({ error: "Audio oder caseId fehlt." }, { status: 400 });
+    return Response.json({ error: "Es ist keine Aufnahme angekommen. Bitte erneut auswerten." }, { status: 400 });
   }
   if (audio.size === 0 || audio.size > MAX_AUDIO_BYTES) {
-    return Response.json({ error: "Audiodatei leer oder zu groß." }, { status: 400 });
+    return Response.json({ error: audio.size === 0 ? "Die Aufnahme ist leer – bitte prüfen Sie Ihr Mikrofon und führen Sie das Gespräch erneut." : "Die Aufnahme ist zu groß für eine Auswertung." }, { status: 400 });
   }
   const c = getCase(caseId);
   if (!c || !c.actorCard) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { freundlicherFehler } from "@/lib/fehlertext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STATIONS, type PublicCase } from "@/lib/cases/schema";
 import { CaseSheet } from "./case-sheet";
@@ -172,7 +173,7 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
     } catch (err) {
       setEvalState({
         kind: "error",
-        message: err instanceof Error ? err.message : "Bewertung fehlgeschlagen.",
+        message: freundlicherFehler(err, "Die Bewertung ist fehlgeschlagen. Bitte erneut auswerten."),
       });
     }
   }
@@ -311,7 +312,8 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
                     Gespräch beenden
                   </button>
                 )}
-                {conv.status === "ended" && evalState.kind !== "loading" && (
+                {(conv.status === "ended" || (conv.status === "error" && conv.turns.length > 0)) &&
+                  evalState.kind !== "loading" && (
                   <button type="button" onClick={() => void evaluate()} className="btn btn-secondary btn-lg">
                     {evalState.kind === "done" ? "Erneut auswerten" : "Auswertung starten"}
                   </button>

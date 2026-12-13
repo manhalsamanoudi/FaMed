@@ -53,7 +53,7 @@ export default function SoFunktioniertsSeite() {
         {/* Drei Schritte */}
         <section>
           <Abschnittstitel titel="Eine Übung in drei Schritten" />
-          <ol className="relative mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
+          <ol className="relative mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-5">
             <svg
               className="pointer-events-none absolute left-[16%] top-[38px] hidden h-2 w-[68%] md:block"
               preserveAspectRatio="none"
@@ -88,7 +88,7 @@ export default function SoFunktioniertsSeite() {
         </section>
 
         {/* Ablauf der Prüfung */}
-        <section className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+        <section className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.3fr]">
           <Abschnittstitel
             titel="Ablauf der echten Prüfung"
             text="Sie sprechen am Computer mit Schauspieler:innen; die Gespräche werden aufgezeichnet und später bewertet. Die schriftliche Station kommt immer zum Schluss."
@@ -123,7 +123,7 @@ export default function SoFunktioniertsSeite() {
         {/* Vor dem Start */}
         <section className="card relative overflow-hidden p-6 sm:p-8">
           <span className="blob blob-2 -right-10 -top-16 h-72 w-72" />
-          <div className="relative grid gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
+          <div className="relative grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
             <div>
               <Abschnittstitel
                 titel="Vor dem Start"
@@ -134,7 +134,7 @@ export default function SoFunktioniertsSeite() {
                 <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {VOR_DEM_START.map((t) => (
                 <li key={t} className="flex items-start gap-3 rounded-[12px] border border-border bg-subtle p-3.5">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-2-soft text-accent-2">

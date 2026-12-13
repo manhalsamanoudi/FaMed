@@ -1,5 +1,6 @@
 "use client";
 
+import { freundlicherFehler, NutzerFehler } from "@/lib/fehlertext";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { handleUnauthorized } from "@/lib/access/client-events";
@@ -86,11 +87,11 @@ export function Gesamtpruefung() {
         setzeBewertung(i, { status: "laeuft" });
         try {
           const result = await sendeZurBewertung(a, gesamtpruefungId);
-          setzeBewertung(i, result ? { status: "fertig", result } : { status: "fehler", message: "Abgemeldet." });
+          setzeBewertung(i, result ? { status: "fertig", result } : { status: "fehler", message: "Sie wurden abgemeldet. Bitte melden Sie sich erneut an." });
         } catch (err) {
           setzeBewertung(i, {
             status: "fehler",
-            message: err instanceof Error ? err.message : "Bewertung fehlgeschlagen.",
+            message: freundlicherFehler(err, "Die Bewertung ist fehlgeschlagen. Bitte erneut auswerten."),
           });
         }
       });
@@ -109,7 +110,7 @@ export function Gesamtpruefung() {
       });
       if (await handleUnauthorized(res)) return;
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fehler ${res.status}`);
+      if (!res.ok) throw new NutzerFehler((data as { error?: string }).error ?? "Die Gesamtprüfung konnte nicht starten. Bitte erneut versuchen.");
       const neu = data as Probe;
       localStorage.setItem(LETZTER_START, neu.faelle[0].stationType);
       setProbe(neu);
@@ -117,7 +118,7 @@ export function Gesamtpruefung() {
       setBewertungen(LEER);
       setSchritt({ art: "uebergang", index: 0 });
     } catch (err) {
-      setFehler(err instanceof Error ? err.message : "Die Gesamtprüfung konnte nicht starten.");
+      setFehler(freundlicherFehler(err, "Die Gesamtprüfung konnte nicht starten. Bitte erneut versuchen."));
       setSchritt({ art: "start" });
     }
   }
@@ -283,7 +284,7 @@ function Einfuehrung({ laedt, fehler, onStart }: { laedt: boolean; fehler: strin
         </ul>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section className="card p-5">
           <h2 className="flex items-center gap-2 font-bold">
             <IconInfo className="h-5 w-5 text-accent-text" /> Regeln wie in der Prüfung
@@ -438,7 +439,7 @@ function Bericht({
         )
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {probe.faelle.map((fall, i) => (
           <StationsErgebnis
             key={i}

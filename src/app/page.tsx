@@ -42,7 +42,7 @@ export default function Home() {
       {/* Einstieg – beschnitten, weil die Illustration über den Rand schweben darf */}
       <section className="relative overflow-x-clip">
         <div className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+        <div className="relative mx-auto grid grid-cols-1 w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
           <div>
             <h1
 className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52px]">
@@ -68,7 +68,7 @@ className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52
               </Link>
             </div>
             <ul
-              className="animate-fade-up mt-8 grid gap-2.5 text-[14px] sm:grid-cols-3 sm:gap-4"
+              className="animate-fade-up mt-8 grid grid-cols-1 gap-2.5 text-[14px] sm:grid-cols-3 sm:gap-4"
               style={cssVars({ delay: "0.24s" })}
             >
               {["Sprechen per Mikrofon", "Echtes Prüfungstiming", "Auswertung nach Kriterien"].map((t) => (
@@ -130,7 +130,7 @@ className="animate-fade-up text-[38px] font-extrabold leading-[1.08] sm:text-[52
         </section>
 
         {/* Weiterlesen */}
-        <section className="grid gap-4 md:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {MEHR.map((m, i) => (
             <Reveal key={m.href} delay={i * 0.08}>
               <Link href={m.href} className="card-interactive group flex h-full items-center gap-5 p-6">

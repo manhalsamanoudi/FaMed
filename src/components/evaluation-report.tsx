@@ -59,7 +59,7 @@ export function EvaluationReport({
             </ul>
           </div>
         )}
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(Object.keys(CLUSTERS) as ClusterKey[]).map((k) => (
             <div key={k}>
               <div className="flex justify-between text-sm">
@@ -115,7 +115,7 @@ export function EvaluationReport({
         </ol>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="card p-5">
           <h3 className="text-base font-semibold">Aufgabenerfüllung · {result.coverage} %</h3>
           <ul className="mt-3 space-y-2 text-sm">
@@ -166,7 +166,25 @@ export function EvaluationReport({
       {e.fehler.length > 0 && (
         <div className="card p-5">
           <h3 className="text-base font-semibold">Sprachliche Fehler</h3>
-          <div className="mt-3 overflow-x-auto">
+          {/* Handy: untereinander statt einer zu breiten Tabelle */}
+          <ul className="mt-3 space-y-3 text-sm sm:hidden">
+            {e.fehler.map((f, idx) => (
+              <li key={idx} className="rounded-lg border border-border p-3">
+                <p>
+                  <span className="text-[12px] font-medium text-muted">{schriftlich ? "Geschrieben" : "Gesagt"}: </span>
+                  <span className="text-danger">{f.zitat}</span>
+                </p>
+                <p className="mt-1">
+                  <span className="text-[12px] font-medium text-muted">Besser: </span>
+                  <span className="text-success">{f.korrektur}</span>
+                </p>
+                <p className="mt-1">
+                  <span className="text-muted">{f.kategorie}:</span> {f.erklaerung}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-subtle text-muted">
                 <tr>
@@ -195,7 +213,7 @@ export function EvaluationReport({
         <div className="card border-l-4 border-l-accent p-5">
           <h3 className="text-base font-semibold">Beispielformulierungen</h3>
           <p className="mt-1 text-sm text-muted">So könnte man es sagen – zum Vergleich mit Ihren eigenen Formulierungen.</p>
-          <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
             {result.beispiele.map((b) => (
               <div key={b.zu}>
                 <h4 className="text-sm font-semibold text-accent-text">{b.zu}</h4>

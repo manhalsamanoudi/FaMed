@@ -230,7 +230,7 @@ function Detail({ t, onClose }: { t: ReportTeilnehmer; onClose: () => void }) {
           <h3 className="mt-8 font-semibold">Verlauf der Punkte</h3>
           <Verlauf versuche={t.versuche} />
 
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
             <div>
               <h3 className="font-semibold">Nach Station</h3>
               <ul className="mt-3 space-y-3">

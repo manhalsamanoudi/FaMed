@@ -24,7 +24,7 @@
   --glow-1: rgb(37 99 235 / 0.16);
   --glow-2: rgb(13 148 136 / 0.14);
   --glow-3: rgb(124 58 237 / 0.1);
-  --header: rgb(255 255 255 / 0.95);
+  --header: rgb(255 255 255);
   --surface-inverse: #0b1324; /* dunkle Fläche (Anmeldeseite) */
   --on-inverse-accent: #5eead4;
   --danger: #c81e3a;
@@ -72,7 +72,7 @@
     --glow-1: rgb(91 155 255 / 0.18);
     --glow-2: rgb(45 212 191 / 0.12);
     --glow-3: rgb(167 139 250 / 0.12);
-    --header: rgb(8 13 24 / 0.94);
+    --header: rgb(8 13 24);
     --surface-inverse: #111a2e;
     --danger: #ff8fa3;
     --danger-soft: #36121b;

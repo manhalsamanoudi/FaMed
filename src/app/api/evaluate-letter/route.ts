@@ -10,7 +10,7 @@ export const maxDuration = 300;
 
 const bodySchema = z.object({
   caseId: z.string().min(1),
-  brief: z.string().trim().min(20, "Der Arztbrief ist zu kurz für eine Auswertung.").max(20_000),
+  brief: z.string().trim().min(20, "Der Arztbrief ist zu kurz für eine Auswertung.").max(20_000, "Der Arztbrief ist zu lang für eine Auswertung."),
   gesamtpruefungId: z.string().optional(),
 });
 

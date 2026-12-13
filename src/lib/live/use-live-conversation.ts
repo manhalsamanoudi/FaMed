@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MicCapture, PcmPlayer } from "@/lib/audio/browser-audio";
 import { INPUT_SAMPLE_RATE, base64ToInt16, encodeWav, int16ToBase64 } from "@/lib/audio/pcm";
 import { handleUnauthorized } from "@/lib/access/client-events";
+import { apiFehler, freundlicherFehler, NutzerFehler } from "@/lib/fehlertext";
 import { TonSperre } from "./ton-sperre";
 import { appendTranscript, sichtbarerText, type Turn } from "./transcript";
 
@@ -12,6 +13,10 @@ export type ConversationStatus = "idle" | "connecting" | "live" | "reconnecting"
 
 /** Ab diesem Pegel (RMS) gilt Mikrofon-Input als Sprache. */
 const VOICE_LEVEL = 0.02;
+const START_FEHLER = "Das Gespräch konnte nicht gestartet werden. Bitte versuchen Sie es erneut.";
+const VERBINDUNG_WEG =
+  "Die Verbindung zum Gesprächspartner wurde unterbrochen. Was Sie bis hierhin gesagt haben, bleibt erhalten und kann bewertet werden – oder Sie starten das Gespräch neu.";
+
 /** Latenzen darüber sind keine Antwortzeiten (z. B. Rolle hat von sich aus gesprochen). */
 const MAX_PLAUSIBLE_LATENCY_MS = 10_000;
 
@@ -200,13 +205,15 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
         connectRef
           .current(i.resumeHandle)
           .then(() => setStatus("live"))
-          .catch(() => fail("Verbindung verloren und Wiederaufnahme fehlgeschlagen."))
+          .catch(() => fail(VERBINDUNG_WEG))
           .finally(() => {
             i.reconnecting = false;
           });
         return;
       }
-      void fail(`Verbindung beendet${e.reason ? `: ${e.reason}` : "."}`);
+      // Die Begründung von Google („Internal error“ …) ist englisch und hilft Nutzern nicht.
+      console.warn("Live-Verbindung beendet", e.code, e.reason);
+      void fail(VERBINDUNG_WEG);
     },
     [fail],
   );
@@ -218,15 +225,10 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ caseId, resumeHandle }),
       });
-      if (await handleUnauthorized(res)) throw new Error("Du wurdest abgemeldet.");
-      const data = (await res.json().catch(() => ({}))) as {
-        token?: string;
-        model?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.token || !data.model) {
-        throw new Error(data.error ?? `Token-Anfrage fehlgeschlagen (${res.status}).`);
-      }
+      if (await handleUnauthorized(res)) throw new NutzerFehler("Sie wurden abgemeldet. Bitte melden Sie sich erneut an.");
+      if (!res.ok) throw await apiFehler(res, START_FEHLER);
+      const data = (await res.json().catch(() => ({}))) as { token?: string; model?: string };
+      if (!data.token || !data.model) throw new NutzerFehler(START_FEHLER);
       const ai = new GoogleGenAI({ apiKey: data.token, httpOptions: { apiVersion: "v1beta" } });
       r.current.setupDone = false;
       r.current.session = await ai.live.connect({
@@ -282,14 +284,8 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
       if (i.endedByUser) return void (await teardown(i));
     } catch (err) {
       if (i.endedByUser) return void (await teardown(i));
-      const isPermission = err instanceof DOMException && err.name === "NotAllowedError";
-      await fail(
-        isPermission
-          ? "Kein Mikrofonzugriff. Bitte im Browser erlauben und erneut starten."
-          : err instanceof Error
-            ? err.message
-            : "Start fehlgeschlagen.",
-      );
+      console.error("Start des Gesprächs fehlgeschlagen", err);
+      await fail(freundlicherFehler(err, START_FEHLER));
       return;
     }
 
