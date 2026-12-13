@@ -2,7 +2,7 @@ import type { GoogleGenAI } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCase } from "@/content/cases";
 import { AllModelsBusyError, isRetryableModelError, mitReserve, RESERVE_BEWERTUNGSMODELLE } from "@/lib/server/env";
-import { FLEX_TIMEOUT_MS, InvalidEvaluationError, merkeSperre, reihenfolge, runEvaluation, sperrdauerMs, vergissSperren } from "./run";
+import { FLEX_START_MS, InvalidEvaluationError, STILLSTAND_MS, merkeSperre, reihenfolge, runEvaluation, sperrdauerMs, vergissSperren } from "./run";
 import type { Evaluation } from "./schema";
 
 const GUELTIG: Evaluation = {
@@ -31,22 +31,43 @@ const TAGESLIMIT = Object.assign(
   { status: 429 },
 );
 
+/** Gestreamte Antwort mit Zeitverlauf: nach jeweils nachMs ein Stück (Gedanke oder Text). */
+type Verlauf = { stuecke: { nachMs: number; text: string; gedanke?: boolean }[] };
+
+function warte(ms: number, signal?: AbortSignal) {
+  return new Promise<void>((ok, fehler) => {
+    const t = setTimeout(ok, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      fehler(Object.assign(new Error("This operation was aborted"), { name: "AbortError" }));
+    });
+  });
+}
+
 /**
- * Nachgebautes Gemini: pro Modell ein Fehler oder ein Antworttext. Flex-Aufrufe erscheinen als
- * „modell~flex“ und verhalten sich wie das Modell, außer „modell~flex“ ist eigens angegeben.
+ * Nachgebautes Gemini: pro Modell ein Fehler, ein Antworttext oder ein Verlauf. Flex-Aufrufe
+ * erscheinen als „modell~flex“ und verhalten sich wie das Modell, außer „modell~flex“ ist eigens angegeben.
  */
-function fakeAi(antworten: Record<string, Error | string>) {
+function fakeAi(antworten: Record<string, Error | string | Verlauf>) {
   const aufgerufen: string[] = [];
   const ai = {
     models: {
-      generateContent: vi.fn(async ({ model, config }: { model: string; config?: { serviceTier?: string } }) => {
-        const name = config?.serviceTier === "flex" ? `${model}~flex` : model;
-        aufgerufen.push(name);
-        const a = antworten[name] ?? antworten[model];
-        if (a === undefined) throw Object.assign(new Error("not found"), { status: 404 });
-        if (a instanceof Error) throw a;
-        return { text: a };
-      }),
+      generateContentStream: vi.fn(
+        async ({ model, config }: { model: string; config?: { serviceTier?: string; abortSignal?: AbortSignal } }) => {
+          const name = config?.serviceTier === "flex" ? `${model}~flex` : model;
+          aufgerufen.push(name);
+          const a = antworten[name] ?? antworten[model];
+          if (a === undefined) throw Object.assign(new Error("not found"), { status: 404 });
+          if (a instanceof Error) throw a;
+          const verlauf: Verlauf = typeof a === "string" ? { stuecke: [{ nachMs: 0, text: a }] } : a;
+          return (async function* () {
+            for (const s of verlauf.stuecke) {
+              await warte(s.nachMs, config?.abortSignal);
+              yield { candidates: [{ content: { parts: [{ text: s.text, thought: s.gedanke }] } }] };
+            }
+          })();
+        },
+      ),
     },
   } as unknown as GoogleGenAI;
   return { ai, aufgerufen };
@@ -115,12 +136,60 @@ describe("Flex zuerst, dann dasselbe Modell zum normalen Preis", () => {
     }
   });
 
-  it("fragt Flex mit begrenzter Wartezeit an", async () => {
-    const { ai } = fakeAi({ a: JSON.stringify(GUELTIG) });
-    await runEvaluation(ai, ["a"], fall, ["prompt"], brief);
-    const config = vi.mocked(ai.models.generateContent).mock.calls[0][0].config!;
+  it("fragt Flex gestreamt mit Zwischenständen an; Gedanken landen nicht in der Antwort", async () => {
+    const json = JSON.stringify(GUELTIG);
+    const { ai } = fakeAi({
+      a: { stuecke: [{ nachMs: 0, text: "Ich prüfe die Checkliste …", gedanke: true }, { nachMs: 0, text: json.slice(0, 50) }, { nachMs: 0, text: json.slice(50) }] },
+    });
+    const r = await runEvaluation(ai, ["a"], fall, ["prompt"], brief);
+    expect(r.model).toBe("a");
+    const config = vi.mocked(ai.models.generateContentStream).mock.calls[0][0].config!;
     expect(config.serviceTier).toBe("flex");
-    expect(config.httpOptions?.timeout).toBe(FLEX_TIMEOUT_MS);
+    expect(config.thinkingConfig?.includeThoughts).toBe(true);
+    expect(config.temperature).toBe(0.1);
+  });
+});
+
+describe("Wartezeiten: arbeitende Bewertungen werden nicht abgebrochen", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("Flex in der Warteschlange (kein Lebenszeichen): nach kurzer Zeit dasselbe Modell normal", async () => {
+    vi.useFakeTimers();
+    const { ai, aufgerufen } = fakeAi({
+      "a~flex": { stuecke: [{ nachMs: 10 * 60_000, text: JSON.stringify(GUELTIG) }] },
+      a: JSON.stringify(GUELTIG),
+    });
+    const lauf = runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief);
+    await vi.advanceTimersByTimeAsync(FLEX_START_MS + 1);
+    const r = await lauf;
+    expect(r.model).toBe("a");
+    expect(aufgerufen).toEqual(["a~flex", "a"]);
+  });
+
+  it("lange, aber fortschreitende Bewertung (über 2 Minuten) läuft zu Ende – kein Neustart", async () => {
+    vi.useFakeTimers();
+    const json = JSON.stringify(GUELTIG);
+    const stuecke = [
+      ...Array.from({ length: 6 }, () => ({ nachMs: 20_000, text: "denke …", gedanke: true })),
+      { nachMs: 20_000, text: json },
+    ];
+    const { ai, aufgerufen } = fakeAi({ a: { stuecke } });
+    const lauf = runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief);
+    await vi.advanceTimersByTimeAsync(150_000);
+    const r = await lauf;
+    expect(r.model).toBe("a");
+    expect(aufgerufen).toEqual(["a~flex"]);
+  });
+
+  it("stockt eine Anfrage mitten drin, geht es zum normalen Tarif bzw. nächsten Modell weiter", async () => {
+    vi.useFakeTimers();
+    const haengt: Verlauf = { stuecke: [{ nachMs: 1000, text: "denke …", gedanke: true }, { nachMs: 10 * 60_000, text: "{}" }] };
+    const { ai, aufgerufen } = fakeAi({ "a~flex": haengt, a: haengt, b: JSON.stringify(GUELTIG) });
+    const lauf = runEvaluation(ai, ["a", "b"], fall, ["prompt"], brief);
+    await vi.advanceTimersByTimeAsync(3 * (STILLSTAND_MS + 2000));
+    const r = await lauf;
+    expect(r.model).toBe("b");
+    expect(aufgerufen).toEqual(["a~flex", "a", "b~flex"]);
   });
 });
 

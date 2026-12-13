@@ -1,21 +1,34 @@
-import { ServiceTier, type GenerateContentResponse, type GoogleGenAI, type PartUnion } from "@google/genai";
+import { ServiceTier, type GenerateContentResponseUsageMetadata, type GoogleGenAI, type PartUnion } from "@google/genai";
 import { z } from "zod";
 import type { Case } from "@/lib/cases/schema";
 import { AllModelsBusyError, isRetryableModelError } from "@/lib/server/env";
 import { belegteFachbegriffe, belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, wendeRegelnAn, zaehleWoerter } from "./regeln";
 import { checklistCoverage, evaluationSchema, type EvaluateResponse, type Kennzahlen } from "./schema";
 
-/** Höchstwartezeit pro Modell, bevor auf das nächste ausgewichen wird. */
-const MODEL_TIMEOUT_MS = 90_000;
 /** Höchstwartezeit für die ganze Ausweichkette (danach lieber eine klare Fehlermeldung). */
 const GESAMT_BUDGET_MS = 240_000;
 /** Mit weniger Restzeit lohnt kein weiteres Modell. */
 const MIN_RESTZEIT_MS = 15_000;
-/**
- * Flex: dasselbe Modell zum halben Preis, von Google aber nachrangig bearbeitet. So lange wird
- * darauf gewartet; danach dasselbe Modell zum normalen Preis.
+/*
+ * Wartezeiten. Die Antwort kommt gestreamt, mit Zwischenständen des Modells („Gedanken“) nach
+ * wenigen Sekunden. So ist erkennbar, ob eine Anfrage noch wartet oder schon bearbeitet wird:
+ * Eine arbeitende Bewertung darf fertig werden – früher brach ein starres Zeitlimit lange
+ * Bewertungen (9 Minuten Audio) kurz vor dem Ziel ab und begann von vorn.
  */
-export const FLEX_TIMEOUT_MS = 60_000;
+/** Flex (halber Preis, nachrangig): ohne jedes Lebenszeichen so lange → Warteschlange → normaler Tarif. */
+export const FLEX_START_MS = 30_000;
+/** Normaler Tarif: so lange auf das erste Lebenszeichen, sonst gilt das Modell als überlastet. */
+export const START_MS = 60_000;
+/** Kommt während der Bearbeitung so lange nichts mehr, hängt die Anfrage. */
+export const STILLSTAND_MS = 45_000;
+
+/** Wartezeit überschritten (wird wie eine Zeitüberschreitung behandelt: anderer Tarif bzw. Modell). */
+class WartezeitError extends Error {
+  constructor(grund: string) {
+    super(`timed out: ${grund}`);
+    this.name = "TimeoutError";
+  }
+}
 
 /**
  * Modelle mit erschöpftem Kontingent: bis wann sie nach hinten rücken. Gilt für den ganzen
@@ -91,33 +104,73 @@ export async function runEvaluation(
   abgabe: Abgabe,
 ): Promise<EvaluateResponse> {
   const jsonSchema = z.toJSONSchema(evaluationSchema);
-  const deadline = Date.now() + GESAMT_BUDGET_MS;
+  const start = Date.now();
+  const deadline = start + GESAMT_BUDGET_MS;
+  const sek = (t: number) => `${Math.round((Date.now() - t) / 100) / 10} s`;
   let roh: z.infer<typeof evaluationSchema> | null = null;
   let usedModel = "";
   let ungueltig = 0;
-  const anfrage = (model: string, timeout: number, flex: boolean) =>
-    ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        responseMimeType: "application/json",
-        responseJsonSchema: jsonSchema,
-        temperature: 0.1,
-        ...(flex ? { serviceTier: ServiceTier.FLEX } : {}),
-        httpOptions: { timeout },
-      },
-    });
+  /** Eine Anfrage, gestreamt und überwacht (siehe Wartezeiten oben). */
+  const anfrage = async (model: string, flex: boolean, startMs: number, bisMs: number) => {
+    const abbruch = new AbortController();
+    let grund = "";
+    let wecker: ReturnType<typeof setTimeout> | undefined;
+    const stelleWecker = (ms: number, warum: string) => {
+      clearTimeout(wecker);
+      wecker = setTimeout(() => {
+        grund = warum;
+        abbruch.abort();
+      }, ms);
+    };
+    const ende = setTimeout(() => {
+      grund = "Zeitbudget aufgebraucht";
+      abbruch.abort();
+    }, bisMs);
+    stelleWecker(Math.min(startMs, bisMs), `kein Lebenszeichen nach ${startMs / 1000} s`);
+    try {
+      const stream = await ai.models.generateContentStream({
+        model,
+        contents,
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: jsonSchema,
+          temperature: 0.1,
+          // Nur, damit Zwischenstände mitkommen; am Denken selbst ändert das nichts.
+          thinkingConfig: { includeThoughts: true },
+          ...(flex ? { serviceTier: ServiceTier.FLEX } : {}),
+          abortSignal: abbruch.signal,
+        },
+      });
+      let text = "";
+      let usage: GenerateContentResponseUsageMetadata | undefined;
+      for await (const stueck of stream) {
+        stelleWecker(STILLSTAND_MS, `${STILLSTAND_MS / 1000} s Stillstand`);
+        for (const teil of stueck.candidates?.[0]?.content?.parts ?? []) {
+          if (!teil.thought && teil.text) text += teil.text;
+        }
+        if (stueck.usageMetadata) usage = stueck.usageMetadata;
+      }
+      return { text, usage };
+    } catch (err) {
+      if (grund) throw new WartezeitError(grund);
+      throw err;
+    } finally {
+      clearTimeout(wecker);
+      clearTimeout(ende);
+    }
+  };
 
   for (const model of reihenfolge(models)) {
     let rest = deadline - Date.now();
     if (rest < MIN_RESTZEIT_MS) break;
-    let response: GenerateContentResponse | null = null;
+    let response: Awaited<ReturnType<typeof anfrage>> | null = null;
     let tarif = "Flex";
+    let versuchStart = Date.now();
 
     // 1. Flex – nur, wenn danach noch Zeit für denselben Versuch zum normalen Preis bleibt.
-    if (rest >= FLEX_TIMEOUT_MS + MODEL_TIMEOUT_MS) {
+    if (rest >= FLEX_START_MS + START_MS) {
       try {
-        response = await anfrage(model, FLEX_TIMEOUT_MS, true);
+        response = await anfrage(model, true, FLEX_START_MS, rest - MIN_RESTZEIT_MS);
       } catch (err) {
         if (sperrdauerMs(err) > 0) {
           // Kontingent erschöpft bzw. Modell fehlt: gilt auch zum normalen Preis → nächstes Modell.
@@ -125,17 +178,18 @@ export async function runEvaluation(
           console.warn(`Bewertungsmodell ${model} nicht verfügbar, versuche nächstes: ${kurz(err)}`);
           continue;
         }
-        console.warn(`Flex für ${model} nicht rechtzeitig, nehme normalen Tarif: ${kurz(err)}`);
+        console.warn(`Flex für ${model} nicht rechtzeitig (${sek(versuchStart)}), nehme normalen Tarif: ${kurz(err)}`);
       }
     }
 
     // 2. Dasselbe Modell zum normalen Preis.
     if (!response) {
       tarif = "normal";
+      versuchStart = Date.now();
       rest = deadline - Date.now();
       if (rest < MIN_RESTZEIT_MS) break;
       try {
-        response = await anfrage(model, Math.min(MODEL_TIMEOUT_MS, rest), false);
+        response = await anfrage(model, false, START_MS, rest);
       } catch (err) {
         if (!isRetryableModelError(err)) throw err;
         merkeSperre(model, err);
@@ -152,7 +206,10 @@ export async function runEvaluation(
     }
     roh = parsed.data;
     usedModel = model;
-    console.info(`Bewertung mit ${model}, Tarif ${tarif}`);
+    const u = response.usage;
+    console.info(
+      `Bewertung mit ${model}, Tarif ${tarif}: ${sek(versuchStart)} (gesamt ${sek(start)}; Denken ${u?.thoughtsTokenCount ?? "?"}, Ausgabe ${u?.candidatesTokenCount ?? "?"} Token)`,
+    );
     break;
   }
   if (!roh) {

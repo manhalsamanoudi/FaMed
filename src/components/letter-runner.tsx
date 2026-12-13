@@ -287,7 +287,7 @@ export function LetterRunner({ caseData, pruefung }: { caseData: PublicCase; pru
 
         {evalState.kind === "loading" && (
           <p className="msg msg-info mt-6" role="status">
-            Auswertung läuft … das dauert meist unter einer Minute.
+            Auswertung läuft … Die Bewertung dauert ca. 1–2 Minuten, bitte um Geduld!
           </p>
         )}
         {evalState.kind === "error" && (

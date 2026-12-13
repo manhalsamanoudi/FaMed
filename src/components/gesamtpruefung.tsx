@@ -70,7 +70,7 @@ export function Gesamtpruefung() {
   const abgaben = useRef<(Abgabe | null)[]>([]);
   // Während der ganzen Prüfung und solange noch Bewertungen laufen nicht wegen Untätigkeit abmelden.
   useAktivHalten(probe !== null && bewertungen.some((b) => b.status === "wartet" || b.status === "laeuft"));
-  // Bewertungen nacheinander, damit die kostenlosen Modelle nicht überlastet werden.
+  // Bewertungen nacheinander, damit die Modelle nicht überlastet werden.
   const warteschlange = useRef<Promise<void>>(Promise.resolve());
 
   const setzeBewertung = useCallback((i: number, b: Bewertung) => {
@@ -409,8 +409,8 @@ function Bericht({
 
       {offen > 0 ? (
         <p className="msg msg-info" role="status">
-          Auswertung läuft … {probe.faelle.length - offen} von {probe.faelle.length} Aufgaben fertig. Das dauert meist
-          ein bis zwei Minuten pro Aufgabe.
+          Auswertung läuft … {probe.faelle.length - offen} von {probe.faelle.length} Aufgaben fertig. Die Bewertung dauert
+          ca. 1–3 Minuten pro Aufgabe, bitte um Geduld!
         </p>
       ) : alleBestanden ? (
         <div className="msg msg-success flex items-start gap-3" role="status">

@@ -83,7 +83,7 @@ export class MissingApiKeyError extends Error {
 export class AllModelsBusyError extends Error {
   constructor(models: string[]) {
     super(
-      `Alle Gemini-Modelle sind gerade ausgelastet (${models.join(", ")}). Das kommt in der kostenlosen Stufe vor – bitte in ein paar Minuten erneut auswerten. Die Aufnahme bleibt erhalten.`,
+      `Alle Gemini-Modelle sind gerade ausgelastet (${models.join(", ")}). Bitte in ein paar Minuten erneut auswerten. Die Aufnahme bleibt erhalten.`,
     );
     this.name = "AllModelsBusyError";
   }
@@ -114,7 +114,7 @@ export function errorResponse(err: unknown): Response {
     return Response.json(
       {
         error:
-          "Das kostenlose Gemini-Kontingent ist gerade ausgeschöpft. Bitte in einer Minute erneut versuchen.",
+          "Die Bewertung ist gerade stark ausgelastet. Bitte in einer Minute erneut versuchen.",
       },
       { status: 429 },
     );

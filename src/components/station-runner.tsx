@@ -416,8 +416,7 @@ export function StationRunner({ caseData, pruefung }: { caseData: PublicCase; pr
 
         {evalState.kind === "loading" && (
           <p className="msg msg-info mt-6" role="status">
-            Auswertung läuft … das dauert meist unter einer Minute, bei ausgelasteten kostenlosen Modellen auch etwas
-            länger.
+            Auswertung läuft … Die Bewertung dauert ca. 1–3 Minuten, bitte um Geduld!
           </p>
         )}
         {evalState.kind === "error" && (

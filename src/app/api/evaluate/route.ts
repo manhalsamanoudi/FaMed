@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     ai = createServerClient(env.apiKey);
 
     const mimeType = geminiAudioTyp(audio.type);
+    const uploadStart = Date.now();
     let file = await ai.files.upload({ file: audio, config: { mimeType } });
     uploadedName = file.name;
     for (let tries = 0; file.state === FileState.PROCESSING && tries < 30; tries++) {
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
       throw new Error(`Audio-Upload nicht verarbeitet (Status ${file.state}).`);
     }
 
+    console.info(`Aufnahme (${Math.round(audio.size / 1024)} KB) hochgeladen in ${Math.round((Date.now() - uploadStart) / 100) / 10} s`);
     const transkript = typeof transcript === "string" ? transcript.slice(0, 60_000) : "";
     const result = await runEvaluation(
       ai,
