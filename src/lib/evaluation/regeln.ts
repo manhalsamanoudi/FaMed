@@ -97,12 +97,52 @@ export function belegteFaktenfehler(e: Evaluation, ...quellen: string[]): Evalua
   });
 }
 
-/** Nicht erklärte Fachbegriffe nur behalten, wenn der Begriff wirklich gesagt wurde. */
+/** Benennung im Satz des Begriffs: Die Erklärung steht davor oder im selben Satz („… Das bezeichnet man als X.“). */
+const BENENNUNG =
+  /\b(?:bezeichnet man|bezeichnen wir|bezeichnet|nennt man|nennen wir|nennt sich|genannt|man spricht von|spricht man von|sogenannte?[nrms]?|fachbegriff|fachsprachlich|fachausdruck|medizinisch gesagt|auf deutsch|heißt auf)\b/i;
+/** Erklärung direkt nach dem Begriff, im selben Satz („X, also eine Entzündung …“). */
+const ERKLAERUNG_IM_SATZ = /^[\s,:–-]*(?:also|das ist|das sind|das heißt|das bedeutet|d\. ?h\.|sprich|eine?|einer?) /i;
+/** Der nächste Satz erklärt den Begriff („Das bedeutet, dass …“). */
+const ERKLAERUNG_FOLGESATZ =
+  /^(?:also|sprich|das (?:bedeutet|heißt|heisst|ist|sind)|dies (?:bedeutet|heißt|ist)|damit (?:ist|sind|meine ich)|gemeint ist|einfach gesagt|mit anderen worten|in einfachen worten|auf deutsch)\b/i;
+
+function saetze(text: string): string[] {
+  return text
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((z) => z.replace(/^\s*(?:Zahnarzt|Prüfling)\s*:\s*/i, "").trim())
+    .filter(Boolean);
+}
+
+/**
+ * Hat der Prüfling den Fachbegriff erklärt – egal ob vorher oder nachher?
+ * „Es kann zu einer Entzündung am Implantat kommen. Das bezeichnet man als Periimplantitis.“
+ * „… Das bezeichnet man als Dentitio difficilis. Das bedeutet, dass der Zahn nicht genug Platz hat.“
+ */
+export function imTextErklaert(begriff: string, text: string): boolean {
+  const b = begriff.toLowerCase().trim();
+  if (b.length < 3) return false;
+  const liste = saetze(text);
+  return liste.some((satz, i) => {
+    const klein = satz.toLowerCase();
+    const pos = klein.indexOf(b);
+    if (pos < 0) return false;
+    const rest = klein.slice(pos + b.length);
+    // „X, eine Entzündung …“ zählt nur mit Komma/Doppelpunkt davor
+    const imSatz = ERKLAERUNG_IM_SATZ.test(rest) && (/^[\s]*[,:–-]/.test(rest) || !/^\s*eine?r? /.test(rest));
+    return BENENNUNG.test(satz) || imSatz || ERKLAERUNG_FOLGESATZ.test(liste[i + 1] ?? "");
+  });
+}
+
+/**
+ * Nicht erklärte Fachbegriffe nur behalten, wenn der Begriff wirklich gesagt wurde und nirgends
+ * erklärt ist. Erklärt zählt auch, wenn die Erklärung vor dem Begriff steht.
+ */
 export function belegteFachbegriffe(e: Evaluation, ...quellen: string[]): Evaluation["nichtErklaerteFachbegriffe"] {
   const texte = quellen.map(normal).filter(Boolean);
   return e.nichtErklaerteFachbegriffe.filter((f) => {
     const b = normal(f.begriff);
-    return b.length >= 3 && texte.some((t) => t.includes(b));
+    if (b.length < 3 || !texte.some((t) => t.includes(b))) return false;
+    return !quellen.some((q) => imTextErklaert(f.begriff, q));
   });
 }
 

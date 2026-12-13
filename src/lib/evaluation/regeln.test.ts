@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KULANZ, belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, modusZaehlung, wendeRegelnAn } from "./regeln";
+import { KULANZ, belegteFachbegriffe, belegteFaktenfehler, briefKennzahlen, gespraechsKennzahlen, imTextErklaert, modusZaehlung, wendeRegelnAn } from "./regeln";
 import { overallScore, type Evaluation } from "./schema";
 
 function bewertung(punkte: number, extra: Partial<Evaluation> = {}): Evaluation {
@@ -172,5 +172,40 @@ describe("Faktenfehler", () => {
     });
     const brief = "Er nehme „Ramipril 2,5 mg“ morgens ein.";
     expect(belegteFaktenfehler(e, brief)).toEqual([{ zitat: "Ramipril 2,5 mg", richtig: "Ramipril 5 mg" }]);
+  });
+});
+
+describe("Fachbegriffe: erklärt zählt – egal ob die Erklärung davor oder danach kommt", () => {
+  const anamnese =
+    "Zahnarzt: Der Zahn ist nicht vollständig durchgebrochen und ist teilweise retiniert und verlagert. Das bezeichnet man als Dentitio difficilis.\nZahnarzt: Das bedeutet, dass der Zahn nicht genügend Platz im Kiefer hat, um vollständig durchzubrechen.";
+  const aufklaerung = "Zahnarzt: Es kann zu einer Entzündung am Implantat kommen. Das bezeichnet man als Periimplantitis.";
+
+  it("erkennt die Beispiele aus der Praxis als erklärt", () => {
+    expect(imTextErklaert("Dentitio difficilis", anamnese)).toBe(true);
+    expect(imTextErklaert("Periimplantitis", aufklaerung)).toBe(true);
+    expect(imTextErklaert("Periimplantitis", "Es kann zu einer Entzündung am Implantat kommen, man spricht von einer Periimplantitis.")).toBe(true);
+    expect(imTextErklaert("Periimplantitis", "Eine Periimplantitis, also eine Entzündung am Implantat, ist möglich.")).toBe(true);
+    expect(imTextErklaert("Periimplantitis", "Es droht eine Periimplantitis. Das heißt, das Zahnfleisch um das Implantat entzündet sich.")).toBe(true);
+    expect(imTextErklaert("Parästhesie", "Eine Parästhesie wird als Taubheitsgefühl bezeichnet.")).toBe(true);
+    expect(imTextErklaert("Perikoronitis", "Das ist eine sogenannte Perikoronitis, eine Entzündung des Zahnfleisches um den Weisheitszahn.")).toBe(true);
+  });
+
+  it("unerklärte Begriffe bleiben unerklärt", () => {
+    expect(imTextErklaert("Periimplantitis", "Zahnarzt: Ein Risiko ist die Periimplantitis. Haben Sie Fragen?")).toBe(false);
+    expect(imTextErklaert("Dentitio difficilis", "Sie haben eine Dentitio difficilis. Wir machen jetzt ein Röntgenbild.")).toBe(false);
+    expect(imTextErklaert("Ostitis", "Haben Sie Fieber? Wir müssen eine Ostitis ausschließen. Nehmen Sie Medikamente?")).toBe(false);
+  });
+
+  it("entfernt erklärte Begriffe aus der Bewertung, behält unerklärte", () => {
+    const e = {
+      nichtErklaerteFachbegriffe: [
+        { begriff: "Dentitio difficilis", laienVorschlag: "erschwerter Zahndurchbruch" },
+        { begriff: "Perikoronitis", laienVorschlag: "Zahnfleischentzündung um den Weisheitszahn" },
+      ],
+    } as Evaluation;
+    const text = `${anamnese}\nZahnarzt: Außerdem haben Sie eine Perikoronitis. Wir röntgen jetzt.`;
+    expect(belegteFachbegriffe(e, text).map((f) => f.begriff)).toEqual(["Perikoronitis"]);
+    // auch wenn die Erklärung nur im wortgetreuen Transkript aus der Aufnahme steht
+    expect(belegteFachbegriffe(e, "Zahnarzt: Sie haben eine Dentitio difficilis und eine Perikoronitis.", anamnese).map((f) => f.begriff)).toEqual(["Perikoronitis"]);
   });
 });
