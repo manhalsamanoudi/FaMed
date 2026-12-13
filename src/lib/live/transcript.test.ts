@@ -47,6 +47,23 @@ describe("sichtbarerText", () => {
     expect(sichtbarerText("Moment – welcher Zahn?")).toBe("Moment – welcher Zahn?");
   });
 
+  it("entfernt auch „no speech“ in eckigen/runden Klammern oder ganz ohne Klammern", () => {
+    for (const roh of ["[no speech]", "[No speech", "(no speech)", "(silence)", "No speech.", "no speech", "[Silence]", "(inaudible)", "No audio response"]) {
+      expect(sichtbarerText(roh)).toBe("");
+    }
+    expect(sichtbarerText("Ja. [no speech] Gestern Abend.")).toBe("Ja. Gestern Abend.");
+    // So kam es in Live-Tests als „Schweigen“ der Rolle an
+    expect(sichtbarerText("$$\\cdot$$")).toBe("");
+    expect(sichtbarerText("$$\\cdot")).toBe("");
+    expect(sichtbarerText("$\\cdot$")).toBe("");
+    expect(sichtbarerText("Gut. $$\\cdot$$ Danke.")).toBe("Gut. Danke.");
+    expect(sichtbarerText("·")).toBe("");
+    expect(sichtbarerText("Das kostet 5 $ extra.")).toBe("Das kostet 5 $ extra.");
+    // Normale Klammern im Gesagten bleiben stehen
+    expect(sichtbarerText("Die Vierhunderter (Ibuprofen), zweimal.")).toBe("Die Vierhunderter (Ibuprofen), zweimal.");
+    expect(sichtbarerText("Eine Pause brauche ich nicht.")).toBe("Eine Pause brauche ich nicht.");
+  });
+
   it("lässt leere Rollenbeiträge aus dem Bewertungs-Transkript weg", () => {
     const turns: Turn[] = [
       { id: 1, role: "user", text: "Zuerst bekommen Sie eine Betäubung." },

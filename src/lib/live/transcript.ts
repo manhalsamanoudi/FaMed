@@ -28,7 +28,7 @@ function joinFragments(a: string, b: string): string {
 /**
  * Entfernt technische Markierungen aus dem Transkript. Schweigt die Rolle bewusst
  * (proactiveAudio), liefert das Modell manchmal „<!-- No audio response -->“,
- * „<no speech>{pause}“ oder Regiezeichen wie „*nickt*“.
+ * „<no speech>{pause}“, „[no speech]“, „(silence)“, Formelreste wie „$$\cdot$$“ oder Regiezeichen wie „*nickt*“.
  * Auch eine noch nicht abgeschlossene Markierung am Ende wird ausgeblendet.
  */
 export function sichtbarerText(text: string): string {
@@ -37,12 +37,20 @@ export function sichtbarerText(text: string): string {
     .replace(/<!--[\s\S]*$/, "")
     .replace(/<\/?[a-z][^<>]*>/gi, " ")
     .replace(/<[a-z/][^<>]*$/i, "")
+    .replace(/\$\$[^$]*(?:\$\$|$)/g, " ")
+    .replace(/\\[a-z]+/gi, " ")
+    .replace(/\$+\s*\$+/g, " ")
+    .replace(/^\s*\$+\s*$/, "")
+    .replace(/\[[^[\]]*\]/g, " ")
+    .replace(/\[[^[\]]*$/, "")
+    .replace(/\([^()]*\b(?:no speech|no audio|no response|silen(?:ce|t)|inaudible|unintelligible|noise|music)\b[^()]*\)/gi, " ")
+    .replace(/\b(?:no speech|no audio(?: response)?|no response|silence)\b[.!]?/gi, " ")
     .replace(/\{[^{}]*\}/g, " ")
     .replace(/\{[^{}]*$/, "")
     .replace(/\*[^*\n]+\*/g, " ")
     .replace(/[​-‍﻿]/g, "")
     .replace(/\s{2,}/g, " ")
-    .replace(/^[.…\s–—-]+$/, "")
+    .replace(/^[.…·•\s–—-]+$/, "")
     .trim();
 }
 

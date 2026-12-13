@@ -55,7 +55,8 @@ export async function POST(request: Request) {
         languageCode: "de-DE",
         voiceConfig: { prebuiltVoiceConfig: { voiceName } },
       },
-      inputAudioTranscription: { customVocabulary: c.vocabulary },
+      // Fest Deutsch: ohne Angabe rät die Erkennung die Sprache – bei Akzent und kurzen Fragen riskant.
+      inputAudioTranscription: { customVocabulary: c.vocabulary, languageCodes: ["de-DE"] },
       outputAudioTranscription: {},
       realtimeInputConfig: {
         automaticActivityDetection: {

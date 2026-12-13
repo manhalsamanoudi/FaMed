@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MicCapture, PcmPlayer } from "@/lib/audio/browser-audio";
 import { INPUT_SAMPLE_RATE, base64ToInt16, encodeWav, int16ToBase64 } from "@/lib/audio/pcm";
 import { handleUnauthorized } from "@/lib/access/client-events";
-import { appendTranscript, type Turn } from "./transcript";
+import { TonSperre } from "./ton-sperre";
+import { appendTranscript, sichtbarerText, type Turn } from "./transcript";
 
 export type ConversationStatus = "idle" | "connecting" | "live" | "reconnecting" | "ended" | "error";
 
@@ -14,10 +15,43 @@ const VOICE_LEVEL = 0.02;
 /** Latenzen darüber sind keine Antwortzeiten (z. B. Rolle hat von sich aus gesprochen). */
 const MAX_PLAUSIBLE_LATENCY_MS = 10_000;
 
+/**
+ * Sicherheitsnetz: Live-Tests zeigten, dass die Rolle eine klar verstandene Frage gelegentlich
+ * überhört (sie „schweigt“ wie bei einer bloßen Aussage). Endet das Gesagte mit „?“ und kommt so
+ * lange keine Antwort, bekommt die Rolle einen unsichtbaren Hinweis. Normale Antworten kommen
+ * nach 1,5–3 s.
+ */
+export const NACHHAKEN_MS = 4_000;
+export const NACHHAK_HINWEIS =
+  "(Regiehinweis, nicht vorlesen und nicht kommentieren: Die letzte Äußerung deines Gegenübers war eine Frage an dich und ist noch unbeantwortet. Antworte jetzt kurz und natürlich auf Deutsch.)";
+
+/** Soll die Rolle jetzt an eine offene Frage erinnert werden? (rein, damit testbar) */
+export function sollNachhaken(z: {
+  jetzt: number;
+  eingabe: string;
+  letzteEingabeAt: number;
+  letzteStimmeAt: number;
+  rolleHatGeantwortet: boolean;
+  rolleSprichtGerade: boolean;
+  schonNachgehaktFuer: string | null;
+}): boolean {
+  const frage = sichtbarerText(z.eingabe);
+  return (
+    frage.endsWith("?") &&
+    !z.rolleHatGeantwortet &&
+    !z.rolleSprichtGerade &&
+    z.schonNachgehaktFuer !== frage &&
+    z.jetzt - z.letzteEingabeAt >= NACHHAKEN_MS &&
+    z.jetzt - z.letzteStimmeAt >= 1_500
+  );
+}
+
 type Internals = {
   session: Session | null;
   mic: MicCapture | null;
   player: PcmPlayer | null;
+  /** Lässt Ton der Rolle erst durch, wenn das Transkript echte Worte zeigt (siehe ton-sperre.ts). */
+  sperre: TonSperre | null;
   recorded: Int16Array[];
   resumeHandle: string | null;
   lastVoiceAt: number;
@@ -28,6 +62,11 @@ type Internals = {
   setupDone: boolean;
   deadline: number;
   interval: ReturnType<typeof setInterval> | null;
+  /** Was der Prüfling seit der letzten Antwort der Rolle gesagt hat (für das Sicherheitsnetz). */
+  eingabeSeitAntwort: string;
+  letzteEingabeAt: number;
+  rolleHatGeantwortet: boolean;
+  nachgehaktFuer: string | null;
 };
 
 function freshInternals(): Internals {
@@ -35,6 +74,7 @@ function freshInternals(): Internals {
     session: null,
     mic: null,
     player: null,
+    sperre: null,
     recorded: [],
     resumeHandle: null,
     lastVoiceAt: 0,
@@ -45,6 +85,10 @@ function freshInternals(): Internals {
     setupDone: false,
     deadline: 0,
     interval: null,
+    eingabeSeitAntwort: "",
+    letzteEingabeAt: 0,
+    rolleHatGeantwortet: true,
+    nachgehaktFuer: null,
   };
 }
 
@@ -72,6 +116,7 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
     i.mic = null;
     await i.player?.close();
     i.player = null;
+    i.sperre = null;
   }, []);
 
   const stop = useCallback(async () => {
@@ -102,15 +147,23 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
     if (!sc) return;
 
     if (sc.interrupted) {
+      i.sperre?.zugEnde();
       i.player?.flush();
       i.awaitingFirstAudio = true;
     }
     if (sc.inputTranscription?.text) {
       const text = sc.inputTranscription.text;
+      if (i.rolleHatGeantwortet) i.eingabeSeitAntwort = "";
+      i.eingabeSeitAntwort += text;
+      i.letzteEingabeAt = performance.now();
+      i.rolleHatGeantwortet = false;
       setTurns((t) => appendTranscript(t, "user", text));
     }
     if (sc.outputTranscription?.text) {
       const text = sc.outputTranscription.text;
+      // Nur echte Worte zählen als Antwort – nicht Schweige-Markierungen wie „<no speech>“.
+      if (sichtbarerText(text)) i.rolleHatGeantwortet = true;
+      i.sperre?.text(text);
       setTurns((t) => appendTranscript(t, "actor", text));
     }
     for (const part of sc.modelTurn?.parts ?? []) {
@@ -124,9 +177,10 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
           setLatencies((l) => [...l, Math.round(latency)]);
         }
       }
-      i.player?.enqueue(base64ToInt16(data));
+      i.sperre?.ton(base64ToInt16(data), performance.now());
     }
     if (sc.turnComplete) {
+      i.sperre?.zugEnde();
       i.awaitingFirstAudio = true;
       i.lastActorTurnEndAt = performance.now();
     }
@@ -205,6 +259,8 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
     try {
       i.player = new PcmPlayer();
       await i.player.init();
+      const player = i.player;
+      i.sperre = new TonSperre((pcm) => player.enqueue(pcm));
       i.mic = new MicCapture(({ pcm16k, level }) => {
         i.recorded.push(pcm16k);
         // Echo der Rolle aus den Lautsprechern nicht als Nutzersprache werten.
@@ -242,8 +298,29 @@ export function useLiveConversation(caseId: string, durationSeconds: number) {
     i.interval = setInterval(() => {
       const left = Math.max(0, Math.ceil((i.deadline - Date.now()) / 1000));
       setRemainingSeconds(left);
+      i.sperre?.tick(performance.now());
       setActorSpeaking(Boolean(i.player?.isPlaying));
-      if (left === 0) void stop();
+      if (left === 0) return void stop();
+      if (
+        i.setupDone &&
+        !i.reconnecting &&
+        sollNachhaken({
+          jetzt: performance.now(),
+          eingabe: i.eingabeSeitAntwort,
+          letzteEingabeAt: i.letzteEingabeAt,
+          letzteStimmeAt: i.lastVoiceAt,
+          rolleHatGeantwortet: i.rolleHatGeantwortet,
+          rolleSprichtGerade: Boolean(i.player?.isPlaying),
+          schonNachgehaktFuer: i.nachgehaktFuer,
+        })
+      ) {
+        i.nachgehaktFuer = sichtbarerText(i.eingabeSeitAntwort);
+        try {
+          i.session?.sendRealtimeInput({ text: NACHHAK_HINWEIS });
+        } catch {
+          // Verbindung gerade weg – dann eben nicht.
+        }
+      }
     }, 200);
   }, [connect, durationSeconds, fail, stop, teardown]);
 
