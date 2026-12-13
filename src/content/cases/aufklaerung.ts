@@ -59,7 +59,7 @@ export const implantation36 = aufklaerungsFall({
       "Der Zahn unten links musste vor einem halben Jahr gezogen werden, seitdem ist dort eine Lücke.",
       "Er hat Bluthochdruck und erhöhte Blutfettwerte und nimmt morgens Ramipril und abends Atorvastatin.",
       "Er ist allergisch gegen Penicillin, er bekam davon einen Hautausschlag.",
-      "Er raucht nicht mehr seit fünf Jahren.",
+      "Er raucht seit fünf Jahren nicht mehr.",
     ],
     followUpQuestions: [
       "Wie lange hält so ein Implantat eigentlich?",
@@ -287,7 +287,7 @@ export const wsr24 = aufklaerungsFall({
         "Zunächst machen wir einen kleinen Schnitt in das Zahnfleisch und klappen ein kleines Stück zur Seite, um die Wurzelspitze freizulegen.",
         "Im nächsten Schritt werden die Wurzelspitze und das umgebende entzündete Gewebe vorsichtig entfernt.",
         "Danach wird die Stelle gründlich gereinigt, desinfiziert und gespült.",
-        "Anschließend wird die Wurzelspitze von unten dicht verschlossen, damit keine Bakterien mehr eindringen können.",
+        "Anschließend wird der Wurzelkanal von der Wurzelspitze aus dicht verschlossen, damit keine Bakterien mehr eindringen können.",
         "Danach wird die Wunde vernäht, und zum Schluss kontrollieren wir sorgfältig die Blutstillung.",
       ],
     },
@@ -452,7 +452,7 @@ export const abszess36 = aufklaerungsFall({
     "solange die Betäubung wirkt: nicht essen und nichts Heißes trinken",
     "von außen kühlen",
     "für 2 Tage körperliche Anstrengung vermeiden",
-    "bei leichten Schmerzen in den nächsten Tagen: Ibuprofen 600 mg; bei stärkeren Schmerzen: Wiedervorstellung",
+    "bei leichten Schmerzen in den nächsten Tagen: Paracetamol 500–1000 mg (kein Ibuprofen wegen Marcumar); bei stärkeren Schmerzen: Wiedervorstellung",
     "Kontrolltermin am nächsten Tag zur Entfernung der Drainage",
   ],
   actor: {
@@ -475,7 +475,7 @@ export const abszess36 = aufklaerungsFall({
     ],
   },
   fachbegriffe: ["Abszess", "dentogen", "Inzision", "Drainage", "Abszesshöhle", "INR-Wert", "Marcumar", "Vorhofflimmern"],
-  vocabulary: ["Abszess", "Inzision", "Drainage", "Abszesshöhle", "INR", "Marcumar", "Ramipril", "Vorhofflimmern", "Penicillin", "Ibuprofen"],
+  vocabulary: ["Abszess", "Inzision", "Drainage", "Abszesshöhle", "INR", "Marcumar", "Ramipril", "Vorhofflimmern", "Penicillin", "Paracetamol"],
   beispiele: [
     {
       zu: "Diagnose & Behandlungsgrund",
@@ -510,7 +510,7 @@ export const abszess36 = aufklaerungsFall({
       saetze: [
         "Nach der Behandlung sollten Sie etwa 30 Minuten fest auf den Tupfer beißen.",
         "Bitte kühlen Sie die Stelle regelmäßig von außen und vermeiden Sie für zwei Tage körperliche Anstrengung.",
-        "Bei leichten Schmerzen können Sie Ibuprofen 600 mg einnehmen; bei stärkeren Schmerzen melden Sie sich bitte bei uns.",
+        "Bei leichten Schmerzen können Sie Paracetamol einnehmen. Ibuprofen sollten Sie wegen Marcumar nicht nehmen, weil es das Blutungsrisiko erhöht. Bei stärkeren Schmerzen melden Sie sich bitte bei uns.",
         "Morgen ist ein Kontrolltermin geplant, um den Streifen wieder zu entfernen.",
       ],
     },
@@ -534,7 +534,7 @@ export const abszessExtraktion46 = aufklaerungsFall({
       label: "Ablauf",
       wert: "Lokalanästhesie; Inzision der Schwellung; Entleerung des Eiters und Spülung der Abszesshöhle; Lockerung und Extraktion des Zahnes 46; Kürettage und Reinigung der Alveole; Einlage einer Drainage (falls erforderlich); Kontrolle der Blutstillung",
     },
-    { label: "Vor-/Begleiterkrankungen", wert: "Diabetes mellitus Typ 2; chronische Niereninsuffizienz Stadium 3" },
+    { label: "Vor-/Begleiterkrankungen", wert: "Diabetes mellitus Typ 2; chronische Niereninsuffizienz Stadium 3; arterielle Hypertonie" },
     { label: "Dauermedikation", wert: "Metformin 1000 mg (1–0–1); Amlodipin 5 mg (1–0–0)" },
     { label: "Allergien", wert: "Latex" },
   ],
@@ -553,7 +553,7 @@ export const abszessExtraktion46 = aufklaerungsFall({
     "für 24 Stunden auf Rauchen, Alkohol und Mundspülungen verzichten",
     "für 2 Tage körperliche Belastung vermeiden",
     "für 2 Tage weiche Kost bevorzugen",
-    "bei leichten Schmerzen: Ibuprofen 600 mg; bei stärkeren Schmerzen, Nachblutung oder Fieber: Wiedervorstellung",
+    "bei leichten Schmerzen: Paracetamol 500–1000 mg (kein Ibuprofen wegen der Niereninsuffizienz); bei stärkeren Schmerzen, Nachblutung oder Fieber: Wiedervorstellung",
     "Kontrolltermin am nächsten Tag",
   ],
   actor: {
@@ -565,7 +565,7 @@ export const abszessExtraktion46 = aufklaerungsFall({
     persona: `61 Jahre, Hausmeister. Direkt und etwas brummig, hat Schmerzen und will, dass es schnell vorbei ist. Er ist enttäuscht, dass der Zahn raus muss. ${PATIENT_REGELN_AUFKLAERUNG}`,
     facts: [
       "Seit vier Tagen hat er Schmerzen unten rechts, seit gestern ist die Wange geschwollen.",
-      "Er hat Zucker (Metformin morgens und abends) und eine Nierenschwäche, außerdem nimmt er morgens Amlodipin.",
+      "Er hat Zucker (Metformin morgens und abends) und eine Nierenschwäche, außerdem nimmt er morgens Amlodipin gegen Bluthochdruck.",
       "Er ist allergisch gegen Latex.",
       "Er raucht etwa zehn Zigaretten am Tag.",
     ],
@@ -639,7 +639,7 @@ export const weisheitszaehne3848 = aufklaerungsFall({
   ],
   allgemeineRisiken: "Schmerzen, Schwellung, Nachblutung, Infektion, allergische Reaktion, Verletzung von Nachbarstrukturen",
   spezielleRisiken: [
-    "Verletzung des Unterkiefernervs mit möglichem Taubheitsgefühl an Lippe oder Zunge",
+    "Verletzung des Unterkiefernervs (Taubheitsgefühl an Unterlippe und Kinn) oder des Zungennervs (Taubheitsgefühl an der Zunge)",
     "eingeschränkte Mundöffnung",
     "Fraktur einer Zahnwurzel",
     "verzögerte Wundheilung",
@@ -697,7 +697,7 @@ export const weisheitszaehne3848 = aufklaerungsFall({
     {
       zu: "Spezielle Risiken",
       saetze: [
-        "Es kann zu einer Verletzung des Unterkiefernervs kommen. Dadurch kann ein Taubheitsgefühl an der Lippe oder Zunge entstehen.",
+        "Es kann zu einer Verletzung des Unterkiefernervs oder des Zungennervs kommen. Dadurch kann ein Taubheitsgefühl an der Unterlippe, am Kinn oder an der Zunge entstehen.",
         "Darüber hinaus kann die Mundöffnung vorübergehend eingeschränkt sein.",
         "Während der Behandlung kann eine Zahnwurzel brechen.",
         "Außerdem kann die Wunde verzögert heilen.",

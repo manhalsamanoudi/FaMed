@@ -1454,7 +1454,7 @@ export const lateraleLuxation21: CaseInput = vorstellungsFall({
       zu: "Vorgeschichte und Risikofaktoren",
       saetze: [
         "An Vorerkrankungen sei eine Schilddrüsenunterfunktion bekannt, die mit L-Thyroxin 75 µg morgens behandelt werde. Es bestehe eine Pollenallergie; die Familienanamnese sei unauffällig.",
-        "Als Risikofaktoren sind das regelmäßige Skateboardfahren ohne Mundschutz zu nennen.",
+        "Als Risikofaktor ist das regelmäßige Skateboardfahren ohne Mundschutz zu nennen.",
       ],
     },
     {

@@ -777,7 +777,7 @@ export const uebungstest4748: CaseInput = {
       "Ganz hinten unten rechts ist das Zahnfleisch manchmal geschwollen und drückt. Vor einem halben Jahr war es dort schon einmal entzündet.",
       "Kein Fieber, Mundöffnung und Schlucken sind normal.",
       "Sie nimmt seit drei Tagen Ibuprofen 600 mg, dreimal täglich.",
-      "Unten links hat sie nach einem Fahrradunfall vor fünf Jahren eine Brücke auf einem Implantat bekommen.",
+      "Unten links hat sie nach einem Fahrradunfall vor fünf Jahren eine Brücke auf Implantaten bekommen.",
       "Vorerkrankungen: Migräne, nimmt bei Bedarf Sumatriptan. Wegen Eisenmangel nimmt sie Eisentabletten.",
       "Sie nimmt die Pille und ist nicht schwanger.",
       "Allergie: gegen Hausstaubmilben, keine Medikamentenallergien.",
