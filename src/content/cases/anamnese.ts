@@ -352,7 +352,7 @@ export const karies25: CaseInput = {
 
 export const dentitio38Elongation28: CaseInput = {
   id: "anamnese-dentitio-38-elongation-28",
-  version: 2,
+  version: 3,
   stationType: "anamnese",
   title: "Dentitio difficilis 38, 27 fehlt, 28 elongiert",
   untertitel: "Neuer Patient mit Zahnfleischschwellung hinten links",
@@ -384,7 +384,7 @@ export const dentitio38Elongation28: CaseInput = {
       "Es riecht und schmeckt unangenehm aus dem Mund.",
       "Er kann den Mund etwas weniger weit öffnen, Schlucken geht.",
       "Kein Fieber.",
-      "Oben links wurde vor etwa fünf Jahren ein Backenzahn gezogen. Seitdem kommt ihm der Zahn dahinter 'länger' vor, er ist am Zahnhals empfindlich bei Kaltem.",
+      "Oben links wurde vor etwa fünf Jahren ein Backenzahn gezogen. Der hinterste Zahn oben links kommt ihm seit Längerem 'länger' vor, er ist am Zahnhals empfindlich bei Kaltem.",
       "Unten rechts ist es beim Kauen manchmal etwas empfindlich, das hat er aber nicht ernst genommen.",
       "Er nimmt bei Bedarf Ibuprofen 600 mg, zuletzt gestern Abend.",
       "Vorerkrankung: Bluthochdruck, nimmt morgens Amlodipin 5 mg. Wegen Sodbrennen nimmt er Pantoprazol 20 mg.",
@@ -413,7 +413,7 @@ export const dentitio38Elongation28: CaseInput = {
       zu: "Röntgenbefund laienverständlich",
       saetze: [
         "Auf dem Röntgenbild sieht man, dass Ihr unterer linker Weisheitszahn nur zum Teil durchgebrochen ist und schräg nach vorne gekippt ist.",
-        "Oben links fehlt ein Backenzahn. Der Weisheitszahn dahinter hat keinen Gegenspieler mehr und ist deshalb nach unten gewachsen. Ein Teil seiner Wurzel liegt frei.",
+        "Oben links fehlt ein Backenzahn. Der obere Weisheitszahn hat keinen Gegenspieler, weil der untere Weisheitszahn nicht richtig durchgebrochen ist. Deshalb ist er nach unten gewachsen, und ein Teil seiner Wurzel liegt frei.",
         "Außerdem sind an einigen Backenzähnen unten Löcher zu sehen, unten rechts an zwei großen Backenzähnen.",
       ],
     },

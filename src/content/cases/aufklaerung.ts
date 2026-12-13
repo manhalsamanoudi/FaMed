@@ -743,7 +743,7 @@ export const wkb16 = aufklaerungsFall({
     "Überpressen von Spülflüssigkeiten/Füllmaterial",
     "Persistenz oder Wiederauftreten der Beschwerden",
   ],
-  la: ["Schmerzen, Schwellung, Infektion", "Verletzung benachbarter Strukturen (UK: N. lingualis)", "allergische Reaktion"],
+  la: ["Schmerzen, Schwellung, Infektion", "Verletzung benachbarter Strukturen (Gefäße, Nerven)", "allergische Reaktion"],
   prae: ["Medikamente normal einnehmen"],
   post: [
     "solange die Betäubung wirkt: nicht essen, nichts Heißes trinken (Verletzungsgefahr)",
@@ -777,7 +777,7 @@ export const wkb16 = aufklaerungsFall({
   vocabulary: [
     "Pulpitis", "Wurzelkanalbehandlung", "Kofferdam", "Kariesexkavation", "Zugangskavität", "Arbeitslänge", "Spülung",
     "medikamentöse Einlage", "provisorisch", "Instrumentenfraktur", "Via falsa", "Perforation", "Metformin", "Ibuprofen",
-    "Nervus lingualis", "Diabetes",
+    "Diabetes",
   ],
   beispiele: [
     {

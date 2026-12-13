@@ -164,7 +164,7 @@ export const kassis37: CaseInput = {
   id: "arztbrief-kassis-37",
   version: 1,
   stationType: "arztbrief",
-  title: "Pulpitis Unterkiefer links (37)",
+  title: "Pulpanekrose Unterkiefer links (37)",
   untertitel: "YouTube-Fall · Frau Kassis",
   durationSeconds: 22 * 60,
   sheet: {

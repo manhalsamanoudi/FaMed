@@ -870,7 +870,7 @@ Mit freundlichen kollegialen Grüßen`,
 // ---------------------------------------------------------------------------
 export const alveolitis16: CaseInput = {
   id: "arztbrief-alveolitis-16",
-  version: 1,
+  version: 2,
   stationType: "arztbrief",
   title: "Alveolitis sicca Oberkiefer rechts (16)",
   untertitel: "Prüfungsfall · Herr Neumann · badisch",
@@ -881,8 +881,8 @@ export const alveolitis16: CaseInput = {
     gespraechspartner: "Herr Neumann",
     abschnitte: massnahmen("Herr Neumann", "Name des Patienten", {
       extraoral: "leichte Schwellung der rechten Wange",
-      intraoral: "Alveole 16 leer, ohne Blutkoagel, Wundränder gerötet",
-      roentgen: { art: "Einzelzahnaufnahme", befund: ["periapikale Entzündungszeichen regio 16, keine Wurzelreste"] },
+      intraoral: "Alveole 16 leer, ohne Blutkoagel, Wundränder gerötet; Nasenblasversuch negativ",
+      roentgen: { art: "Einzelzahnaufnahme", befund: ["keine Wurzelreste, keine Fremdkörper regio 16"] },
       therapie: ["Spülung und Reinigung der Alveole mit NaCl-Lösung, Alveogyl", "Ibuprofen 600 mg bei Bedarf"],
       procedere: "klinische Verlaufskontrolle in 2 Tagen",
     }),
@@ -899,7 +899,7 @@ export const alveolitis16: CaseInput = {
       { id: "vorerkrankung", label: "arterielle Hypertonie mit Ramipril 2,5 mg (1-0-0)", weight: 2 },
       { id: "allergie", label: "Allergie gegen Bienenstiche (starke Schwellung, Notfallset)", weight: 2 },
       { id: "noxen", label: "Nichtraucher, täglich ein Feierabendgetränk", weight: 1 },
-      { id: "befunde", label: "Befunde: Wangenschwellung, leere Alveole 16 ohne Koagel, gerötete Wundränder; Röntgen: periapikale Entzündungszeichen, keine Wurzelreste", weight: 2 },
+      { id: "befunde", label: "Befunde: Wangenschwellung, leere Alveole 16 ohne Koagel, gerötete Wundränder, Nasenblasversuch negativ; Röntgen: keine Wurzelreste, keine Fremdkörper", weight: 2 },
       { id: "therapie", label: "Therapie: Spülung/Reinigung mit NaCl, Alveogyl, Ibuprofen bei Bedarf", weight: 2 },
       { id: "procedere", label: "Procedere: klinische Verlaufskontrolle", weight: 1 },
       FACHSPRACHE,
@@ -965,9 +965,9 @@ Der Patient berichtete, dass ihm vor drei Tagen ein kariös zerstörter Molar im
 
 An Vorerkrankungen bestehe eine arterielle Hypertonie, die mit Ramipril 2,5 mg (1-0-0) behandelt werde. Es bestehe eine Allergie gegen Bienenstiche mit ausgeprägter Schwellung; er führe stets ein Notfallset mit sich. Der Patient sei Nichtraucher und trinke täglich ein Feierabendbier.
 
-Bei der klinischen Untersuchung zeigte sich extraoral eine leichte Schwellung der rechten Wange. Intraoral zeigte sich eine leere Alveole 16 ohne Blutkoagel mit geröteten Wundrändern.
+Bei der klinischen Untersuchung zeigte sich extraoral eine leichte Schwellung der rechten Wange. Intraoral zeigte sich eine leere Alveole 16 ohne Blutkoagel mit geröteten Wundrändern. Der Nasenblasversuch war negativ.
 
-In der Einzelzahnaufnahme zeigten sich periapikale Entzündungszeichen regio 16; Wurzelreste waren nicht nachweisbar.
+In der Einzelzahnaufnahme zeigten sich regio 16 weder Wurzelreste noch Fremdkörper.
 
 Die Alveole wurde mit Kochsalzlösung gespült und gereinigt. Anschließend wurde eine medikamentöse Einlage mit Alveogyl eingebracht. Zur Analgesie wurde Ibuprofen 600 mg bei Bedarf empfohlen.
 

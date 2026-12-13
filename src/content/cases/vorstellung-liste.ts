@@ -21,6 +21,7 @@ const DANKE = "Ich wäre Ihnen dankbar für Ihre Einschätzung. Haben Sie noch F
 // ---------------------------------------------------------------------------
 export const diskusverlagerung: CaseInput = vorstellungsFall({
   id: "vorstellung-diskusverlagerung",
+  version: 2,
   title: "Anteriore Diskusverlagerung rechts",
   untertitel: "Kiefergelenk mit Reposition, Bruxismus, Hashimoto, Michigan-Schiene",
   anrede: "Frau Dr. Brenner",
@@ -31,9 +32,9 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
     anamnese: [
       "seit ca. 6 Wochen zunehmende Schmerzen vor dem rechten Ohr",
       "Schmerzen beim Kauen, Gähnen und bei der Mundöffnung",
-      "zunächst häufiges Knacken im rechten Kiefergelenk, seit ca. 10 Tagen rückläufig",
+      "häufiges Knacken im rechten Kiefergelenk beim Öffnen und Schließen des Mundes",
       "der Partner hört nachts Zähneknirschen",
-      "zunehmende Schwierigkeiten beim weiten Öffnen des Mundes",
+      "beim Öffnen weiche der Unterkiefer kurz zur rechten Seite ab",
       "morgendliche Verspannungen im Wangen- und Schläfenbereich",
       "Beschwerdezunahme bei Stress und längerem Kauen",
       "subjektives Gefühl einer veränderten Bisslage",
@@ -54,7 +55,7 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
       label: "Extraorale Untersuchung",
       wert: [
         "Druckdolenz im Bereich des rechten Kiefergelenks",
-        "Knacken des rechten Kiefergelenks bei weiter Mundöffnung",
+        "reziprokes Knacken des rechten Kiefergelenks bei Mundöffnung und -schluss",
         "Palpationsschmerz der Mm. masseter und temporalis rechts",
         "keine zervikale Lymphadenopathie",
       ],
@@ -65,7 +66,7 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
         "unauffällige Zahnhartsubstanz, regelrechte Zahnstellung",
         "leichte Schlifffacetten an den Frontzähnen",
         "leicht dysbalancierte okklusale Kontakte",
-        "Mundöffnung auf 35 mm eingeschränkt",
+        "Mundöffnung 42 mm, Deviation des Unterkiefers nach rechts",
         "keine Schleimhautauffälligkeiten",
       ],
     },
@@ -97,7 +98,7 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
     persona: `${KOLLEGE_ROLLE} Du interessierst dich besonders für Kiefergelenke und Funktionsstörungen.`,
     facts: [
       "Achte darauf, dass die Seite (rechts), die Diskusverlagerung MIT Reposition und das MRT genannt werden.",
-      "Achte auf die korrekte Dosierung L-Thyroxin 75 µg morgens und die eingeschränkte Mundöffnung von 35 mm.",
+      "Achte auf die korrekte Dosierung L-Thyroxin 75 µg morgens, das reziproke Knacken und die Mundöffnung von 42 mm mit Deviation nach rechts.",
     ],
     followUpQuestions: [
       "Welche bildgebende Untersuchung eignet sich am besten zur Diagnostik einer Diskusverlagerung – und warum?",
@@ -110,7 +111,7 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
     "Diskusverlagerung", "anterior", "Reposition", "Kiefergelenk", "Bruxismus", "Parafunktion", "Hashimoto-Thyreoiditis",
     "Migräne", "L-Thyroxin", "Ibuprofen", "Druckdolenz", "Musculus masseter", "Musculus temporalis", "Schlifffacetten",
     "okklusal", "MRT", "Gelenkerguss", "degenerativ", "Michigan-Schiene", "NSAR", "Arthrozentese", "Arthroskopie",
-    "Reevaluation", "Lymphadenopathie",
+    "Reevaluation", "Lymphadenopathie", "reziprok", "Deviation",
   ],
   beispiele: [
     {
@@ -119,7 +120,7 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
         einstieg("Frau Dr. Brenner", true),
         "Es handelt sich um Frau Katharina Winterfeld, 49 Jahre alt, mit einer anterioren Diskusverlagerung des rechten Kiefergelenks mit Reposition.",
         "Die Patientin stellte sich aufgrund seit etwa sechs Wochen zunehmender Schmerzen präaurikulär rechts vor. Die Schmerzen träten beim Kauen, Gähnen und bei der Mundöffnung auf.",
-        "Anfangs habe das rechte Kiefergelenk häufig geknackt; seit etwa zehn Tagen sei das Knacken rückläufig. Gleichzeitig falle ihr das weite Öffnen des Mundes zunehmend schwer.",
+        "Das rechte Kiefergelenk knacke häufig beim Öffnen und Schließen des Mundes; beim Öffnen weiche der Unterkiefer kurz zur rechten Seite ab.",
         "Ihr Partner höre nachts Zähneknirschen. Morgens habe sie Verspannungen im Wangen- und Schläfenbereich; bei Stress und längerem Kauen nähmen die Beschwerden zu.",
         "Außerdem habe sie das Gefühl, dass sich ihr Biss verändert habe. Ibuprofen 400 mg lindere die Beschwerden nur kurzfristig.",
       ],
@@ -135,8 +136,8 @@ export const diskusverlagerung: CaseInput = vorstellungsFall({
     {
       zu: "Bisherige Diagnostik",
       saetze: [
-        "Extraoral zeigten sich eine Druckdolenz des rechten Kiefergelenks, ein Knacken bei weiter Mundöffnung sowie ein Palpationsschmerz der Mm. masseter und temporalis rechts. Eine zervikale Lymphadenopathie lag nicht vor.",
-        "Intraoral waren Zahnhartsubstanz und Zahnstellung unauffällig. Es fanden sich leichte Schlifffacetten an den Frontzähnen und leicht dysbalancierte okklusale Kontakte; die Mundöffnung war auf 35 mm eingeschränkt.",
+        "Extraoral zeigten sich eine Druckdolenz des rechten Kiefergelenks, ein reziprokes Knacken bei Mundöffnung und -schluss sowie ein Palpationsschmerz der Mm. masseter und temporalis rechts. Eine zervikale Lymphadenopathie lag nicht vor.",
+        "Intraoral waren Zahnhartsubstanz und Zahnstellung unauffällig. Es fanden sich leichte Schlifffacetten an den Frontzähnen und leicht dysbalancierte okklusale Kontakte; die Mundöffnung betrug 42 mm mit einer Deviation des Unterkiefers nach rechts.",
         "Im MRT zeigte sich eine anteriore Diskusverlagerung rechts mit Reposition bei Mundöffnung sowie ein geringer Gelenkerguss, jedoch keine relevanten degenerativen knöchernen Veränderungen.",
       ],
     },
@@ -848,13 +849,14 @@ export const alveolitis15: CaseInput = vorstellungsFall({
 // ---------------------------------------------------------------------------
 export const nachblutung14: CaseInput = vorstellungsFall({
   id: "vorstellung-nachblutung-14",
+  version: 2,
   title: "Postoperative Nachblutung nach Extraktion 14",
   untertitel: "Sickerblutung unter Apixaban, Vorhofflimmern, Naht",
   anrede: "Frau Dr. Simon",
   partner: "Dr. Simon (Kollegin)",
   info: {
     diagnose: "Postoperative Nachblutung nach Extraktion des Zahnes 14",
-    name: "Herr Lukas Schneider, 29 Jahre",
+    name: "Herr Werner Schneider, 68 Jahre",
     anamnese: [
       "Zahn 14 vor 5 Tagen entfernt",
       "seit 2 Tagen Blutung aus der Wunde, durch Aufbeißen auf eine Kompresse kurzfristig kontrollierbar",
@@ -909,7 +911,7 @@ export const nachblutung14: CaseInput = vorstellungsFall({
     "Wundadaptation mit Naht, erneute Kompression",
     "Verhaltensregeln: kein Alkohol und Tabak, weiche Kost, körperliche Schonung, keine kräftigen Mundspülungen",
     "Antikoagulation nicht eigenständig absetzen",
-    "Verlaufskontrolle am nächsten Tag, Nahtentfernung nach 10–14 Tagen",
+    "Verlaufskontrolle am nächsten Tag, Nahtentfernung nach 7–10 Tagen",
   ],
   actor: {
     role: "kollege",
@@ -939,7 +941,7 @@ export const nachblutung14: CaseInput = vorstellungsFall({
       zu: "Einstieg und Anamnese",
       saetze: [
         einstieg("Frau Dr. Simon", false),
-        "Es handelt sich um Herrn Lukas Schneider, 29 Jahre alt, mit einer postoperativen Nachblutung nach Extraktion des Zahnes 14.",
+        "Es handelt sich um Herrn Werner Schneider, 68 Jahre alt, mit einer postoperativen Nachblutung nach Extraktion des Zahnes 14.",
         "Der Zahn 14 sei vor fünf Tagen entfernt worden. Seit zwei Tagen blute die Wunde; durch Aufbeißen auf eine Kompresse habe er die Blutung jeweils kurzfristig kontrollieren können, es bestehe aber eine anhaltende Sickerblutung.",
         "Schmerzen habe er keine. Er habe mehrfach mit Kamillentee gespült.",
         "Sein Allgemeinzustand sei gut; Schwindel oder Kreislaufbeschwerden verneine er.",
@@ -967,7 +969,7 @@ export const nachblutung14: CaseInput = vorstellungsFall({
         "Eine neue Medikation wurde nicht angesetzt.",
         "In Lokalanästhesie entfernen wir das insuffiziente Koagel und kürettieren die Alveole vorsichtig. Anschließend erfolgen die Blutstillung mit einem Hämostyptikum, die Wundadaptation mit Naht und eine erneute Kompression.",
         "Der Patient soll auf Alkohol und Tabak verzichten, weiche Kost essen, sich körperlich schonen und nicht kräftig spülen. Das Apixaban setzt er nicht eigenständig ab.",
-        "Eine Kontrolle ist für morgen geplant, die Nahtentfernung nach 10 bis 14 Tagen.",
+        "Eine Kontrolle ist für morgen geplant, die Nahtentfernung nach sieben bis zehn Tagen.",
         DANKE,
       ],
     },
@@ -1144,7 +1146,7 @@ export const zungenkarzinom: CaseInput = vorstellungsFall({
       wert: [
         "keine Gesichtsschwellung",
         "submandibulärer Lymphknoten links tastbar, wenig verschieblich und schmerzlos",
-        "keine zervikalen Lymphknotenvergrößerungen",
+        "keine weiteren zervikalen Lymphknotenvergrößerungen",
         "stabiler Allgemeinzustand",
       ],
     },
@@ -1217,7 +1219,7 @@ export const zungenkarzinom: CaseInput = vorstellungsFall({
     {
       zu: "Bisherige Diagnostik",
       saetze: [
-        "Extraoral zeigte sich keine Gesichtsschwellung. Submandibulär links war ein Lymphknoten tastbar, wenig verschieblich und schmerzlos; zervikal waren keine Lymphknoten vergrößert. Der Allgemeinzustand war stabil.",
+        "Extraoral zeigte sich keine Gesichtsschwellung. Submandibulär links war ein Lymphknoten tastbar, wenig verschieblich und schmerzlos; weitere zervikale Lymphknoten waren nicht vergrößert. Der Allgemeinzustand war stabil.",
         "Intraoral zeigte sich am linken lateralen Zungenrand eine ulzerierende Läsion von etwa 2,5 × 1,5 cm mit unscharfen, derben Rändern, einem zentralen nekrotischen Belag mit fibrinösen Auflagerungen und Kontaktblutung. Die Zungenbeweglichkeit nach links war eingeschränkt.",
         "Im OPG fand sich kein Hinweis auf eine odontogene Ursache und keine eindeutige knöcherne Destruktion.",
       ],
@@ -1739,6 +1741,7 @@ export const pulpitis46: CaseInput = vorstellungsFall({
 // ---------------------------------------------------------------------------
 export const insuffizienteWkb16: CaseInput = vorstellungsFall({
   id: "vorstellung-insuffiziente-wkb-16",
+  version: 2,
   title: "Insuffiziente Wurzelkanalbehandlung an Zahn 16",
   untertitel: "Apikale Parodontitis, Revision oder Wurzelspitzenresektion, Sertralin",
   anrede: "Herrn Dr. Kühn",
@@ -1747,7 +1750,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
     diagnose: "Apikale Parodontitis an Zahn 16 bei insuffizienter Wurzelkanalbehandlung",
     name: "Herr Thomas Wagner, 52 Jahre",
     anamnese: [
-      "seit 2 Wochen pochende Schmerzen an Zahn 16",
+      "seit 2 Wochen Schmerzen an Zahn 16 beim Aufbeißen und Kauen",
       "zunehmender Schmerzverlauf, in Ruhe keine Schmerzen",
       "Wurzelkanalbehandlung an diesem Zahn vor etwa 1,5 Jahren",
       "Zahn fühlt sich etwas länger an",
@@ -1758,7 +1761,6 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
     allergien: "keine",
     risikofaktoren: [
       "insuffiziente Wurzelkanalbehandlung",
-      "unzureichende koronale Versorgung",
       "persistierende apikale Entzündung",
     ],
     familienanamnese: "unauffällig",
@@ -1768,7 +1770,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
     {
       label: "Intraorale Untersuchung",
       wert: [
-        "Zahn 16 mit koronaler Restauration",
+        "Zahn 16 mit Krone und Stiftaufbau versorgt, Krone suffizient",
         "keine Schwellung der Gingiva",
         "keine erhöhte Zahnbeweglichkeit, keine Fistel",
         "Zahn 16: Sensibilitätstest negativ, perkussionsempfindlich",
@@ -1777,7 +1779,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
     {
       label: "Zahnfilm regio 16",
       wert: [
-        "insuffiziente Wurzelkanalfüllung",
+        "insuffiziente Wurzelkanalfüllung, Stiftaufbau in der palatinalen Wurzel",
         "periapikale Osteolyse an Zahn 16",
         "verbreiterter Parodontalspalt",
         "kein Hinweis auf eine Wurzelfraktur",
@@ -1815,7 +1817,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
   vocabulary: [
     "apikale Parodontitis", "Wurzelkanalbehandlung", "Wurzelkanalfüllung", "insuffizient", "koronal", "Restauration",
     "Sensibilitätstest", "perkussionsempfindlich", "Fistel", "periapikale Osteolyse", "Parodontalspalt", "Revision",
-    "Wurzelspitzenresektion", "Mukoperiostlappen", "retrograd", "Nahtverschluss", "Sertralin", "Depression",
+    "Wurzelspitzenresektion", "Mukoperiostlappen", "retrograd", "Nahtverschluss", "Sertralin", "Depression", "Stiftaufbau",
   ],
   beispiele: [
     {
@@ -1823,7 +1825,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
       saetze: [
         einstieg("Herr Dr. Kühn", false),
         "Es handelt sich um Herrn Thomas Wagner, 52 Jahre alt, mit einer apikalen Parodontitis an Zahn 16 bei insuffizienter Wurzelkanalbehandlung.",
-        "Der Patient berichtete über seit zwei Wochen bestehende, zunehmende, pochende Schmerzen an Zahn 16; in Ruhe habe er keine Schmerzen.",
+        "Der Patient berichtete über seit zwei Wochen bestehende, zunehmende Schmerzen an Zahn 16 beim Aufbeißen und Kauen; in Ruhe habe er keine Schmerzen.",
         "Der Zahn sei vor etwa eineinhalb Jahren wurzelkanalbehandelt worden und fühle sich etwas länger an. Eine Schwellung am Zahnfleisch habe er nicht bemerkt.",
       ],
     },
@@ -1831,15 +1833,15 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
       zu: "Vorgeschichte und Risikofaktoren",
       saetze: [
         "An Vorerkrankungen sei eine Depression bekannt, die mit Sertralin 50 mg morgens behandelt werde. Allergien seien nicht bekannt, die Familienanamnese sei unauffällig.",
-        "Als Risikofaktoren sind die insuffiziente Wurzelkanalbehandlung, die unzureichende koronale Versorgung und die persistierende apikale Entzündung zu nennen.",
+        "Als Risikofaktoren sind die insuffiziente Wurzelkanalbehandlung und die persistierende apikale Entzündung zu nennen.",
       ],
     },
     {
       zu: "Bisherige Diagnostik",
       saetze: [
         "Die extraorale Untersuchung war unauffällig.",
-        "Intraoral war Zahn 16 koronal restauriert; es zeigten sich weder eine Schwellung noch eine Fistel oder eine erhöhte Beweglichkeit. Der Sensibilitätstest war negativ, der Zahn perkussionsempfindlich.",
-        "Im Zahnfilm zeigten sich eine insuffiziente Wurzelkanalfüllung, eine periapikale Osteolyse an Zahn 16 und ein verbreiterter Parodontalspalt, jedoch kein Hinweis auf eine Wurzelfraktur.",
+        "Intraoral war Zahn 16 mit einer suffizienten Krone und einem Stiftaufbau versorgt; es zeigten sich weder eine Schwellung noch eine Fistel oder eine erhöhte Beweglichkeit. Der Sensibilitätstest war negativ, der Zahn perkussionsempfindlich.",
+        "Im Zahnfilm zeigten sich eine insuffiziente Wurzelkanalfüllung mit Stiftaufbau in der palatinalen Wurzel, eine periapikale Osteolyse an Zahn 16 und ein verbreiterter Parodontalspalt, jedoch kein Hinweis auf eine Wurzelfraktur.",
       ],
     },
     {
@@ -1855,7 +1857,7 @@ export const insuffizienteWkb16: CaseInput = vorstellungsFall({
     {
       zu: "Mögliche Rückfragen",
       saetze: [
-        "Eine Revision von koronal wäre grundsätzlich die erste Wahl; wegen der vorhandenen koronalen Restauration und der persistierenden Entzündung haben wir uns hier für die Wurzelspitzenresektion entschieden.",
+        "Eine Revision von koronal wäre grundsätzlich die erste Wahl; da der Zahn jedoch mit einer suffizienten Krone und einem Stiftaufbau versorgt ist, deren Entfernung den Zahn gefährden würde, haben wir uns hier für die Wurzelspitzenresektion entschieden.",
         "Sertralin kann zusammen mit NSAR wie Ibuprofen die Blutungsneigung etwas erhöhen; deshalb verordnen wir Ibuprofen nur kurzfristig und achten beim Eingriff auf eine gute Blutstillung.",
       ],
     },
@@ -2117,6 +2119,7 @@ export const periimplantitis46: CaseInput = vorstellungsFall({
 // ---------------------------------------------------------------------------
 export const mav15: CaseInput = vorstellungsFall({
   id: "vorstellung-mav-15",
+  version: 2,
   title: "Mund-Antrum-Verbindung nach Extraktion 15",
   untertitel: "Positiver Nasenblasversuch, Morbus Crohn, Azathioprin, Rehrmann-Plastik",
   anrede: "Herrn Dr. Brandt",
@@ -2131,7 +2134,7 @@ export const mav15: CaseInput = vorstellungsFall({
       "„pfeifendes“ Geräusch beim Sprechen",
       "Nase läuft, rechte Nasenseite verstopft",
     ],
-    vorerkrankungen: "Morbus Crohn",
+    vorerkrankungen: ["Morbus Crohn", "chronische Rhinosinusitis"],
     medikation: "Azathioprin 50 mg (1–0–0)",
     allergien: "keine",
     risikofaktoren: [
@@ -2210,7 +2213,7 @@ export const mav15: CaseInput = vorstellungsFall({
     {
       zu: "Vorgeschichte und Risikofaktoren",
       saetze: [
-        "An Vorerkrankungen sei ein Morbus Crohn bekannt, der mit Azathioprin 50 mg morgens behandelt werde. Allergien seien nicht bekannt, die Familienanamnese sei unauffällig.",
+        "An Vorerkrankungen seien ein Morbus Crohn, der mit Azathioprin 50 mg morgens behandelt werde, sowie eine chronische Rhinosinusitis bekannt. Allergien seien nicht bekannt, die Familienanamnese sei unauffällig.",
         "Als Risikofaktoren sind eine ausgeprägte Pneumatisation der Kieferhöhle, die enge Lagebeziehung der Wurzel von 15 zum Sinus, eine chronische Rhinosinusitis sowie die schwierige, traumatische Extraktion zu nennen.",
       ],
     },
